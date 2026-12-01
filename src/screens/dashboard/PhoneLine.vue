@@ -7,10 +7,9 @@
       <div class="mr-4 mb-2">
         <h1 class="text-h6 font-weight-bold grey--text text--darken-4">
           Phone line
-          <v-chip x-small label color="amber lighten-4" class="ml-1 align-middle">Pilot</v-chip>
         </h1>
         <div class="text-body-2 grey--text text--darken-1">
-          Choose when the AI answers your phone calls and how it sounds.
+          Choose how the AI sounds on calls, and try it from any phone with a test link.
         </div>
       </div>
     </div>
@@ -26,35 +25,47 @@
         You can see these settings, but only people who can manage settings can change them.
       </v-alert>
 
-      <!-- 1. STATUS + NUMBERS -->
+      <!-- 1. PHONE NUMBER (coming soon) -->
       <v-card outlined rounded="lg" class="pa-4 mb-4">
-        <v-alert v-if="!hasLine" type="info" text rounded="lg" class="mb-0">
-          Your phone line isn't set up yet. Contact Scraper AI to connect your number.
-        </v-alert>
-        <template v-else>
-          <div class="d-flex align-center mb-3">
-            <v-icon :color="status.color" class="mr-2">{{ status.icon }}</v-icon>
-            <span class="text-subtitle-1 font-weight-bold">{{ status.text }}</span>
-          </div>
-          <div class="text-caption grey--text text--darken-1 mb-1">
-            {{ line.numbers.length > 1 ? "Your numbers" : "Your number" }}
-          </div>
-          <div class="d-flex flex-wrap">
+        <div class="d-flex align-center mb-1">
+          <v-icon class="mr-2" color="grey darken-1">$phone</v-icon>
+          <span class="text-subtitle-1 font-weight-bold">Phone number</span>
+          <v-chip x-small label color="amber lighten-4" text-color="amber darken-4" class="font-weight-bold ml-2">
+            Coming soon
+          </v-chip>
+        </div>
+        <div class="text-body-2 grey--text text--darken-1">
+          Customers will be able to call your number and talk to the AI. Until then, use test links below.
+        </div>
+        <template v-if="hasLine">
+          <div class="d-flex flex-wrap mt-3">
             <v-chip v-for="n in line.numbers" :key="n" label class="mr-2 mb-1">
               <v-icon left size="14">$phone</v-icon>
               {{ n }}
             </v-chip>
           </div>
-          <div class="text-caption grey--text mt-1">
-            Numbers are connected by Scraper AI. Contact us to add or change one.
+          <div class="d-flex align-center text-body-2 mt-1">
+            <v-icon size="16" :color="status.color" class="mr-1">{{ status.icon }}</v-icon>
+            {{ status.text }}
           </div>
         </template>
       </v-card>
 
+      <!-- 2. TEST LINKS -->
+      <TestLinks :can-edit="canEdit" :languages="choices.languages" />
+
       <v-form :disabled="formDisabled" @submit.prevent="save">
-        <!-- 2. WHEN THE AI ANSWERS -->
+        <!-- 3. WHEN THE AI ANSWERS (real calls only) -->
         <v-card outlined rounded="lg" class="pa-4 mb-4">
-          <div class="text-subtitle-1 font-weight-bold mb-3">When the AI answers</div>
+          <div class="d-flex align-center mb-1">
+            <span class="text-subtitle-1 font-weight-bold">When the AI answers</span>
+            <v-chip x-small label color="amber lighten-4" text-color="amber darken-4" class="font-weight-bold ml-2">
+              Coming soon
+            </v-chip>
+          </div>
+          <div class="text-caption grey--text text--darken-1 mb-3">
+            For calls to your phone number. Test links ignore these hours.
+          </div>
 
           <v-radio-group v-model="form.mode" class="mt-0" hide-details>
             <v-radio v-for="m in choices.modes" :key="m.value" :label="m.label" :value="m.value" />
@@ -96,7 +107,7 @@
           </template>
         </v-card>
 
-        <!-- 3. HOW IT SOUNDS -->
+        <!-- 4. HOW IT SOUNDS (also used by test links) -->
         <v-card outlined rounded="lg" class="pa-4 mb-4">
           <div class="text-subtitle-1 font-weight-bold mb-3">How it sounds</div>
           <v-row dense>
@@ -178,7 +189,7 @@
           </div>
         </v-card>
 
-        <!-- 4. RECORDING -->
+        <!-- 5. RECORDING -->
         <v-card outlined rounded="lg" class="pa-4 mb-4">
           <v-switch
             v-model="form.record"
@@ -208,7 +219,7 @@
             Save
           </v-btn>
           <v-btn v-if="dirty && !saving" text class="ml-2" @click="reset">Discard changes</v-btn>
-          <span class="text-caption grey--text ml-3">Changes apply from the next call.</span>
+          <span class="text-caption grey--text ml-3">Changes apply from the next call, test links included.</span>
         </div>
       </v-form>
     </template>
@@ -217,6 +228,7 @@
 
 <script>
 import ThingsToKnow from "@/components/ThingsToKnow.vue";
+import TestLinks from "@/components/phoneLine/TestLinks.vue";
 import { apiError, can, loadMyPermissions } from "@/utils/knowledge";
 import { getVoiceLine, updateVoiceLine } from "@/utils/voiceLine";
 
@@ -261,7 +273,7 @@ function toBody(form) {
 export default {
   name: "PhoneLine",
 
-  components: { ThingsToKnow },
+  components: { ThingsToKnow, TestLinks },
 
   data: () => ({
     line: null,
@@ -282,7 +294,8 @@ export default {
       return (this.line?.numbers || []).length > 0;
     },
     formDisabled() {
-      return !this.canEdit || !this.hasLine || this.saving;
+      // Not tied to a number any more: test links use these settings too
+      return !this.canEdit || this.saving;
     },
     choices() {
       return {
