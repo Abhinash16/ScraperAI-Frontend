@@ -256,6 +256,30 @@ export const FEATURE_GUIDES = [
     ],
   },
   {
+    id: "phone-line",
+    name: "Phone line (pilot)",
+    icon: "$phone-call",
+    route: "/dashboard/phone-line",
+    summary:
+      "Coming soon, in a pilot: let the AI answer your phone calls. Choose when it answers, when your team takes over, and how it sounds.",
+    steps: [
+      "Ask Scraper AI to connect your phone number. Until then this page is read only.",
+      "Choose when the AI answers: always, only during set hours, or off.",
+      "Set your team's hours, or leave \"Always hand the call to your team\" on.",
+      "Pick the language, voice and speaking style, then save.",
+    ],
+    thingsToKnow: [
+      "Phone calls are in a pilot and not live for any account yet. You can set this page up now; it takes effect once your line is switched on.",
+      "The AI introduces itself as an AI at the start of every call.",
+      "When the AI is off, or a call comes in outside its hours, the call goes straight to your team.",
+      "When a caller asks for a person, the call goes to your team. Outside your team's hours, the caller hears those hours and stays with the AI.",
+      "Hours are in your business's time zone (Bot Profile → Business facts) and can run past midnight, like 20:00 to 06:00.",
+      "Your numbers are connected by Scraper AI and can't be changed here, so no one else can take your calls. Contact us to add or change one.",
+      "With \"Store calls in the Inbox\" on, each call shows up in the Inbox with what was said and a short summary.",
+      "Changes apply from the next call.",
+    ],
+  },
+  {
     id: "ai-provider",
     name: "AI provider",
     icon: "$bot",

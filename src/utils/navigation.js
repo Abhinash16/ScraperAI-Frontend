@@ -207,7 +207,7 @@ export const NAV_GROUPS = [
         id: "channels",
         name: "Channels",
         icon: "$messages-square",
-        description: "Website widget and WhatsApp",
+        description: "Website widget, WhatsApp and phone calls",
         tabs: [
           {
             name: "Website widget",
@@ -220,6 +220,12 @@ export const NAV_GROUPS = [
             to: link("/dashboard/integration", { section: "tellephant" }),
             permission: "settings:manage",
             match: queryIs("/dashboard/integration", "section", "tellephant"),
+          },
+          {
+            name: "Phone line",
+            to: link("/dashboard/phone-line"),
+            permission: "settings:manage",
+            match: startsWith("/dashboard/phone-line"),
           },
         ],
       },
