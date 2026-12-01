@@ -219,8 +219,8 @@
                   class="font-weight-bold grey--text text--darken-4"
                 >
                   {{ chat.chatId }}
-                  <!-- Opened with a pk_test_ key: no webhooks, not learned
-                       from, not in reports -->
+                  <!-- Opened with a pk_test_ key (no webhooks, not learned
+                       from, not in reports), or a call from a test link -->
                   <v-chip
                     v-if="chat.test"
                     x-small
@@ -228,7 +228,11 @@
                     color="amber lighten-4"
                     text-color="amber darken-4"
                     class="font-weight-bold ml-1"
-                    title="Opened with a test key: no webhooks, nothing learned, not in reports"
+                    :title="
+                      chat.platform === 'voice'
+                        ? 'A test call from a test link: no real payment links or requests'
+                        : 'Opened with a test key: no webhooks, nothing learned, not in reports'
+                    "
                   >
                     Test
                   </v-chip>
