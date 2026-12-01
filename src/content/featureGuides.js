@@ -271,7 +271,7 @@ export const FEATURE_GUIDES = [
     thingsToKnow: [
       "Test links are live now. Calls to your own phone number are coming soon: Scraper AI will connect your number when it's ready.",
       "Anyone with a test link can call, so share it only with people you trust. Turn a link off at any time; a call on it ends within 30 seconds.",
-      "Each link has a minutes limit (60 by default) and expires after a number of days (7 by default).",
+      "Each link has a minutes limit (60 by default) and expires after a number of days (7 by default). One call at a time per link, up to 10 minutes a call.",
       "Calls on a test link run as tests: the AI never sends real payment links or raises real requests. Each link's calls show in the Inbox as one conversation marked Test.",
       "Add a customer's phone number to a test link and the AI treats the caller as that customer, so it can look up their bookings. Leave it empty for an unknown caller.",
       "The AI introduces itself as an AI at the start of every call.",
