@@ -105,6 +105,11 @@ const routes = [
         meta: { permission: "settings:manage" },
       },
       {
+        path: "phone-line",
+        component: () => import("../screens/dashboard/PhoneLine.vue"),
+        meta: { permission: "settings:manage" },
+      },
+      {
         path: "bot-profile",
         component: () => import("../screens/dashboard/BotProfile.vue"),
         meta: { permission: "settings:manage" },
