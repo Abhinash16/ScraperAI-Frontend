@@ -105,9 +105,10 @@ export const DEFAULT_PAYMENT_KINDS = ["new_booking", "booking"];
 
 // Shown as placeholders; empty fields use the backend's own default
 export const DEFAULT_AFTER_PAYMENT_TEMPLATES = {
-  confirm: "Once your booking is paid, shall I ask our team to call you about this?",
-  queued: "Empty: the standard \"I'll raise it once your payment comes in\" reply",
-  notify: "Empty: the standard reply with the request's ID",
+  confirm: "<Action name>, once your payment goes through. Shall I do that? Please reply yes or no.",
+  queued:
+    "Okay. As soon as your payment goes through, I'll pass this to our team and send you the reference number here.",
+  notify: "Empty: the \"Request raised\" message above (or \"Done, it's raised. Your reference number is <ID>. Our team will get back to you.\")",
 };
 
 // "notified" on an after-payment run: whatsapp | chat | "skipped: <reason>"
