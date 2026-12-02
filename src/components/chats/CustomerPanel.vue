@@ -244,6 +244,57 @@
         </div>
       </section>
 
+      <!-- REFERRALS (dates come as display text, e.g. "26 Nov 2026") -->
+      <section v-if="data.referrals !== undefined" class="mb-3">
+        <SectionHead icon="$gift" title="Referrals" />
+        <div v-if="data.referrals === null" class="text-caption grey--text">Couldn't load referrals.</div>
+        <template v-else>
+          <div class="d-flex flex-wrap text-caption mb-1">
+            <span v-if="referrals.points_balance != null" class="mr-3">
+              Points balance <b>{{ referrals.points_balance }}</b>
+            </span>
+            <span v-if="referrals.code" class="mr-3">Code <code>{{ referrals.code }}</code></span>
+            <span v-if="referrals.rewarded_count != null" class="grey--text">
+              {{ referrals.rewarded_count }} rewarded
+            </span>
+          </div>
+          <div v-if="referrals.referred_by_friend" class="text-caption grey--text text--darken-1 mb-1">
+            Joined through a friend's invite
+            <template v-if="referrals.referred_by_friend.reward_points != null">
+              · got {{ referrals.referred_by_friend.reward_points }} points
+            </template>
+            <template v-if="referrals.referred_by_friend.rewarded_on">
+              on {{ referrals.referred_by_friend.rewarded_on }}
+            </template>
+            <template v-if="referrals.referred_by_friend.booking_id">
+              · booking {{ referrals.referred_by_friend.booking_id }}
+            </template>
+          </div>
+          <div v-if="!(referrals.sent || []).length" class="text-caption grey--text">No friends invited.</div>
+          <div v-for="(r, i) in referrals.sent || []" :key="`ref-${i}`" class="row-line">
+            <div class="d-flex align-center">
+              <span class="text-body-2 text-truncate mr-2">{{ r.friend || "A friend" }}</span>
+              <v-spacer />
+              <v-chip x-small label :color="referralStatus(r.status).color" text-color="white">
+                {{ referralStatus(r.status).label }}
+              </v-chip>
+            </div>
+            <div class="text-caption grey--text text--darken-1">
+              {{ [
+                r.status_text,
+                r.invited_on && `invited ${r.invited_on}`,
+                r.status === "rewarded" && r.rewarded_on && `rewarded ${r.rewarded_on}`,
+                r.status === "waiting" && r.expires_on && `expires ${r.expires_on}`,
+                r.reward_points != null && `${r.reward_points} points`,
+                r.booking_id && `booking ${r.booking_id}`,
+              ]
+                .filter(Boolean)
+                .join(" · ") }}
+            </div>
+          </div>
+        </template>
+      </section>
+
       <!-- NOTES -->
       <section v-if="(data.notes || []).length" class="mb-1">
         <SectionHead icon="$notebook-pen" title="Notes" />
@@ -270,6 +321,7 @@ import {
   isCurrentRecord,
   money,
   newestPayments,
+  referralStatus,
   sortRecords,
   sortRequests,
   time,
@@ -325,6 +377,9 @@ export default {
     records() {
       return sortRecords(this.data?.records);
     },
+    referrals() {
+      return this.data?.referrals || {};
+    },
   },
 
   watch: {
@@ -338,6 +393,7 @@ export default {
     isClosedRequest,
     isCurrentRecord,
     upcomingType,
+    referralStatus,
 
     unavailableText(reason) {
       return UNAVAILABLE[reason] || "Customer data isn't available for this chat.";

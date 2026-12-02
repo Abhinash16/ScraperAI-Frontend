@@ -489,6 +489,82 @@
           </div>
         </v-card>
 
+        <!-- AFTER PAYMENT (requests only) -->
+        <v-card v-if="request" outlined rounded="lg" class="pa-4 mb-4">
+          <SectionTitle
+            icon="$hourglass"
+            title="After payment"
+            text="Optional. While a customer is booking, the bot can offer to raise this once the booking is paid, e.g. a delivery call. Nothing is raised until your system reports the payment; after 24 hours without one, nothing is."
+          >
+            <v-switch
+              :input-value="form.afterPayment.enabled"
+              inset
+              hide-details
+              color="primary"
+              class="mt-0"
+              @change="setAfterPayment"
+            />
+          </SectionTitle>
+          <template v-if="form.afterPayment.enabled">
+            <v-select
+              v-model="form.afterPayment.bookingInput"
+              :items="stringInputs"
+              label="Booking ID goes into"
+              hint="When the payment comes in, the paid booking's ID is put into this input."
+              :no-data-text="'Add a text input first, e.g. bookingId.'"
+              persistent-hint
+              clearable
+              outlined
+              dense
+              class="mb-3"
+              style="max-width: 360px"
+            />
+            <div class="text-body-2 font-weight-medium mb-1">Which payments count</div>
+            <div class="d-flex flex-wrap mb-3">
+              <v-checkbox
+                v-for="k in PAYMENT_KINDS"
+                :key="k.value"
+                v-model="form.afterPayment.kinds"
+                :value="k.value"
+                :label="k.label"
+                dense
+                hide-details
+                class="mt-0 mr-6"
+              />
+            </div>
+            <div v-for="t in afterPaymentFields" :key="t.key" class="mb-3">
+              <v-textarea
+                v-model="form.afterPayment.templates[t.key]"
+                :label="t.label"
+                :placeholder="t.placeholder"
+                :hint="t.hint"
+                :counter="LIMITS.templateMax"
+                :maxlength="LIMITS.templateMax"
+                persistent-hint
+                rows="2"
+                auto-grow
+                outlined
+                dense
+              />
+              <div class="d-flex flex-wrap mt-1">
+                <v-chip
+                  v-for="p in templatePlaceholders(form, `ap_${t.key}`)"
+                  :key="p"
+                  x-small
+                  label
+                  class="mr-1 mb-1"
+                  @click="appendAfterPayment(t.key, p)"
+                >
+                  {{ p }}
+                </v-chip>
+              </div>
+            </div>
+          </template>
+          <div v-else class="text-body-2 grey--text">
+            Off. The bot raises the request in the chat, as above.
+          </div>
+        </v-card>
+
         <!-- SAFETY -->
         <v-card outlined rounded="lg" class="pa-4 mb-4">
           <SectionTitle icon="$shield-check" title="Safety" />
@@ -557,11 +633,13 @@ import {
   ACTION_TYPES,
   CHANNELS,
   CREATE_DEFAULTS,
+  DEFAULT_AFTER_PAYMENT_TEMPLATES,
   DEFAULT_REQUEST_TEMPLATES,
   DEFAULT_TEMPLATES,
   INPUT_TYPES,
   CHOICE_SOURCES,
   LIMITS,
+  PAYMENT_KINDS,
   PRESETS,
   actionFromForm,
   blankInput,
@@ -597,6 +675,7 @@ export default {
     CHANNELS,
     INPUT_TYPES,
     LIMITS,
+    PAYMENT_KINDS,
     form: actionToForm(null),
     saved: null,
     savedSnapshot: "",
@@ -634,6 +713,33 @@ export default {
     },
     linkDomainsNeeded() {
       return needsLinkDomains(this.form);
+    },
+    stringInputs() {
+      return this.form.inputs
+        .filter((i) => i.type === "string" && i.name.trim())
+        .map((i) => ({ value: i.name.trim(), text: i.name.trim() }));
+    },
+    afterPaymentFields() {
+      return [
+        {
+          key: "confirm",
+          label: "Offering it while booking",
+          placeholder: DEFAULT_AFTER_PAYMENT_TEMPLATES.confirm,
+          hint: "The bot asks this while the customer is booking.",
+        },
+        {
+          key: "queued",
+          label: "After the customer says yes",
+          placeholder: DEFAULT_AFTER_PAYMENT_TEMPLATES.queued,
+          hint: "Nothing is raised yet: say it will be once the payment comes in.",
+        },
+        {
+          key: "notify",
+          label: "Request raised (sent on WhatsApp)",
+          placeholder: DEFAULT_AFTER_PAYMENT_TEMPLATES.notify,
+          hint: "Sent when the payment comes in and the request is raised. Must contain {{result.id}}.",
+        },
+      ];
     },
     dirty() {
       return !!this.saved && JSON.stringify(this.form) !== this.savedSnapshot;
@@ -787,6 +893,21 @@ export default {
     appendTemplate(key, placeholder) {
       const cur = this.form.templates[key];
       this.form.templates[key] = cur ? `${cur.replace(/\s*$/, "")} ${placeholder}` : placeholder;
+    },
+
+    // Turning it on picks the input that looks like a booking ID
+    setAfterPayment(on) {
+      const ap = this.form.afterPayment;
+      ap.enabled = !!on;
+      if (on && !ap.bookingInput) {
+        const guess = this.stringInputs.find((i) => /booking/i.test(i.value));
+        if (guess) ap.bookingInput = guess.value;
+      }
+    },
+
+    appendAfterPayment(key, placeholder) {
+      const t = this.form.afterPayment.templates;
+      t[key] = t[key] ? `${t[key].replace(/\s*$/, "")} ${placeholder}` : placeholder;
     },
 
     async save() {

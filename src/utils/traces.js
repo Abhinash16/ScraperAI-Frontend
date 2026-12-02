@@ -30,6 +30,7 @@ export const SOURCE_NOTES = {
   media: "The customer sent media, so there was no AI answer.",
   failed: "The reply could not be completed. See the error above.",
   followup: "A follow-up the bot sent on its own after the customer went quiet.",
+  after_payment: "Sent when the customer's payment came in, for a request that waited for it.",
 };
 
 // "25 min", "2 h 10 min"

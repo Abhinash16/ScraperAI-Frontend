@@ -165,7 +165,7 @@ export const FEATURE_GUIDES = [
     ],
     thingsToKnow: [
       "For WhatsApp photos, voice notes and location pins, the chat shows what the bot read: the photo's description, the voice note's transcript or the pin's place. It appears shortly after the message arrives, so reopen the chat if it isn't there yet.",
-      "With the Customer API set up, the Customer button on WhatsApp chats, phone calls and verified website chats shows what your API says about that customer: their service requests, payments and refunds, what's coming up, bookings and dues. It's what the bot sees. Notes marked Internal are for your team; the bot never quotes them. Use Refresh to ask your API again.",
+      "With the Customer API set up, the Customer button on WhatsApp chats, phone calls and verified website chats shows what your API says about that customer: their service requests, payments and refunds, what's coming up, bookings, dues and referrals (their code, points balance and the friends they invited, with whether each was rewarded). It's what the bot sees. Notes marked Internal are for your team; the bot never quotes them. Use Refresh to ask your API again.",
       "Replying needs the chat:reply permission. Reading needs chat:read. Set these in Team.",
       "Your replies are sent as your business, not as the AI.",
       "Turn AI off before you reply, so the bot doesn't answer at the same time as you.",
@@ -497,6 +497,9 @@ export const FEATURE_GUIDES = [
       "Your API's 4xx error messages are shown to the customer as they are. If yours aren't written for customers, untick \"Show the API's 4xx error message to the customer\" under the step's Sign-in, headers and errors: the customer then gets the standard \"couldn't do it right now\" reply.",
       "Text the bot collects is up to 100 characters unless you set a longer limit (up to 1,000), for example 500 for a problem described in the customer's words.",
       "Try it on a request shows the bot's reply without raising anything. \"Raise it for real\" creates a real request in your system, which your team will see. The sandbox never raises requests: it shows SANDBOX-0001.",
+      "After payment (requests only): the request can wait until the customer has paid, for example a delivery call raised once the booking is paid. While booking, the bot asks \"Once your booking is paid, shall I ask our team to call you about this?\" After a yes it says the request is queued, and nothing is raised yet.",
+      "When your system reports the payment, we raise the request with the paid booking's ID in the input you chose under \"Booking ID goes into\", and tell the customer its ID on WhatsApp. Pick which payments count: a new booking and paying for a booking by default, extensions and other payments if you want.",
+      "If no payment comes in within 24 hours, nothing is raised: What the bot did shows the run as \"No payment came in\". Runs waiting for a payment show \"Waiting for payment\", and each run says whether the customer was told on WhatsApp, in the chat, or not (for example when WhatsApp's 24-hour window had closed).",
     ],
   },
   {

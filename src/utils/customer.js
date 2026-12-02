@@ -36,6 +36,14 @@ export const UPCOMING_TYPES = {
 export const upcomingType = (t) =>
   UPCOMING_TYPES[t] || { label: t ? String(t).replace(/_/g, " ") : "Coming up", color: "grey" };
 
+export const REFERRAL_STATUS = {
+  rewarded: { label: "Rewarded", color: "green" },
+  waiting: { label: "Waiting", color: "amber darken-3" },
+  expired: { label: "Expired", color: "grey" },
+};
+export const referralStatus = (s) =>
+  REFERRAL_STATUS[s] || { label: s ? String(s).replace(/_/g, " ") : "—", color: "grey" };
+
 // "₹2,400" (or "USD 20" for other currencies); "" when missing
 export function money(amount, currency) {
   if (amount == null || amount === "") return "";
