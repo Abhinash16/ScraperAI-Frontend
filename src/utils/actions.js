@@ -57,6 +57,7 @@ export const RUN_STATUS = {
   refused: { label: "Refused by your API", color: "orange darken-2", icon: "$ban" },
   cancelled: { label: "Customer said no", color: "grey", icon: "$circle-x" },
   expired: { label: "No answer", color: "blue-grey", icon: "$clock" },
+  awaiting_payment: { label: "Waiting for payment", color: "indigo", icon: "$hourglass" },
 };
 
 export const runStatus = (s) => RUN_STATUS[s] || { label: s, color: "grey", icon: "$circle" };
@@ -91,6 +92,32 @@ export const DEFAULT_TEMPLATES = {
   clientSent: "Done, I've sent the payment link for ₹2,400 to your phone. Please check your messages.",
   declined: "Okay, I won't send it. Is there anything else I can help with?",
 };
+
+// A request can wait for the customer's payment (afterPayment): which
+// reported payments count (backend kinds; unset = new_booking + booking)
+export const PAYMENT_KINDS = [
+  { value: "new_booking", label: "A new booking" },
+  { value: "booking", label: "Paying for an unpaid booking" },
+  { value: "extension", label: "An extension" },
+  { value: "other", label: "Other payments" },
+];
+export const DEFAULT_PAYMENT_KINDS = ["new_booking", "booking"];
+
+// Shown as placeholders; empty fields use the backend's own default
+export const DEFAULT_AFTER_PAYMENT_TEMPLATES = {
+  confirm: "Once your booking is paid, shall I ask our team to call you about this?",
+  queued: "Empty: the standard \"I'll raise it once your payment comes in\" reply",
+  notify: "Empty: the standard reply with the request's ID",
+};
+
+// "notified" on an after-payment run: whatsapp | chat | "skipped: <reason>"
+export function notifiedLabel(n) {
+  if (!n) return "";
+  if (n === "whatsapp") return "Told on WhatsApp";
+  if (n === "chat") return "Told in the chat";
+  const m = /^skipped:\s*(.*)$/i.exec(n);
+  return m ? `Not told${m[1] ? `: ${m[1]}` : ""}` : n;
+}
 
 export const DEFAULT_REQUEST_TEMPLATES = {
   confirm: "<Action name>: shall I go ahead? Please reply yes or no.",
@@ -131,7 +158,7 @@ export function templatePlaceholders(form, template) {
     ? form.quote.outputs.filter((o) => o.name.trim()).map((o) => `{{quote.${o.name.trim()}}}`)
     : [];
   const link =
-    template === "confirm" || template === "declined"
+    ["confirm", "declined", "ap_confirm", "ap_queued"].includes(template)
       ? []
       : form.create.outputs
           .filter((o) => o.name.trim())
@@ -234,7 +261,45 @@ export function actionToForm(action) {
       declined: a.templates?.declined || "",
     },
     maxPerChatPerDay: a.maxPerChatPerDay ?? 5,
+    afterPayment: {
+      enabled: !!a.afterPayment?.enabled,
+      bookingInput: a.afterPayment?.bookingInput || "",
+      kinds: a.afterPayment?.kinds?.length ? [...a.afterPayment.kinds] : [...DEFAULT_PAYMENT_KINDS],
+      templates: {
+        confirm: a.afterPayment?.templates?.confirm || "",
+        queued: a.afterPayment?.templates?.queued || "",
+        notify: a.afterPayment?.templates?.notify || "",
+      },
+    },
   };
+}
+
+// Returns { afterPayment } (null = off) or { error }; same rules as the backend
+function afterPaymentFromForm(f, inputs) {
+  const ap = f.afterPayment;
+  if (f.type !== "request" || !ap.enabled) return { afterPayment: null };
+  const out = { enabled: true };
+  if (ap.bookingInput) {
+    if (!inputs.some((i) => i.name === ap.bookingInput && i.type === "string")) {
+      return { error: `After payment: "${ap.bookingInput}" isn't one of this action's text inputs.` };
+    }
+    out.bookingInput = ap.bookingInput;
+  }
+  if (!ap.kinds.length) return { error: "After payment: pick at least one kind of payment that counts." };
+  out.kinds = PAYMENT_KINDS.map((k) => k.value).filter((k) => ap.kinds.includes(k));
+  const templates = {};
+  for (const k of ["confirm", "queued", "notify"]) {
+    const v = ap.templates[k].trim();
+    if (v.length > LIMITS.templateMax) {
+      return { error: `After payment: keep each message under ${LIMITS.templateMax} characters.` };
+    }
+    if (v) templates[k] = v;
+  }
+  if (templates.notify && !templates.notify.includes("{{result.id}}")) {
+    return { error: "After payment: the \"request raised\" message must contain {{result.id}}: the customer needs the ID." };
+  }
+  if (Object.keys(templates).length) out.templates = templates;
+  return { afterPayment: out };
 }
 
 // Returns { step } or { error }
@@ -396,6 +461,9 @@ export function actionFromForm(f) {
     };
   }
 
+  const ap = afterPaymentFromForm(f, inputs);
+  if (ap.error) return ap;
+
   const body = {
     key,
     name: f.name.trim(),
@@ -409,6 +477,8 @@ export function actionFromForm(f) {
     channels: f.channels,
     templates,
     maxPerChatPerDay: perDay,
+    // null switches it off (and is the only value a payment link may have)
+    afterPayment: ap.afterPayment,
   };
   // Link domains and delivery don't apply to requests, so they aren't sent
   if (!request) {
@@ -546,7 +616,14 @@ export const runIsRequest = (run, actions = []) => {
 };
 
 // A finished request was raised, not sent
-export const runStatusFor = (run, request) =>
-  request && run?.status === "succeeded"
-    ? { ...RUN_STATUS.succeeded, label: "Raised" }
-    : runStatus(run?.status);
+// After-payment runs: "cancelled" means the request was raised in the chat
+// instead, and "expired" that no payment came in within 24 hours
+export function runStatusFor(run, request) {
+  const status = run?.status;
+  if (request && status === "succeeded") return { ...RUN_STATUS.succeeded, label: "Raised" };
+  if (run?.afterPayment && status === "cancelled") {
+    return { ...RUN_STATUS.cancelled, label: "Raised in the chat instead" };
+  }
+  if (run?.afterPayment && status === "expired") return { ...RUN_STATUS.expired, label: "No payment came in" };
+  return runStatus(status);
+}

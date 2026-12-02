@@ -108,6 +108,17 @@
           <v-chip v-if="item.dryRun" x-small label outlined class="ml-1" title="From the sandbox: nothing was created">
             Sandbox
           </v-chip>
+          <v-chip
+            v-if="item.afterPayment"
+            x-small
+            label
+            outlined
+            color="indigo"
+            class="ml-1"
+            title="Raised once the customer's booking is paid"
+          >
+            After payment
+          </v-chip>
         </template>
 
         <template #[`item.amount`]="{ item }">
@@ -155,6 +166,22 @@
                     </tr>
                   </table>
                 </template>
+                <template v-if="item.afterPayment">
+                  <div class="text-caption font-weight-bold text-uppercase grey--text mb-1">After payment</div>
+                  <table class="kv mb-3">
+                    <tr v-if="item.dealId">
+                      <td class="grey--text pr-3">Payment</td>
+                      <td class="text-break"><code>{{ item.dealId }}</code></td>
+                    </tr>
+                    <tr v-if="item.notified">
+                      <td class="grey--text pr-3">Customer</td>
+                      <td class="text-break">{{ notifiedLabel(item.notified) }}</td>
+                    </tr>
+                    <tr v-if="item.status === 'awaiting_payment'">
+                      <td class="grey--text">No payment reported yet. Waits up to 24 hours.</td>
+                    </tr>
+                  </table>
+                </template>
                 <div v-if="item.phone" class="text-body-2 mb-2">
                   <span class="grey--text">Phone</span> {{ item.phone }}
                 </div>
@@ -185,6 +212,7 @@ import {
   formatAmount,
   listActions,
   listRuns,
+  notifiedLabel,
   runAmount,
   runIsRequest,
   runStatusFor,
@@ -260,6 +288,7 @@ export default {
     runAmount,
     formatAmount,
     formatDate,
+    notifiedLabel,
 
     isRequestRun(run) {
       return runIsRequest(run, this.actions);
