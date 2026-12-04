@@ -30,9 +30,29 @@ export const DEAL_KINDS = {
 
 export const ATTRIBUTION = {
   bot_link: { label: "Paid through the bot's link", color: "success" },
-  bot_conversation: { label: "Paid after a bot chat", color: "primary" },
+  bot_conversation: { label: "After a sales chat with the bot", color: "primary" },
+  bot_assisted: { label: "Started by the bot, paid on the website/app", color: "teal" },
   none: { label: "Without the bot", color: "grey" },
 };
+
+// The Sales Agent's dealsClosed.split, in this order, with the same names as ATTRIBUTION
+export const DEAL_SPLIT = [
+  {
+    key: "botLink",
+    label: ATTRIBUTION.bot_link.label,
+    help: "The customer paid using the payment link the bot sent.",
+  },
+  {
+    key: "botConversation",
+    label: ATTRIBUTION.bot_conversation.label,
+    help: "The customer chatted with the bot about buying, then paid on your website or app.",
+  },
+  {
+    key: "botAssisted",
+    label: ATTRIBUTION.bot_assisted.label,
+    help: "Your system reports the bot started it (a link or sign-up by the bot), paid on your website or app.",
+  },
+];
 
 // Score colour: hot leads stand out
 export function scoreColor(score, hot = 70) {
@@ -58,7 +78,8 @@ export function formatDay(value) {
 export function formatMoney(amount, currency = "INR") {
   if (amount == null || amount === "") return "";
   try {
-    return new Intl.NumberFormat(undefined, {
+    // Indian grouping (₹1,00,000) for rupees
+    return new Intl.NumberFormat((currency || "INR") === "INR" ? "en-IN" : undefined, {
       style: "currency",
       currency: currency || "INR",
       maximumFractionDigits: 0,
