@@ -30,6 +30,12 @@
         <span v-if="data.latencyMs != null" class="mr-3">
           <span class="grey--text">Time</span> {{ seconds(data.latencyMs) }}
         </span>
+        <span v-if="data.voice && data.voice.firstWordMs != null" class="mr-3">
+          <span class="grey--text">First word after</span> {{ seconds(data.voice.firstWordMs) }}
+        </span>
+        <span v-if="data.voice && data.voice.answerMs != null" class="mr-3">
+          <span class="grey--text">Answer started after</span> {{ seconds(data.voice.answerMs) }}
+        </span>
         <span v-if="data.tokens" class="mr-3">
           <span class="grey--text">Tokens</span> {{ data.tokens.total }}
         </span>
