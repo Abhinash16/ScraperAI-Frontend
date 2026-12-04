@@ -132,8 +132,8 @@
                 outlined
                 dense
                 :no-data-text="'No voices are set up yet'"
-                :hint="voiceHint"
-                :persistent-hint="!!voiceHint"
+                hint="Kannada, Telugu and Bengali are spoken in a matching Sarvam voice."
+                persistent-hint
               />
             </v-col>
             <v-col cols="12" sm="6">
@@ -310,15 +310,10 @@ export default {
     voiceItems() {
       return this.choices.voices.map((v) => ({
         value: v.value,
-        text: v.gender ? `${v.label} · ${v.gender}` : v.label,
+        text:
+          (v.gender ? `${v.label} · ${v.gender}` : v.label) +
+          (v.default ? " (default)" : ""),
       }));
-    },
-    // ElevenLabs' fast model may not speak Kannada well; a hint, not a block
-    voiceHint() {
-      const voice = this.choices.voices.find((v) => v.value === this.form.voice);
-      return this.form.language === "kn" && voice?.provider === "elevenlabs"
-        ? "This voice may not speak Kannada well; a Sarvam voice is safer for Kannada calls."
-        : "";
     },
     volumeLabel() {
       const v = this.form.ambience.volume;
