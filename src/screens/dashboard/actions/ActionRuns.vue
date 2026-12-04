@@ -119,6 +119,17 @@
           >
             After payment
           </v-chip>
+          <v-chip
+            v-if="item.whatsappTemplate"
+            x-small
+            label
+            outlined
+            :color="item.whatsappTemplate.error ? 'error' : 'success'"
+            class="ml-1"
+            :title="item.whatsappTemplate.error || `Template ${item.whatsappTemplate.name}`"
+          >
+            {{ item.whatsappTemplate.error ? "WhatsApp failed" : "WhatsApp sent" }}
+          </v-chip>
         </template>
 
         <template #[`item.amount`]="{ item }">
@@ -182,6 +193,14 @@
                     </tr>
                   </table>
                 </template>
+                <div v-if="item.whatsappTemplate" class="text-body-2 mb-2">
+                  <span class="grey--text">WhatsApp</span>
+                  <template v-if="item.whatsappTemplate.error">
+                    <span class="error--text">failed</span> — {{ item.whatsappTemplate.error }}
+                  </template>
+                  <template v-else>sent</template>
+                  <span class="grey--text">({{ item.whatsappTemplate.name }})</span>
+                </div>
                 <div v-if="item.phone" class="text-body-2 mb-2">
                   <span class="grey--text">Phone</span> {{ item.phone }}
                 </div>

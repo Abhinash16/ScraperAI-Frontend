@@ -74,6 +74,8 @@ export const LIMITS = {
   cacheHoursMax: 48,
   cacheHoursDefault: 6,
   templateMax: 1000,
+  waParamsMax: 10,
+  waParamMax: 300,
 };
 
 // Where an input's current choices came from (GET /actions/:id/options)
@@ -272,7 +274,42 @@ export function actionToForm(action) {
         notify: a.afterPayment?.templates?.notify || "",
       },
     },
+    whatsappTemplate: {
+      enabled: !!a.whatsappTemplate,
+      name: a.whatsappTemplate?.name || "",
+      language: a.whatsappTemplate?.language || "en",
+      params: [...(a.whatsappTemplate?.params || [])],
+      channels: [...(a.whatsappTemplate?.channels || ["voice"])],
+    },
   };
+}
+
+// Where a raised request also sends the WhatsApp template
+export const WA_TEMPLATE_CHANNELS = [
+  { value: "voice", label: "Phone calls" },
+  { value: "web", label: "Website chat" },
+];
+
+// Returns { whatsappTemplate } (null = off) or { error }; same rules as the backend
+function whatsappTemplateFromForm(f) {
+  const wt = f.whatsappTemplate;
+  if (f.type !== "request" || !wt.enabled) return { whatsappTemplate: null };
+  const err = (m) => ({ error: `WhatsApp message after a call: ${m}` });
+  const name = wt.name.trim();
+  if (!name) return err("enter the template's name as approved on WhatsApp.");
+  if (!/^[a-z0-9_]+$/.test(name)) return err("the template name can only have lowercase letters, numbers and _.");
+  const language = wt.language.trim() || "en";
+  if (!/^[a-z]{2,3}(_[A-Z]{2})?$/.test(language)) return err("the language looks like en, en_US or hi.");
+  if (wt.params.length > LIMITS.waParamsMax) return err(`at most ${LIMITS.waParamsMax} variables.`);
+  const params = wt.params.map((p) => p.trim());
+  const empty = params.findIndex((p) => !p);
+  if (empty !== -1) return err(`fill in {{${empty + 1}}} or remove it.`);
+  if (params.some((p) => p.length > LIMITS.waParamMax)) {
+    return err(`keep each variable under ${LIMITS.waParamMax} characters.`);
+  }
+  if (!wt.channels.length) return err("pick phone calls, website chat or both.");
+  const channels = WA_TEMPLATE_CHANNELS.map((c) => c.value).filter((c) => wt.channels.includes(c));
+  return { whatsappTemplate: { name, language, params, channels } };
 }
 
 // Returns { afterPayment } (null = off) or { error }; same rules as the backend
@@ -464,6 +501,8 @@ export function actionFromForm(f) {
 
   const ap = afterPaymentFromForm(f, inputs);
   if (ap.error) return ap;
+  const wt = whatsappTemplateFromForm(f);
+  if (wt.error) return wt;
 
   const body = {
     key,
@@ -480,6 +519,7 @@ export function actionFromForm(f) {
     maxPerChatPerDay: perDay,
     // null switches it off (and is the only value a payment link may have)
     afterPayment: ap.afterPayment,
+    whatsappTemplate: wt.whatsappTemplate,
   };
   // Link domains and delivery don't apply to requests, so they aren't sent
   if (!request) {
