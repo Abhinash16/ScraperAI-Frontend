@@ -565,6 +565,114 @@
           </div>
         </v-card>
 
+        <!-- WHATSAPP MESSAGE AFTER A CALL (requests only) -->
+        <v-card v-if="request" outlined rounded="lg" class="pa-4 mb-4">
+          <SectionTitle
+            icon="$message-square-text"
+            title="WhatsApp message after a call"
+            text="Optional. A caller can't write down an ID, so when the bot raises this on a call, the caller also gets your approved WhatsApp template with the details, from your WhatsApp number. It's never sent from the sandbox."
+          >
+            <v-switch
+              v-model="form.whatsappTemplate.enabled"
+              inset
+              hide-details
+              color="primary"
+              class="mt-0"
+            />
+          </SectionTitle>
+          <template v-if="form.whatsappTemplate.enabled">
+            <v-row dense>
+              <v-col cols="12" sm="8">
+                <v-text-field
+                  v-model="form.whatsappTemplate.name"
+                  label="Template name"
+                  placeholder="call_service_request_raised"
+                  hint="Exactly as approved on WhatsApp: lowercase letters, numbers and _."
+                  persistent-hint
+                  outlined
+                  dense
+                />
+              </v-col>
+              <v-col cols="12" sm="4">
+                <v-text-field
+                  v-model="form.whatsappTemplate.language"
+                  label="Language"
+                  placeholder="en"
+                  hint="As approved, e.g. en, en_US or hi."
+                  persistent-hint
+                  outlined
+                  dense
+                />
+              </v-col>
+            </v-row>
+            <div class="text-body-2 font-weight-medium mt-3 mb-1">Variables</div>
+            <div v-pre class="text-caption grey--text text--darken-1 mb-2">
+              One per {{1}}, {{2}}… of the template, in order. Use the same placeholders as the reply templates, plus
+              {{customer.name}}. A default goes after a bar: {{customer.name|there}}. A variable can't be empty, so give
+              a default where the value may be missing.
+            </div>
+            <div v-for="(p, i) in form.whatsappTemplate.params" :key="i" class="mb-2">
+              <div class="d-flex align-start">
+                <v-text-field
+                  v-model="form.whatsappTemplate.params[i]"
+                  :label="`{{${i + 1}}}`"
+                  :counter="LIMITS.waParamMax"
+                  :maxlength="LIMITS.waParamMax"
+                  outlined
+                  dense
+                />
+                <v-btn icon small class="ml-1 mt-1" title="Remove" @click="form.whatsappTemplate.params.splice(i, 1)">
+                  <v-icon small>$x</v-icon>
+                </v-btn>
+              </div>
+              <div class="d-flex flex-wrap">
+                <v-chip
+                  v-for="ph in waPlaceholders"
+                  :key="ph"
+                  x-small
+                  label
+                  class="mr-1 mb-1"
+                  @click="appendWaParam(i, ph)"
+                >
+                  {{ ph }}
+                </v-chip>
+              </div>
+            </div>
+            <v-btn
+              v-if="form.whatsappTemplate.params.length < LIMITS.waParamsMax"
+              small
+              text
+              color="primary"
+              class="px-1 mb-3"
+              @click="form.whatsappTemplate.params.push('')"
+            >
+              <v-icon small left>$plus</v-icon>
+              Add a variable
+            </v-btn>
+            <div class="text-body-2 font-weight-medium mb-1">Send it after</div>
+            <div class="d-flex flex-wrap">
+              <v-checkbox
+                v-for="c in WA_TEMPLATE_CHANNELS"
+                :key="c.value"
+                v-model="form.whatsappTemplate.channels"
+                :value="c.value"
+                :label="c.label"
+                dense
+                hide-details
+                class="mt-0 mr-6"
+              />
+            </div>
+            <div class="text-caption grey--text text--darken-1 mt-2">
+              In a WhatsApp chat the bot already replies there. On a call the bot adds "You'll also get the details on
+              WhatsApp." If the message fails (template not approved, wrong variables), the caller hears the same, and
+              the error shows in What the bot did.
+            </div>
+          </template>
+          <div v-else class="text-body-2 grey--text">
+            Off. The bot only gives the ID in the chat or on the call.
+          </div>
+        </v-card>
+
         <!-- SAFETY -->
         <v-card outlined rounded="lg" class="pa-4 mb-4">
           <SectionTitle icon="$shield-check" title="Safety" />
@@ -641,6 +749,7 @@ import {
   LIMITS,
   PAYMENT_KINDS,
   PRESETS,
+  WA_TEMPLATE_CHANNELS,
   actionFromForm,
   blankInput,
   getInputOptions,
@@ -676,6 +785,7 @@ export default {
     INPUT_TYPES,
     LIMITS,
     PAYMENT_KINDS,
+    WA_TEMPLATE_CHANNELS,
     form: actionToForm(null),
     saved: null,
     savedSnapshot: "",
@@ -718,6 +828,9 @@ export default {
       return this.form.inputs
         .filter((i) => i.type === "string" && i.name.trim())
         .map((i) => ({ value: i.name.trim(), text: i.name.trim() }));
+    },
+    waPlaceholders() {
+      return [...templatePlaceholders(this.form, "wa"), "{{customer.name|there}}"];
     },
     afterPaymentFields() {
       return [
@@ -903,6 +1016,12 @@ export default {
         const guess = this.stringInputs.find((i) => /booking/i.test(i.value));
         if (guess) ap.bookingInput = guess.value;
       }
+    },
+
+    appendWaParam(i, placeholder) {
+      const params = this.form.whatsappTemplate.params;
+      const cur = params[i];
+      this.$set(params, i, cur ? `${cur.replace(/\s*$/, "")} ${placeholder}` : placeholder);
     },
 
     appendAfterPayment(key, placeholder) {
