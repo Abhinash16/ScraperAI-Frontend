@@ -75,6 +75,32 @@
             </v-col>
           </v-row>
 
+          <!-- Deals closed: the total and how each was counted -->
+          <div class="section-title mt-3 mb-2">Deals closed by the bot</div>
+          <table class="kv deals-split mb-1">
+            <tr>
+              <th>How it's counted</th>
+              <th class="text-right">Deals</th>
+              <th class="text-right">Amount</th>
+            </tr>
+            <tr v-for="r in dealsSplit" :key="r.key">
+              <td>
+                <div>{{ r.label }}</div>
+                <div class="text-caption grey--text text--darken-1">{{ r.help }}</div>
+              </td>
+              <td class="text-right">{{ r.count }}</td>
+              <td class="text-right text-no-wrap">{{ money(r.revenue) }}</td>
+            </tr>
+            <tr class="font-weight-bold">
+              <td>Total sales by the bot</td>
+              <td class="text-right">{{ n(closed.count) }}</td>
+              <td class="text-right text-no-wrap">{{ money(n(closed.revenue)) }}</td>
+            </tr>
+          </table>
+          <div class="text-caption grey--text text--darken-1 mb-4">
+            Payments without the bot: {{ n(closed.withoutBot) }} ({{ money(n(closed.revenueWithoutBot)) }})
+          </div>
+
           <v-row>
             <!-- Funnel -->
             <v-col cols="12" md="6">
@@ -350,6 +376,7 @@ import { apiError } from "@/utils/knowledge";
 import { OUTCOMES } from "@/utils/conversations";
 import {
   DEAL_KINDS,
+  DEAL_SPLIT,
   FUNNEL,
   PLATFORMS,
   fetchAgentReports,
@@ -452,7 +479,7 @@ export default {
           label: "Revenue with the bot",
           value: this.money(closed.revenue) || "—",
           sub: `${n(closed.count)} payments`,
-          help: "Paid within 30 days of the bot's link or a chat with the bot",
+          help: "Paid within 30 days of the bot's link or a chat with the bot, or started by the bot and paid on your website or app",
         },
         {
           label: "All payments",
@@ -496,18 +523,24 @@ export default {
 
     salesRates() {
       const r = this.sales?.rates || {};
-      const closed = this.closed;
       return [
         { label: "Leads that reached checkout", value: this.pct(r.leadToCheckout) },
         { label: "Leads that paid", value: this.pct(r.leadToWon) },
         { label: "Payment links that were paid", value: this.pct(r.linkToPaid) },
         { label: "Share of all payments the bot helped with (by count)", value: this.pct(r.botShareOfPayments) },
-        { label: "Paid through the bot's link", value: n(closed.viaBotLink) },
-        { label: "Paid after a chat with the bot", value: n(closed.afterBotConversation) },
-        { label: "Paid without the bot", value: n(closed.withoutBot) },
         { label: "Lost", value: n(this.sales?.lost) },
         { label: "Handed to your team", value: n(this.sales?.handedOff) },
       ];
+    },
+
+    // Every row shows, 0 included
+    dealsSplit() {
+      const split = this.closed.split || {};
+      return DEAL_SPLIT.map((d) => ({
+        ...d,
+        count: n(split[d.key]?.count),
+        revenue: n(split[d.key]?.revenue),
+      }));
     },
 
     linksNotPaid() {
@@ -657,6 +690,12 @@ export default {
 .kv td {
   padding: 4px 8px 4px 0;
   border-bottom: 1px solid #f1f3f6;
+}
+.deals-split {
+  max-width: 720px;
+}
+.deals-split td {
+  vertical-align: top;
 }
 .kpi {
   background: #f7f8fb;
