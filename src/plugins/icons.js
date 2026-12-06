@@ -4,6 +4,7 @@
 // (checkboxes, dropdowns, alerts...) are remapped in VUETIFY_ICONS.
 import {
   MessageCircleReply,
+  AlarmClock,
   Handshake,
   Mail,
   IndianRupee,
@@ -211,6 +212,7 @@ const LucideIcon = {
 
 const APP_ICONS = {
   "house": House,
+  "alarm-clock": AlarmClock,
   "sun": Sun,
   "moon": Moon,
   "sun-moon": SunMoon,

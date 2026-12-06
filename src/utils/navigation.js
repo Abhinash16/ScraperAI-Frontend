@@ -44,6 +44,12 @@ export const NAV_GROUPS = [
             permission: "chat:read",
             match: (r) => startsWith("/dashboard/chat")(r) && !CHAT_INSIGHTS.includes(r.path),
           },
+          {
+            name: "Reminders",
+            to: link("/dashboard/reminders"),
+            permission: "chat:read",
+            match: startsWith("/dashboard/reminders"),
+          },
         ],
       },
       {

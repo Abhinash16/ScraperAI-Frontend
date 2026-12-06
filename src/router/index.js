@@ -159,6 +159,11 @@ const routes = [
         meta: { permission: "chat:read" },
       },
       {
+        path: "reminders",
+        component: () => import("../screens/dashboard/RemindersPage.vue"),
+        meta: { permission: "chat:read" },
+      },
+      {
         path: "follow-ups",
         component: () => import("../screens/dashboard/sales/FollowUpsPage.vue"),
         meta: { permission: "chat:read" },
