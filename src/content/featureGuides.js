@@ -28,6 +28,7 @@ export const FEATURE_GUIDES = [
       "Sales turns on sales mode: the bot helps interested customers book and scores every chat as a lead. It needs \"What the bot does\" set to Support and sales. See the Sales mode and leads guide.",
       "You can restore any of your last 20 published versions from History.",
       "Under Advanced → Reply model you can pick a smarter model. It answers everything the customer sent in one reply, uses their bookings, requests and payments without being asked, and explains photos and location pins. It costs more per reply and can take a few seconds longer. Use it for customers with account data and messages with photos, voice notes or pins (recommended), or for every reply. It's saved straight away, not with the draft; changing it clears saved answers so new replies use it, and only your account changes.",
+      "Under Advanced → Reminders on WhatsApp you can let the bot message customers at the time they named (\"contact me tomorrow\"). It's off by default and saved straight away. See the Reminders on WhatsApp guide.",
     ],
   },
   {
@@ -171,6 +172,7 @@ export const FEATURE_GUIDES = [
       "Turn AI off before you reply, so the bot doesn't answer at the same time as you.",
       "You only ever see your own business's chats.",
       "A bot message with a Follow-up badge was sent by the bot on its own, after a customer who was close to buying went quiet (sales mode). Replying to it yourself stops further follow-ups in that conversation.",
+      "A bot message with a Reminder badge went out at the time the customer asked to be contacted (\"message me tomorrow\"). A banner at the top of the chat shows a reminder that's still to come, with a Cancel button. See the Reminders on WhatsApp guide.",
     ],
   },
   {
@@ -541,6 +543,29 @@ export const FEATURE_GUIDES = [
       "Urgency settings (Sales tab, under follow-ups): how few left counts as low stock (2 by default, per hub; needs your product API to send a count per hub, availability.count or availability.byLocation [{ location, count }], or the status \"limited\"), how long a payment link is valid (0 = never mentioned), and what paying secures in your own words. The bot only says a booking is confirmed, reserved or held in those words.",
       "Holdout (Advanced): a share of customers (0 to 50%, 10% is a good start) gets no follow-ups, so the Sales Agent report can show how many extra sales follow-ups bring.",
       "Sales → Follow-ups lists every customer the bot followed up: each message with its time and why it was sent, whether they replied or paid, and why it stopped. In the Inbox, those messages carry a Follow-up badge, and \"Why this answer\" shows how the bot wrote them.",
+    ],
+  },
+  {
+    id: "reminders",
+    name: "Reminders on WhatsApp",
+    icon: "$alarm-clock",
+    route: "/dashboard/reminders",
+    summary:
+      "When a WhatsApp customer says \"contact me tomorrow\", \"I'll pay by evening\" or \"kal subah call karna\", the bot messages them at that time.",
+    steps: [
+      "Switch on reminders in Bot behaviour → Advanced → Reminders on WhatsApp, and pick the hours they may go out.",
+      "Inbox → Reminders lists every reminder: when it's due, what the customer said, and what the bot sent.",
+      "In a chat, a banner shows a reminder that's coming up. Click Cancel if it shouldn't go.",
+    ],
+    thingsToKnow: [
+      "It's off until you switch it on. The switch is saved straight away, not with the Bot Profile draft.",
+      "The bot doesn't ask the customer for an exact time. It picks one: morning is 10:00, afternoon 14:00, evening 18:00, night 20:00, a day with no time 10:00, and \"later\" is 3 hours later.",
+      "Reminders only go out between the hours you set (8:00 to 21:00 by default, in your business time zone).",
+      "WhatsApp only lets a business message a customer within 24 hours of their last message. A reminder due after that goes out just before the window closes, worded as an early heads-up. It shows as \"Sent early\".",
+      "Just before sending, the bot reads the chat and the customer's account again. If the reminder no longer fits (they already paid, called it off, or are upset), it isn't sent and shows as \"Not sent: no longer needed\" with the reason.",
+      "A customer who replies STOP isn't sent reminders. Your team replying, a hand-off or closing the conversation also stops a reminder that hasn't gone yet.",
+      "A newer promise in the same chat replaces the earlier reminder.",
+      "In the Inbox, messages the bot sent as a reminder carry a Reminder badge. Cancelling needs the chat:reply permission; seeing reminders needs chat:read.",
     ],
   },
   {

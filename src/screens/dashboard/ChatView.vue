@@ -198,6 +198,9 @@
             </div>
           </v-expand-transition>
 
+          <!-- Promised-time reminders the bot will send in this chat -->
+          <ReminderBanner v-if="platform === 'whatsapp'" :chat-id="chatId" :refresh-key="reminderRefresh" />
+
           <!-- MESSAGES AREA -->
           <v-card-text
             class="blue-grey lighten-5"
@@ -386,6 +389,18 @@
                     <v-icon left size="11">$message-circle-reply</v-icon>
                     Follow-up
                   </v-chip>
+                  <v-chip
+                    v-if="message.reminderId"
+                    x-small
+                    label
+                    color="blue lighten-5"
+                    text-color="blue darken-2"
+                    class="font-weight-bold mr-2"
+                    title="The bot sent this at the time the customer asked to be contacted"
+                  >
+                    <v-icon left size="11">$alarm-clock</v-icon>
+                    Reminder
+                  </v-chip>
                   <span class="caption grey--text mr-2">
                     {{ formatTime(message.timestamp) }}
                   </span>
@@ -532,6 +547,7 @@ import LiveTrace from "@/components/traces/LiveTrace.vue";
 import ChatConversations from "@/components/chats/ChatConversations.vue";
 import CustomerPanel from "@/components/chats/CustomerPanel.vue";
 import LeadBadge from "@/components/leads/LeadBadge.vue";
+import ReminderBanner from "@/components/chats/ReminderBanner.vue";
 import { latestLead } from "@/utils/leads";
 import ChatText from "@/components/chats/ChatText.vue";
 import {
@@ -545,7 +561,7 @@ import {
 import { formatPhone, verifiedIdentity } from "@/utils/identity";
 
 export default {
-  components: { LiveTrace, ChatConversations, ChatText, CustomerPanel, LeadBadge },
+  components: { LiveTrace, ChatConversations, ChatText, CustomerPanel, LeadBadge, ReminderBanner },
 
   props: {
     chatId: {
@@ -565,6 +581,7 @@ export default {
       conversationsLoading: false,
       showConversations: false,
       showCustomer: false,
+      reminderRefresh: 0,
       summaryRetries: 0,
       summaryTimer: null,
       now: Date.now(),
@@ -800,6 +817,9 @@ export default {
             }
 
             this.messages.push(message);
+            // A customer's promise schedules a reminder; sending it, your team
+            // replying or a hand-off clears it (the banner re-checks, debounced)
+            this.reminderRefresh += 1;
             // e.g. "Phone number verified on WhatsApp": pick up the new identity
             if (message.sender === "system") this.fetchChatInfo();
             // A new conversation started, or a known one changed state

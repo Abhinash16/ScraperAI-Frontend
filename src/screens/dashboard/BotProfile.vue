@@ -1144,6 +1144,7 @@
 
       <!-- ============ ADVANCED ============ -->
       <ReplyModelCard v-if="tab === 'advanced'" />
+      <RemindersCard v-if="tab === 'advanced'" />
       <v-card v-show="tab === 'advanced'" outlined rounded="lg">
         <div class="px-5 py-4">
           <div class="text-subtitle-1 font-weight-bold grey--text text--darken-4">Custom instructions</div>
@@ -1293,6 +1294,7 @@ import apiClient from "@/service/axios";
 import ThingsToKnow from "@/components/ThingsToKnow.vue";
 import { FOLLOW_UP_DEFAULTS, URGENCY_DEFAULTS } from "@/utils/leads";
 import ReplyModelCard from "@/components/bot/ReplyModelCard.vue";
+import RemindersCard from "@/components/bot/RemindersCard.vue";
 
 const ENDPOINT = "/clients/bot-profile";
 
@@ -1703,7 +1705,7 @@ function supportedTimezones() {
 export default {
   name: "BotProfile",
 
-  components: { ReplyModelCard, ThingsToKnow },
+  components: { RemindersCard, ReplyModelCard, ThingsToKnow },
 
   data() {
     return {
