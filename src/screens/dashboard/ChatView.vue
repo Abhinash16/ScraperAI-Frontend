@@ -198,6 +198,33 @@
             </div>
           </v-expand-transition>
 
+          <!-- Website hand-over: the number the customer gave for a call back -->
+          <div v-if="callback" class="callback-strip d-flex flex-wrap align-center px-4 py-2">
+            <template v-if="callback.phone">
+              <v-icon size="16" color="primary" class="mr-2">$phone-call</v-icon>
+              <span class="text-body-2 font-weight-bold mr-2">
+                Call back:
+                <a :href="callbackTelHref(callback.phone)" class="text-decoration-none">
+                  {{ formatCallbackPhone(callback.phone) }}
+                </a>
+              </span>
+              <v-chip
+                x-small
+                label
+                :color="callback.verified ? 'green lighten-5' : 'amber lighten-4'"
+                :text-color="callback.verified ? 'green darken-3' : 'amber darken-4'"
+                class="font-weight-bold my-1"
+              >
+                {{ callback.verified ? "Verified on WhatsApp" : "Not verified (typed by the customer)" }}
+              </v-chip>
+            </template>
+            <span v-else class="text-body-2 grey--text">
+              <v-icon size="16" color="grey" class="mr-2">$phone</v-icon>
+              Asked for a number to call back
+            </span>
+          </div>
+          <v-divider v-if="callback"></v-divider>
+
           <!-- Promised-time reminders the bot will send in this chat -->
           <ReminderBanner v-if="platform === 'whatsapp'" :chat-id="chatId" :refresh-key="reminderRefresh" />
 
@@ -552,6 +579,9 @@ import { latestLead } from "@/utils/leads";
 import ChatText from "@/components/chats/ChatText.vue";
 import {
   OPEN_STATUS,
+  latestCallback,
+  formatCallbackPhone,
+  callbackTelHref,
   endedLabel,
   fetchConversations,
   formatStart,
@@ -669,6 +699,9 @@ export default {
     openConversation() {
       return this.conversations.find(isOpen) || null;
     },
+    callback() {
+      return latestCallback(this.conversations);
+    },
     // Sales mode: the newest conversation's lead (stage, score, what they want)
     currentLead() {
       return latestLead(this.conversations);
@@ -713,6 +746,8 @@ export default {
     },
   },
   methods: {
+    formatCallbackPhone,
+    callbackTelHref,
     formatPhone,
 
     // In the inbox, switch to the customer's WhatsApp chat; on its own page, go there
@@ -1088,6 +1123,10 @@ export default {
 </script>
 
 <style scoped>
+.callback-strip {
+  background: #f4f8ff;
+}
+
 .lead-in-header {
   max-width: 420px;
 }

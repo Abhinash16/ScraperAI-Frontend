@@ -212,6 +212,7 @@ export const FEATURE_GUIDES = [
       "The key in the script is public by design. The domain list is what protects it.",
       "Visitors who chatted before the security update still see their history.",
       "Website chat: when a customer asks for a person, the conversation is marked escalated and your alert emails are notified, and the bot keeps answering. With scraperDesk connected and the customer's phone verified, an SR is created too. Add a support WhatsApp number to also give the customer a WhatsApp link.",
+      "On the website, if the customer hasn't verified their phone, the bot asks for a number to call back. You get an email with it, and an SR in scraperDesk if connected. A typed number is only used to call back; it never gives access to their account. The Inbox shows it at the top of the chat, marked Verified on WhatsApp or Not verified (typed by the customer).",
     ],
   },
   {
@@ -362,6 +363,7 @@ export const FEATURE_GUIDES = [
     thingsToKnow: [
       "Set up Escalate before going live, so \"I want to talk to a person\" reaches your team.",
       "Website chat: a customer asking for a person marks the conversation escalated and notifies your alert emails, on every account. The bot keeps answering. With scraperDesk connected and the customer's phone verified, it also creates an SR. Add a support WhatsApp number (Website widget) to also give the customer a WhatsApp link.",
+      "On the website, if the customer hasn't verified their phone, the bot asks for a number to call back. You get an email with it, and an SR in scraperDesk if connected. A typed number is only used to call back; it never gives access to their account. The Inbox shows it at the top of the chat, marked Verified on WhatsApp or Not verified (typed by the customer).",
       "Your endpoint should respond quickly. Slow endpoints can time out.",
       "Only Escalate hands the chat to your team. Hot lead just tells your system; the bot keeps chatting.",
       "When a customer mentions legal action, the police, a consumer forum or social media, your alert addresses get an \"Urgent: a customer mentioned legal action\" email straight away (you can turn this off under Bot Profile → Escalation). Make sure these addresses reach someone who will call the customer the same day.",
