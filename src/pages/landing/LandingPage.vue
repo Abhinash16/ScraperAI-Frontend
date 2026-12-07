@@ -194,6 +194,33 @@
               </v-col>
             </v-row>
           </v-card>
+          <v-card v-reveal outlined rounded="xl" class="media-band pa-5 pa-md-6 mt-6">
+            <v-row>
+              <v-col cols="12" md="5">
+                <div class="d-flex align-center mb-2">
+                  <v-icon size="22" :color="BRAND.violet" class="mr-2">$alarm-clock</v-icon>
+                  <h3 class="card-title">Reminders at the time the customer said</h3>
+                </div>
+                <p class="card-text mb-3">
+                  When a customer puts something off or wants to hear back ("I'll pay by evening", "contact me
+                  tomorrow", "kal subah"), the bot messages them on WhatsApp at that time on its own, without
+                  asking them to pick a time.
+                </p>
+                <div class="example-line">
+                  <span class="example-line__label">Example</span>
+                  Your rental ended yesterday and a late fee is adding up. The bot says what waiting costs and
+                  offers the payment link right away.
+                </div>
+              </v-col>
+              <v-col cols="12" md="7">
+                <ul class="check-list">
+                  <li v-for="p in REMINDER_POINTS" :key="p">
+                    <v-icon size="16" color="#16a34a" class="mr-2">$check</v-icon>{{ p }}
+                  </li>
+                </ul>
+              </v-col>
+            </v-row>
+          </v-card>
         </v-container>
       </section>
 
@@ -460,6 +487,60 @@
         </v-container>
       </section>
 
+      <!-- ================= SCRAPERDESK ================= -->
+      <section id="desk" class="py-12 py-md-16">
+        <v-container>
+          <v-card v-reveal outlined rounded="xl" class="media-band pa-6 pa-md-10">
+            <v-row align="center" class="mb-4">
+              <v-col cols="12" md="7">
+                <div class="eyebrow mb-2">scraperDesk · the CRM desk of scraperAI</div>
+                <h2 class="section-title mb-3">Every service request, owned and closed</h2>
+                <p class="section-text mb-0">
+                  A desk where your team manages customers' service requests (SRs): complaints, breakdowns,
+                  refunds, callbacks and bookings to confirm. Each one is recorded, owned, followed up and
+                  closed, with its full history kept.
+                </p>
+              </v-col>
+              <v-col cols="12" md="5" class="text-md-right">
+                <v-btn
+                  :x-large="!compactCta"
+                  :large="compactCta"
+                  depressed
+                  dark
+                  :href="DESK_URL"
+                  target="_blank"
+                  rel="noopener"
+                  class="brand-btn cta-btn font-weight-bold"
+                >
+                  View details
+                  <v-icon right size="18">$external-link</v-icon>
+                </v-btn>
+              </v-col>
+            </v-row>
+
+            <v-row class="mb-2">
+              <v-col v-for="(w, i) in DESK_WAYS" :key="w.title" cols="12" md="6">
+                <div v-reveal="i * 100" class="handover pa-5 fill-height">
+                  <v-icon size="20" :color="BRAND.violet" class="mb-2">{{ w.icon }}</v-icon>
+                  <div class="font-weight-bold ink--text mb-1">{{ w.title }}</div>
+                  <div class="text-body-2 muted--text">{{ w.text }}</div>
+                </div>
+              </v-col>
+            </v-row>
+
+            <v-row dense>
+              <v-col v-for="(d, i) in DESK_POINTS" :key="d.title" cols="12" sm="6" md="3">
+                <div v-reveal="(i % 4) * 80" class="handover pa-4 fill-height">
+                  <v-icon size="20" :color="BRAND.blue" class="mb-2">{{ d.icon }}</v-icon>
+                  <div class="font-weight-bold ink--text mb-1">{{ d.title }}</div>
+                  <div class="text-body-2 muted--text">{{ d.text }}</div>
+                </div>
+              </v-col>
+            </v-row>
+          </v-card>
+        </v-container>
+      </section>
+
       <!-- ================= HOW IT WORKS ================= -->
       <section id="how" class="soft-band py-12 py-md-16">
         <v-container>
@@ -602,6 +683,7 @@ const NAV = [
   { id: "channels", label: "What it does" },
   { id: "actions", label: "Actions" },
   { id: "agents", label: "Sales & service" },
+  { id: "desk", label: "scraperDesk" },
   { id: "examples", label: "Examples" },
   { id: "reports", label: "Reports" },
   { id: "how", label: "How it works" },
@@ -669,6 +751,61 @@ const MEDIA = [
   { icon: "$map-pin", title: "Location pin", text: "A pin gets the nearest of the locations you list." },
   { icon: "$mic", title: "Voice note", text: "Understood and answered like a typed message." },
   { icon: "$image", title: "Photo", text: "A photo of a damaged part can become a service request." },
+];
+
+const REMINDER_POINTS = [
+  "Before sending, it reads the conversation and the customer's account: if it's already done, it just says thanks",
+  "If they asked to hear back, it asks how it can help",
+  "Stays quiet if they called it off or are upset",
+  "If what they put off is overdue with a fee adding up, it says what waiting costs and offers the payment link",
+  "Only inside WhatsApp's 24-hour window and within your send hours (8 am to 9 pm unless you change them)",
+  "Off until you switch it on, and a customer who replies STOP gets no more",
+];
+
+const DESK_URL = "https://desk.on-track.in/";
+
+const DESK_WAYS = [
+  {
+    icon: "$clipboard-list",
+    title: "On its own",
+    text: "Your team creates and works SRs by hand, from phone calls, walk-ins, email or messages.",
+  },
+  {
+    icon: "$bot",
+    title: "With scraperAI",
+    text: "The AI agent on WhatsApp and website chat raises the SR itself when a conversation needs people, and tells the customer the SR code.",
+  },
+];
+
+const DESK_POINTS = [
+  { icon: "$inbox", title: "One queue", text: "SRs from every channel in one place." },
+  {
+    icon: "$funnel",
+    title: "Your funnels and outcomes",
+    text: "Resolved, unresolved or closed, with a required reason or follow-up time, and SLA hours per funnel.",
+  },
+  {
+    icon: "$calendar-clock",
+    title: "Owners and follow-ups",
+    text: "Assign each SR and see what's overdue and due today.",
+  },
+  {
+    icon: "$copy",
+    title: "No duplicates",
+    text: "One open SR per customer mobile in each funnel.",
+  },
+  { icon: "$history", title: "Activity log", text: "Every change is recorded on the SR." },
+  {
+    icon: "$chart-column",
+    title: "Reports",
+    text: "Created vs closed, resolution rate, time to first response and to close, per agent and funnel, and backlog age.",
+  },
+  {
+    icon: "$shield-check",
+    title: "Kept apart",
+    text: "Each business has its own data, agents, branding and login link.",
+  },
+  { icon: "$key-round", title: "API keys", text: "Connect your website, a bot or your reports." },
 ];
 
 const KNOWS = [
@@ -989,6 +1126,10 @@ const FAQS = [
     a: "No. It suggests only the options you approve, never invents offers or urgency, and stops after a no. Follow-ups are off until you switch them on: at most 3 per conversation, never after a no, a complaint or a reply from your team, and a customer who replies STOP isn't followed up again.",
   },
   {
+    q: "Will the bot message customers on its own?",
+    a: "Only if you switch on follow-ups or reminders. A reminder goes at the time the customer said (\"I'll pay by evening\"), inside WhatsApp's 24-hour window and your send hours. It checks first: if it's already done it just says thanks, and it stays quiet if the customer called it off or is upset. A customer who replies STOP gets no more.",
+  },
+  {
     q: "Do I need a developer?",
     a: "Not to get started: importing your knowledge, setting up the bot's profile and connecting WhatsApp or the website widget are done from the dashboard. Connecting your product and customer systems and setting up actions needs your developer (or us), because it uses your systems' APIs.",
   },
@@ -1125,6 +1266,10 @@ export default {
     HERO_POINTS,
     CHANNELS,
     MEDIA,
+    REMINDER_POINTS,
+    DESK_URL,
+    DESK_WAYS,
+    DESK_POINTS,
     KNOWS,
     ACTIONS,
     GUARANTEES,
