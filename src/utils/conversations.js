@@ -31,6 +31,23 @@ export const OPEN_STATUS = {
 
 export const isOpen = (c) => c && c.status !== "closed";
 
+// Website hand-overs without a verified phone: the number the customer typed
+// for a call back ({ phone, verified, askedAt, at }). Newest conversation first.
+export const latestCallback = (conversations) =>
+  (conversations || []).find((c) => c?.callback?.phone || c?.callback?.askedAt)?.callback || null;
+
+// "9876543210" → "98765 43210"; anything else is shown as typed
+export const formatCallbackPhone = (phone) => {
+  const digits = String(phone || "").replace(/\D/g, "");
+  return digits.length === 10 ? `${digits.slice(0, 5)} ${digits.slice(5)}` : phone;
+};
+
+// Indian 10-digit numbers get +91 so the link dials from anywhere
+export const callbackTelHref = (phone) => {
+  const digits = String(phone || "").replace(/\D/g, "");
+  return `tel:${digits.length === 10 ? `+91${digits}` : `+${digits}`}`;
+};
+
 // "Tue 8 Oct, 10:42"
 export function formatStart(value) {
   if (!value) return "";
