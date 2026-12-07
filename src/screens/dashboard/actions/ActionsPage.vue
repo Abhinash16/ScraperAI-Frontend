@@ -114,6 +114,9 @@
                 <v-icon left size="12">$plug</v-icon>
                 Managed by scraperDesk connection
               </v-chip>
+              <div v-if="isDeskManaged(a) && ownRequestAction" class="text-caption grey--text mt-1">
+                Not used while {{ ownRequestAction.name }} raises your service requests.
+              </div>
             </td>
             <td @click.stop>
               <v-chip
@@ -206,6 +209,10 @@ export default {
   }),
 
   computed: {
+    // The client's own switched-on request action wins over scraperDesk's
+    ownRequestAction() {
+      return this.actions.find((a) => a.enabled && isRequest(a) && !a.managedBy) || null;
+    },
     canSeeRuns() {
       return can(this.perms, "chat:read");
     },

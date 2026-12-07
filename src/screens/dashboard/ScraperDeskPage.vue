@@ -22,12 +22,55 @@
       <v-progress-circular indeterminate color="primary" />
     </div>
 
-    <v-alert v-else-if="loadError" type="error" text rounded="lg">{{ loadError }}</v-alert>
+    <!-- NOT AVAILABLE / COULDN'T LOAD: still say what scraperDesk is -->
+    <template v-else-if="loadError">
+      <v-card outlined rounded="lg" class="pa-5 mb-4">
+        <div class="d-flex align-center mb-3">
+          <v-avatar color="primary lighten-5" size="44" class="mr-3">
+            <v-icon color="primary">$clipboard-list</v-icon>
+          </v-avatar>
+          <div>
+            <div class="text-subtitle-1 font-weight-bold">
+              {{ unavailable ? "scraperDesk isn't available on your account yet" : "We couldn't load your scraperDesk settings" }}
+            </div>
+            <div class="text-body-2 grey--text text--darken-1">
+              {{ unavailable ? "We're switching it on. Try again in a little while, or write to info@on-track.in." : loadError }}
+            </div>
+          </div>
+        </div>
+        <DeskIntro />
+        <div class="d-flex flex-wrap mt-4">
+          <v-btn color="primary" depressed class="font-weight-bold mr-2 mb-2" :loading="loading" @click="load">
+            <v-icon left size="16">$refresh-cw</v-icon>
+            Try again
+          </v-btn>
+          <v-btn outlined color="primary" class="font-weight-bold mb-2" :href="DESK_URL" target="_blank" rel="noopener">
+            View scraperDesk
+            <v-icon right size="16">$external-link</v-icon>
+          </v-btn>
+        </div>
+      </v-card>
+    </template>
 
     <template v-else>
       <v-alert v-if="!canEdit" type="info" text dense rounded="lg" class="mb-4">
         You can see these settings, but only people who can manage settings can change them.
       </v-alert>
+
+      <!-- NOT CONNECTED YET: what scraperDesk is -->
+      <v-card v-if="!settings.apiKeyConfigured" outlined rounded="lg" class="pa-4 mb-4 intro-card">
+        <div class="d-flex flex-wrap align-start">
+          <div class="mr-4 mb-2 intro-text">
+            <div class="text-subtitle-1 font-weight-bold mb-1">New to scraperDesk?</div>
+            <DeskIntro />
+          </div>
+          <v-spacer />
+          <v-btn outlined color="primary" class="font-weight-bold mb-2" :href="DESK_URL" target="_blank" rel="noopener">
+            View scraperDesk
+            <v-icon right size="16">$external-link</v-icon>
+          </v-btn>
+        </div>
+      </v-card>
 
       <!-- 1. STEPS -->
       <v-card outlined rounded="lg" class="pa-4 mb-4">
@@ -41,6 +84,13 @@
           <li>Paste it below and press <strong>Check</strong>.</li>
           <li>Choose what the bot does and the hand-over funnel, switch it on, and press <strong>Save</strong>.</li>
         </ol>
+        <div class="d-flex align-start text-body-2 grey--text text--darken-2 mt-3">
+          <v-icon size="16" color="primary" class="mr-2 mt-1">$info</v-icon>
+          <span>
+            One system raises the bot's service requests: your own request action if you have one, otherwise
+            scraperDesk. Hand-overs always go to scraperDesk.
+          </span>
+        </div>
       </v-card>
 
       <v-form :disabled="formDisabled" @submit.prevent="save">
@@ -131,6 +181,25 @@
             On a yes it raises it and tells the customer the SR code. It picks the funnel itself from your
             scraperDesk funnels.
           </div>
+          <v-alert
+            v-if="form.raiseFromChat && settings.raiseFromChatActive === false && settings.raiseFromChatNote"
+            type="info"
+            text
+            dense
+            rounded="lg"
+            class="ml-12 mb-4 text-body-2"
+          >
+            {{ settings.raiseFromChatNote }}
+            <div v-if="ownActions.length" class="mt-1">
+              Your request action:
+              <template v-for="(a, i) in ownActions">
+                <router-link :key="a.key" to="/dashboard/actions">{{ a.name }}</router-link><span
+                  v-if="i < ownActions.length - 1"
+                  :key="`${a.key}-sep`"
+                >, </span>
+              </template>
+            </div>
+          </v-alert>
 
           <v-switch
             v-model="form.handoffEnabled"
@@ -256,6 +325,25 @@ import {
   updateDeskSettings,
 } from "@/utils/scraperDesk";
 
+// What scraperDesk is, for accounts that haven't connected it
+const DeskIntro = {
+  render(h) {
+    const point = (text) => h("li", { class: "mb-1" }, text);
+    return h("div", { class: "text-body-2 grey--text text--darken-2" }, [
+      h(
+        "p",
+        { class: "mb-2" },
+        "scraperDesk is the CRM desk of scraperAI, where your team works customers' service requests: complaints, breakdowns, refunds and callbacks. Each one is owned, followed up and closed, with its history kept.",
+      ),
+      h("ul", { class: "pl-5" }, [
+        point("Once connected, the bot raises SRs there itself and tells the customer the SR code."),
+        point("Every chat the bot hands to your team becomes an SR, so nothing gets lost."),
+        point("You need a scraperDesk account. Write to info@on-track.in if you don't have one yet."),
+      ]),
+    ]);
+  },
+};
+
 // Editable copy of the server state. The key field starts empty: the saved
 // key is never sent back, and an empty field keeps it.
 function toForm(s) {
@@ -285,7 +373,7 @@ function toBody(form) {
 export default {
   name: "ScraperDeskPage",
 
-  components: { ThingsToKnow, SecretNotice, ConfirmDialog },
+  components: { ThingsToKnow, SecretNotice, ConfirmDialog, DeskIntro },
 
   data: () => ({
     DESK_URL,
@@ -296,6 +384,7 @@ export default {
     perms: [],
     loading: true,
     loadError: "",
+    unavailable: false,
     showKey: false,
     checking: false,
     checkResult: null,
@@ -313,6 +402,9 @@ export default {
     },
     dirty() {
       return !!this.form && JSON.stringify(toBody(this.form)) !== this.saved;
+    },
+    ownActions() {
+      return this.settings?.ownRequestActions || [];
     },
     // A successful check shows the desk's current funnels before saving
     funnels() {
@@ -351,17 +443,26 @@ export default {
 
   async created() {
     this.perms = await loadMyPermissions().catch(() => []);
-    try {
-      this.render(await getDeskSettings());
-    } catch (err) {
-      this.loadError = apiError(err, "Couldn't load your scraperDesk settings.");
-    } finally {
-      this.loading = false;
-    }
+    await this.load();
   },
 
   methods: {
     formatDate,
+
+    async load() {
+      this.loading = true;
+      this.loadError = "";
+      this.unavailable = false;
+      try {
+        this.render(await getDeskSettings());
+      } catch (err) {
+        // 404: the connection isn't available on this server yet
+        this.unavailable = err?.response?.status === 404;
+        this.loadError = apiError(err, "Something went wrong. Try again in a moment.");
+      } finally {
+        this.loading = false;
+      }
+    },
 
     render(settings) {
       this.settings = settings;
@@ -435,6 +536,14 @@ export default {
 </script>
 
 <style scoped>
+.intro-card {
+  background: linear-gradient(120deg, #f4f8ff, #f7f2ff);
+}
+
+.intro-text {
+  max-width: 720px;
+}
+
 .steps {
   padding-left: 20px;
 }
