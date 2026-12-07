@@ -19,9 +19,9 @@
 
         <v-spacer />
 
-        <nav class="hidden-md-and-down" aria-label="Page sections">
+        <nav class="top-nav hidden-md-and-down" aria-label="Page sections">
           <v-btn
-            v-for="l in NAV"
+            v-for="l in topNav"
             :key="l.id"
             text
             color="#3d4152"
@@ -1288,6 +1288,10 @@ export default {
   }),
 
   computed: {
+    // The top bar leaves out Contact: "Talk to us" sits right next to it
+    topNav() {
+      return NAV.filter((l) => l.id !== "contact");
+    },
     // Phones: smaller buttons so a pair fits on one line
     compactCta() {
       return this.$vuetify.breakpoint.xsOnly;
@@ -1426,9 +1430,20 @@ export default {
   border-bottom: 1px solid var(--line) !important;
 }
 
+.top-nav {
+  display: flex;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
 .nav-btn {
   letter-spacing: 0;
   text-transform: none;
+}
+
+.top-nav .nav-btn {
+  padding: 0 10px !important;
+  min-width: 0 !important;
 }
 
 /* App.vue capitalises button labels; keep the landing page's text as written
