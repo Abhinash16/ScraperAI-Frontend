@@ -60,9 +60,9 @@
             Embed script
           </div>
           <div class="text-caption grey--text text--darken-1">
-            Paste this before the closing <code>&lt;/body&gt;</code> tag of your
-            site's <code>index.html</code>. The chat widget appears on every
-            page that loads it.
+            Paste before <code>&lt;/body&gt;</code> on every page where the chat
+            should appear. Copy both lines: the first one loads what the chat
+            needs to connect.
           </div>
         </div>
       </div>
@@ -85,6 +85,24 @@
             >{{ scriptTag }}</pre
           >
         </v-sheet>
+
+        <v-expansion-panels flat class="mt-3 customise-panel">
+          <v-expansion-panel>
+            <v-expansion-panel-header class="px-0 text-body-2 font-weight-bold">
+              Customise (optional)
+            </v-expansion-panel-header>
+            <v-expansion-panel-content>
+              <div class="text-caption grey--text text--darken-1 mb-2">
+                Add any of these to the second line, inside the tag, e.g.
+                <code>apiKey="…" theme="#0E7C66"</code>.
+              </div>
+              <div v-for="o in WIDGET_OPTIONS" :key="o.attr" class="d-flex flex-wrap align-baseline mb-1">
+                <code class="mr-2">{{ o.attr }}</code>
+                <span class="text-caption grey--text text--darken-1">{{ o.text }}</span>
+              </div>
+            </v-expansion-panel-content>
+          </v-expansion-panel>
+        </v-expansion-panels>
 
         <v-btn
           small
@@ -317,6 +335,7 @@
 <script>
 import apiClient from "@/service/axios";
 import AllowListInput from "@/components/AllowListInput.vue";
+import { WIDGET_OPTIONS, embedSnippet } from "@/utils/widget";
 
 const ENDPOINT = "/clients/widget-settings";
 const MAX_ORIGINS = 20;
@@ -365,6 +384,7 @@ export default {
 
   data() {
     return {
+      WIDGET_OPTIONS,
       MAX_ORIGINS,
       thingsToKnow: THINGS_TO_KNOW,
 
@@ -385,10 +405,7 @@ export default {
 
   computed: {
     scriptTag() {
-      const close = "</" + "script>";
-      return `<script src="https://scraper.ai/chatpanel.js" id="chatPanelScript" data-api-key="${
-        this.apiKey || "YOUR_API_KEY"
-      }">${close}`;
+      return embedSnippet(this.apiKey);
     },
 
     dirty() {
