@@ -18,6 +18,11 @@
       </div>
       <v-spacer />
       <div class="d-flex align-center mb-2">
+        <v-btn v-if="managed" outlined color="primary" class="font-weight-bold" :to="SCRAPERDESK_ROUTE">
+          <v-icon left size="16">$plug</v-icon>
+          scraperDesk settings
+        </v-btn>
+        <template v-else>
         <v-btn v-if="!isNew" text color="error" class="mr-2" @click="deleteOpen = true">
           <v-icon left size="16">$trash-2</v-icon>
           Delete
@@ -26,6 +31,7 @@
           <v-icon left size="16">$check</v-icon>
           {{ isNew ? "Create action" : "Save" }}
         </v-btn>
+        </template>
       </div>
     </div>
 
@@ -37,7 +43,14 @@
 
     <v-row v-else>
       <v-col cols="12" :md="isNew ? 12 : 7">
+        <v-alert v-if="managed" type="info" text rounded="lg" class="mb-4">
+          <div class="font-weight-bold mb-1">Managed by scraperDesk connection</div>
+          This action is set up from your scraperDesk connection and rebuilt every time you save it there,
+          so it can't be edited or deleted here. To change it, open
+          <router-link :to="SCRAPERDESK_ROUTE">Data &amp; integrations → scraperDesk</router-link>.
+        </v-alert>
         <v-alert v-if="error" type="error" text dense rounded="lg" class="mb-4">{{ error }}</v-alert>
+        <fieldset :disabled="managed" class="plain-fieldset">
 
         <!-- BASICS -->
         <v-card outlined rounded="lg" class="pa-4 mb-4">
@@ -701,7 +714,8 @@
           />
         </v-card>
 
-        <div class="d-flex justify-end mb-6">
+        </fieldset>
+        <div v-if="!managed" class="d-flex justify-end mb-6">
           <v-btn color="primary" depressed class="font-weight-bold" :loading="saving" @click="save">
             <v-icon left size="16">$check</v-icon>
             {{ isNew ? "Create action" : "Save" }}
@@ -732,6 +746,7 @@
 import AllowListInput from "@/components/AllowListInput.vue";
 import ThingsToKnow from "@/components/ThingsToKnow.vue";
 import ConfirmDialog from "@/components/team/ConfirmDialog.vue";
+import { SCRAPERDESK_ROUTE, isDeskManaged } from "@/utils/scraperDesk";
 import ActionStepEditor from "@/components/actions/ActionStepEditor.vue";
 import ActionTestPanel from "@/components/actions/ActionTestPanel.vue";
 import SectionTitle from "@/components/actions/SectionTitle.vue";
@@ -795,6 +810,7 @@ export default {
     saving: false,
     error: "",
     deleteOpen: false,
+    SCRAPERDESK_ROUTE,
     deleting: false,
     choices: {},
     choicesLoading: "",
@@ -803,6 +819,9 @@ export default {
   computed: {
     id() {
       return this.$route.params.id;
+    },
+    managed() {
+      return isDeskManaged(this.saved);
     },
     isNew() {
       return !this.id || this.id === "new";
@@ -1030,6 +1049,7 @@ export default {
     },
 
     async save() {
+      if (this.managed) return;
       this.error = "";
       if (this.$refs.domains && !this.$refs.domains.commitDraft()) {
         this.error = "Check the link domain you typed.";
@@ -1076,6 +1096,13 @@ export default {
 </script>
 
 <style scoped>
+.plain-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
 .test-column {
   position: sticky;
   top: 80px;

@@ -289,6 +289,32 @@ export const FEATURE_GUIDES = [
     ],
   },
   {
+    id: "scraperdesk",
+    name: "scraperDesk",
+    icon: "$clipboard-list",
+    route: "/dashboard/scraperdesk",
+    summary:
+      "Connect scraperDesk, the CRM desk where your team works service requests (SRs). The bot raises SRs there itself, and every hand-over to your team becomes an SR.",
+    steps: [
+      "In scraperDesk, open API clients → New API client, name it (like \"ScraperAI bot\"), choose the Manage tickets preset and copy the key (srk_…). It's shown only once.",
+      "Open Data & integrations → scraperDesk, paste the key and press Check. The address is filled in for you.",
+      "Choose the channels, whether the bot raises SRs from chats, and the hand-over funnel.",
+      "Switch it on and press Save.",
+    ],
+    thingsToKnow: [
+      "Check tells you in plain words whether the key works (\"Connected to … · 3 funnels\") or what to fix. It saves nothing.",
+      "Saving with the connection on checks the key again. A key that can't be used is never switched on.",
+      "Raise SRs from chats: when a customer has a problem your team must handle, the bot offers to raise an SR, and on a yes gives the customer its code (like SR000042). It picks the funnel from your scraperDesk funnels by their name and category.",
+      "Hand-overs become SRs: when the bot hands a chat to a person (the customer asks for one, or a serious complaint), an SR is created in the hand-over funnel with the latest messages. If that number already has an open SR in that funnel, the hand-over is added to it instead, so there are no duplicates.",
+      "Funnels come from scraperDesk. Add or rename them there; there's nothing to change here.",
+      "On the website chat, an SR needs the customer's phone, so it works only for customers who verified their phone and signed in.",
+      "Connecting adds an action called \"scraperDesk service request\" on the Actions page. It's managed by this connection: change it here, not there.",
+      "If scraperDesk refuses a hand-over SR (for example a number that isn't a 10-digit Indian mobile), the reason shows as the last problem on this page.",
+      "Not yet: the SR doesn't link back to the chat, and changes on the SR (resolved, a comment) don't come back to the bot or the customer.",
+      "Disconnect removes the saved key and switches the connection off. SRs already in scraperDesk stay there.",
+    ],
+  },
+  {
     id: "ai-provider",
     name: "AI provider",
     icon: "$bot",

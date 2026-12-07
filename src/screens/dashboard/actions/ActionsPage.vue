@@ -101,9 +101,33 @@
                 <v-icon left size="12">{{ typeInfo(a).icon }}</v-icon>
                 {{ typeInfo(a).label }}
               </v-chip>
+              <v-chip
+                v-if="isDeskManaged(a)"
+                x-small
+                label
+                color="primary lighten-5"
+                text-color="primary darken-2"
+                class="ml-1 font-weight-bold"
+                :to="SCRAPERDESK_ROUTE"
+                @click.stop
+              >
+                <v-icon left size="12">$plug</v-icon>
+                Managed by scraperDesk connection
+              </v-chip>
             </td>
             <td @click.stop>
+              <v-chip
+                v-if="isDeskManaged(a)"
+                x-small
+                label
+                :color="a.enabled ? 'green lighten-5' : 'grey lighten-3'"
+                :text-color="a.enabled ? 'green darken-3' : 'grey darken-2'"
+                title="Switched on and off from the scraperDesk connection"
+              >
+                {{ a.enabled ? "On" : "Off" }}
+              </v-chip>
               <v-switch
+                v-else
                 :input-value="a.enabled"
                 inset
                 dense
@@ -151,6 +175,7 @@
 
 <script>
 import ThingsToKnow from "@/components/ThingsToKnow.vue";
+import { SCRAPERDESK_ROUTE, isDeskManaged } from "@/utils/scraperDesk";
 import { apiError, can, formatDate, loadMyPermissions } from "@/utils/knowledge";
 import {
   ACTION_TYPES,
@@ -171,6 +196,7 @@ export default {
 
   data: () => ({
     PRESETS,
+    SCRAPERDESK_ROUTE,
     actions: [],
     lastRuns: {},
     loading: true,
@@ -196,6 +222,7 @@ export default {
     isRequest,
     runStatusFor,
     formatDate,
+    isDeskManaged,
 
     typeInfo(a) {
       return ACTION_TYPES[a.type] || ACTION_TYPES.payment_link;

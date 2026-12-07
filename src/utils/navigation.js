@@ -239,7 +239,7 @@ export const NAV_GROUPS = [
         id: "data",
         name: "Data & integrations",
         icon: "$plug",
-        description: "Product and customer APIs, webhooks, AI provider",
+        description: "Product and customer APIs, scraperDesk, webhooks, AI provider",
         tabs: [
           {
             name: "Products",
@@ -254,6 +254,12 @@ export const NAV_GROUPS = [
             permission: "settings:manage",
             match: (r) =>
               queryIs("/dashboard/integration", "section", "api-config")(r) && r.query.tab !== "product-api",
+          },
+          {
+            name: "scraperDesk",
+            to: link("/dashboard/scraperdesk"),
+            permission: "settings:manage",
+            match: startsWith("/dashboard/scraperdesk"),
           },
           {
             name: "Escalation & webhooks",
