@@ -221,10 +221,10 @@
             Support WhatsApp number (for escalations)
           </div>
           <div class="text-caption grey--text text--darken-1">
-            When a website chat is escalated, the bot's reply links to this
-            number on WhatsApp. Enter it with the country code. Leave it empty
-            and customers see no WhatsApp link, only a note that your team will
-            contact them.
+            When a website customer asks for a person, the conversation is
+            marked escalated and your alert emails are notified; the bot keeps
+            answering. Add this number (with the country code) to also give the
+            customer a WhatsApp link to your team.
           </div>
         </div>
       </div>
@@ -349,7 +349,7 @@ const THINGS_TO_KNOW = [
   {
     icon: "$whatsapp",
     title: "Set your support WhatsApp number.",
-    text: "Escalated website chats link to it so customers can reach your team. Without it, customers see no WhatsApp link.",
+    text: "Escalated website chats are marked escalated and your alert emails are notified. Add a support WhatsApp number to also give the customer a WhatsApp link.",
   },
 ];
 

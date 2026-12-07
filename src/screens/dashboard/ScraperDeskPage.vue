@@ -84,6 +84,13 @@
           <li>Paste it below and press <strong>Check</strong>.</li>
           <li>Choose what the bot does and the hand-over funnel, switch it on, and press <strong>Save</strong>.</li>
         </ol>
+        <div class="d-flex align-start text-body-2 grey--text text--darken-2 mt-3">
+          <v-icon size="16" color="primary" class="mr-2 mt-1">$info</v-icon>
+          <span>
+            One system raises the bot's service requests: your own request action if you have one, otherwise
+            scraperDesk. Hand-overs always go to scraperDesk.
+          </span>
+        </div>
       </v-card>
 
       <v-form :disabled="formDisabled" @submit.prevent="save">
@@ -174,6 +181,25 @@
             On a yes it raises it and tells the customer the SR code. It picks the funnel itself from your
             scraperDesk funnels.
           </div>
+          <v-alert
+            v-if="form.raiseFromChat && settings.raiseFromChatActive === false && settings.raiseFromChatNote"
+            type="info"
+            text
+            dense
+            rounded="lg"
+            class="ml-12 mb-4 text-body-2"
+          >
+            {{ settings.raiseFromChatNote }}
+            <div v-if="ownActions.length" class="mt-1">
+              Your request action:
+              <template v-for="(a, i) in ownActions">
+                <router-link :key="a.key" to="/dashboard/actions">{{ a.name }}</router-link><span
+                  v-if="i < ownActions.length - 1"
+                  :key="`${a.key}-sep`"
+                >, </span>
+              </template>
+            </div>
+          </v-alert>
 
           <v-switch
             v-model="form.handoffEnabled"
@@ -376,6 +402,9 @@ export default {
     },
     dirty() {
       return !!this.form && JSON.stringify(toBody(this.form)) !== this.saved;
+    },
+    ownActions() {
+      return this.settings?.ownRequestActions || [];
     },
     // A successful check shows the desk's current funnels before saving
     funnels() {

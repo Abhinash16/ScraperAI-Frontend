@@ -204,14 +204,14 @@ export const FEATURE_GUIDES = [
       "Copy the embed script from Integrations → Website Widget.",
       "Paste it before </body> on every page where you want the chat.",
       "Add your domains under Allowed domains, then save.",
-      "Set your support WhatsApp number, so escalated chats can reach your team.",
+      "Optionally set a support WhatsApp number, so escalated website chats also get a WhatsApp link to your team.",
     ],
     thingsToKnow: [
       "Once you add any domain, the chat only works on those sites. Add staging domains too if you test there.",
       "Each visitor gets a private session issued by our server, so no visitor can read another visitor's chat.",
       "The key in the script is public by design. The domain list is what protects it.",
       "Visitors who chatted before the security update still see their history.",
-      "Set your support WhatsApp number so escalated website chats can reach your team; without it, customers see no WhatsApp link.",
+      "Website chat: when a customer asks for a person, the conversation is marked escalated and your alert emails are notified, and the bot keeps answering. With scraperDesk connected and the customer's phone verified, an SR is created too. Add a support WhatsApp number to also give the customer a WhatsApp link.",
     ],
   },
   {
@@ -304,8 +304,10 @@ export const FEATURE_GUIDES = [
     thingsToKnow: [
       "Check tells you in plain words whether the key works (\"Connected to … · 3 funnels\") or what to fix. It saves nothing.",
       "Saving with the connection on checks the key again. A key that can't be used is never switched on.",
+      "One system raises the bot's service requests: your own request action if you have one switched on (Actions), otherwise scraperDesk. Hand-overs always go to scraperDesk. If your own action is on, the page says so under Raise SRs from chats; the setting takes effect once that action is off.",
+      "The bot knows each customer's service requests: asked about one, it gives the SR number and status. That covers requests it raised in any system, plus live status from scraperDesk when connected.",
       "Raise SRs from chats: when a customer has a problem your team must handle, the bot offers to raise an SR, and on a yes gives the customer its code (like SR000042). It picks the funnel from your scraperDesk funnels by their name and category.",
-      "Hand-overs become SRs: when the bot hands a chat to a person (the customer asks for one, or a serious complaint), an SR is created in the hand-over funnel with the latest messages. If that number already has an open SR in that funnel, the hand-over is added to it instead, so there are no duplicates.",
+      "Hand-overs become SRs: when the bot hands a chat to a person (the customer asks for one, or a serious complaint, on any channel), an SR is created in the hand-over funnel with the latest messages. If that number already has an open SR in that funnel, the hand-over is added to it instead, so there are no duplicates.",
       "Funnels come from scraperDesk. Add or rename them there; there's nothing to change here.",
       "On the website chat, an SR needs the customer's phone, so it works only for customers who verified their phone and signed in.",
       "Connecting adds an action called \"scraperDesk service request\" on the Actions page. It's managed by this connection: change it here, not there.",
@@ -359,6 +361,7 @@ export const FEATURE_GUIDES = [
     ],
     thingsToKnow: [
       "Set up Escalate before going live, so \"I want to talk to a person\" reaches your team.",
+      "Website chat: a customer asking for a person marks the conversation escalated and notifies your alert emails, on every account. The bot keeps answering. With scraperDesk connected and the customer's phone verified, it also creates an SR. Add a support WhatsApp number (Website widget) to also give the customer a WhatsApp link.",
       "Your endpoint should respond quickly. Slow endpoints can time out.",
       "Only Escalate hands the chat to your team. Hot lead just tells your system; the bot keeps chatting.",
       "When a customer mentions legal action, the police, a consumer forum or social media, your alert addresses get an \"Urgent: a customer mentioned legal action\" email straight away (you can turn this off under Bot Profile → Escalation). Make sure these addresses reach someone who will call the customer the same day.",
