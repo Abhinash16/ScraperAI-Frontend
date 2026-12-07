@@ -183,7 +183,7 @@
             <span class="text-caption font-weight-bold white--text">1</span>
           </v-avatar>
           <div class="flex-grow-1 overflow-hidden">
-            <div class="text-body-2 font-weight-bold grey--text text--darken-4 mb-2">Copy the script</div>
+            <div class="text-body-2 font-weight-bold grey--text text--darken-4 mb-2">Copy the script (both lines)</div>
             <v-sheet color="grey darken-4" dark rounded="lg" class="d-flex align-start pa-3">
               <pre class="flex-grow-1 ma-0 text-caption text-pre-wrap text-break grey--text text--lighten-3">{{ scriptCode }}</pre>
               <v-btn x-small depressed color="success" class="ml-2 flex-shrink-0" @click="copyScript">
@@ -201,8 +201,7 @@
           <div>
             <div class="text-body-2 font-weight-bold grey--text text--darken-4 mb-1">Add it to your website</div>
             <div class="text-body-2 grey--text text--darken-1">
-              Paste the script just before the closing <code>&lt;/body&gt;</code> tag on every page
-              where you want the chat.
+              Paste before <code>&lt;/body&gt;</code> on every page where the chat should appear.
             </div>
           </div>
         </div>
@@ -242,6 +241,7 @@
 
 <script>
 import apiClient from "@/service/axios";
+import { embedSnippet } from "@/utils/widget";
 import {
   FEATURE_GUIDES,
   GO_LIVE_CHECKLIST,
@@ -325,11 +325,7 @@ export default {
     },
 
     scriptCode() {
-      const open = "<" + "script";
-      const close = "</" + "script>";
-      return `${open} src="https://scraper.ai/chatpanel.js" id="chatPanelScript" data-api-key="${
-        this.user.apiKey || "YOUR_API_KEY"
-      }">${close}`;
+      return embedSnippet(this.user.apiKey);
     },
   },
 
