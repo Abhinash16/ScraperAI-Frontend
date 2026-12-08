@@ -17,9 +17,17 @@
         <div class="flex-grow-1 min-w-0">
           <div class="text-caption font-weight-bold text-uppercase grey--text">Assistant</div>
           <div class="text-subtitle-2 font-weight-bold grey--text text--darken-4 text-truncate">
-            {{ view === "list" ? "Your conversations" : title || "New conversation" }}
+            {{ headerTitle }}
           </div>
         </div>
+        <v-tooltip v-if="canSeeChanges" bottom>
+          <template #activator="{ on, attrs }">
+            <v-btn icon small v-bind="attrs" aria-label="Changes made by the assistant" v-on="on" @click="toggleChanges">
+              <v-icon size="18">$list-checks</v-icon>
+            </v-btn>
+          </template>
+          <span>Changes made by the assistant</span>
+        </v-tooltip>
         <v-tooltip bottom>
           <template #activator="{ on, attrs }">
             <v-btn icon small v-bind="attrs" aria-label="Past conversations" v-on="on" @click="toggleList">
@@ -42,8 +50,31 @@
       </div>
       <v-divider />
 
+      <!-- Changes log (settings:manage), everyone's -->
+      <div v-if="view === 'changes'" class="assistant__body pa-4">
+        <div class="text-caption grey--text mb-3">
+          Everything applied from the assistant in your account, newest first, by anyone on your team.
+        </div>
+        <div v-if="changesLoading">
+          <v-skeleton-loader v-for="n in 3" :key="n" type="list-item-two-line" />
+        </div>
+        <v-alert v-else-if="changesError" type="error" text dense rounded="lg">{{ changesError }}</v-alert>
+        <div v-else-if="!changes.length" class="text-center text-body-2 grey--text py-6">
+          The assistant hasn't changed anything yet.
+        </div>
+        <ProposalCard
+          v-for="p in changes"
+          v-else
+          :key="p.id"
+          :proposal="p"
+          :can-act="false"
+          :applied-by="p.appliedBy || ''"
+          class="mb-2"
+        />
+      </div>
+
       <!-- Past conversations -->
-      <div v-if="view === 'list'" class="assistant__body">
+      <div v-else-if="view === 'list'" class="assistant__body">
         <div v-if="listLoading" class="pa-4">
           <v-skeleton-loader v-for="n in 4" :key="n" type="list-item-two-line" />
         </div>
@@ -86,7 +117,7 @@
               knowledge, chats and numbers.
             </div>
             <div class="text-caption grey--text mb-4">
-              It can't change anything yet: it tells you where to make a change.
+              It can suggest changes too: nothing changes until you click Apply.
             </div>
             <div class="d-flex flex-wrap">
               <v-chip
@@ -108,9 +139,10 @@
               v-for="(m, i) in messages"
               :key="i"
               class="d-flex mb-3"
-              :class="m.role === 'user' ? 'justify-end' : 'justify-start'"
+              :class="m.role === 'user' ? 'justify-end' : m.role === 'event' ? 'justify-center' : 'justify-start'"
             >
-              <div v-if="m.role === 'user'" class="bubble bubble--user">{{ m.text }}</div>
+              <div v-if="m.role === 'event'" class="event text-caption grey--text">{{ m.text }}</div>
+              <div v-else-if="m.role === 'user'" class="bubble bubble--user">{{ m.text }}</div>
               <div v-else-if="m.role === 'error'" class="bubble bubble--error">
                 <v-icon size="14" color="error" class="mr-1">$circle-alert</v-icon>{{ m.text }}
               </div>
@@ -126,6 +158,12 @@
                 <div v-if="m.steps && m.steps.length" class="text-caption grey--text mt-1 px-1">
                   {{ m.steps.map((s) => s.label).join(" · ") }}
                 </div>
+                <ProposalCard
+                  v-for="(p, j) in m.proposals || []"
+                  :key="p.id"
+                  :proposal="p"
+                  @update="replaceProposal(m, j, $event)"
+                />
               </div>
             </div>
 
@@ -170,21 +208,29 @@
 </template>
 
 <script>
-import { apiError, formatDate } from "@/utils/knowledge";
+import { apiError, can, formatDate } from "@/utils/knowledge";
+import ProposalCard from "./ProposalCard.vue";
 import {
   STARTERS,
   ask,
   assistantPanel,
   deleteConversation,
   getConversation,
+  listAssistantChanges,
   listConversations,
   replyBlocks,
   startConversation,
 } from "@/utils/assistant";
 
-// Right-side chat with the read-only dashboard assistant
+// Right-side chat with the dashboard assistant; changes come as proposals to apply
 export default {
   name: "AssistantPanel",
+
+  components: { ProposalCard },
+
+  props: {
+    perms: { type: Array, default: () => [] },
+  },
 
   data: () => ({
     panel: assistantPanel,
@@ -202,7 +248,22 @@ export default {
     listLoading: false,
     listError: "",
     deleting: null,
+    changes: [],
+    changesLoading: false,
+    changesError: "",
   }),
+
+  computed: {
+    canSeeChanges() {
+      return can(this.perms, "settings:manage");
+    },
+
+    headerTitle() {
+      if (this.view === "list") return "Your conversations";
+      if (this.view === "changes") return "Changes made";
+      return this.title || "New conversation";
+    },
+  },
 
   watch: {
     // openAssistant("question") starts a fresh conversation with it
@@ -228,6 +289,31 @@ export default {
       this.chatError = "";
       this.draft = "";
       this.focusInput();
+    },
+
+    toggleChanges() {
+      if (this.view === "changes") {
+        this.view = "chat";
+        return;
+      }
+      this.view = "changes";
+      this.loadChanges();
+    },
+
+    async loadChanges() {
+      this.changesLoading = true;
+      this.changesError = "";
+      try {
+        this.changes = await listAssistantChanges();
+      } catch (err) {
+        this.changesError = apiError(err, "Couldn't load the changes.");
+      } finally {
+        this.changesLoading = false;
+      }
+    },
+
+    replaceProposal(message, index, next) {
+      this.$set(message.proposals, index, next);
     },
 
     toggleList() {
@@ -304,8 +390,14 @@ export default {
       this.scrollDown();
       try {
         if (!this.sessionId) this.sessionId = (await startConversation()).id;
-        const { reply, steps } = await ask(this.sessionId, text);
-        this.messages.push({ role: "assistant", text: reply, steps: steps || [], at: new Date().toISOString() });
+        const { reply, steps, proposals } = await ask(this.sessionId, text);
+        this.messages.push({
+          role: "assistant",
+          text: reply,
+          steps: steps || [],
+          proposals: proposals || [],
+          at: new Date().toISOString(),
+        });
       } catch (err) {
         const fallback =
           err?.code === "ECONNABORTED"
@@ -378,6 +470,11 @@ export default {
   max-width: 88%;
   background-color: rgba(244, 67, 54, 0.08);
   color: var(--v-error-base);
+}
+
+.event {
+  max-width: 90%;
+  text-align: center;
 }
 
 .bubble--bot p {

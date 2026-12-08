@@ -1,4 +1,4 @@
-// Dashboard assistant, read only (backend documentation/api/assistant.md).
+// Dashboard assistant (backend documentation/api/assistant.md).
 // Each conversation belongs to the user who started it.
 import Vue from "vue";
 import apiClient from "@/service/axios";
@@ -74,4 +74,35 @@ export function replyBlocks(text) {
     }
   }
   return blocks;
+}
+
+// Proposals (Track G3): the assistant suggests a change, the user applies it.
+// Apply/discard return { data: proposal }; errors may carry the failed proposal.
+export async function applyProposal(id) {
+  const { data } = await apiClient.post(`/assistant/proposals/${encodeURIComponent(id)}/apply`);
+  return data.data;
+}
+
+export async function discardProposal(id) {
+  const { data } = await apiClient.post(`/assistant/proposals/${encodeURIComponent(id)}/discard`);
+  return data.data;
+}
+
+// settings:manage: everything the assistant changed, newest first, with appliedBy
+export async function listAssistantChanges(limit = 50) {
+  const { data } = await apiClient.get("/assistant/changes", { params: { limit } });
+  return data.data || [];
+}
+
+// A change's before/after value as short text (null is handled by the caller)
+export function formatValue(value) {
+  if (value === true) return "On";
+  if (value === false) return "Off";
+  if (Array.isArray(value)) return value.length ? value.map(formatValue).join(", ") : "none";
+  if (value && typeof value === "object") {
+    return Object.entries(value)
+      .map(([k, v]) => `${k}: ${v === null ? "—" : formatValue(v)}`)
+      .join(", ");
+  }
+  return value === "" ? "empty" : String(value);
 }

@@ -303,7 +303,7 @@
     <HelpPanel v-model="helpOpen" :feature="helpFeature" />
 
     <!-- DASHBOARD ASSISTANT -->
-    <AssistantPanel v-if="canAsk" />
+    <AssistantPanel v-if="canAsk" :perms="perms" />
 
     <!-- LOGOUT -->
     <v-dialog v-model="logoutDialog" max-width="380">
