@@ -203,6 +203,25 @@
           <div class="text-caption grey--text mt-1">
             Each call shows up in the Inbox with what was said and a short summary.
           </div>
+
+          <v-switch
+            v-model="form.callerSpeaksFirst"
+            inset
+            dense
+            hide-details
+            color="primary"
+            class="mt-4"
+            label="Caller speaks first"
+          />
+          <div class="text-caption grey--text mt-1">
+            <template v-if="form.callerSpeaksFirst">
+              The bot stays silent until the caller speaks. If they say hello, it greets them; if they ask a
+              question, it answers straight away. If nobody speaks for 5 seconds, it greets them anyway.
+            </template>
+            <template v-else>
+              The bot greets first with "Thank you for calling &lt;your company&gt;. How may I help you?"
+            </template>
+          </div>
         </v-card>
 
         <v-alert v-if="saveError" type="error" text dense rounded="lg" class="mb-3">{{ saveError }}</v-alert>
@@ -251,6 +270,7 @@ function toForm(line) {
       volume: line.ambience?.volume ?? 1,
     },
     record: !!line.record,
+    callerSpeaksFirst: !!line.callerSpeaksFirst,
   };
 }
 
@@ -267,6 +287,7 @@ function toBody(form) {
       ? { sound: form.ambience.sound, volume: Math.round(form.ambience.volume * 10) / 10 }
       : null,
     record: form.record,
+    callerSpeaksFirst: form.callerSpeaksFirst,
   };
 }
 
