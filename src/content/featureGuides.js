@@ -504,6 +504,28 @@ export const FEATURE_GUIDES = [
     ],
   },
   {
+    id: "assistant",
+    name: "Dashboard assistant",
+    icon: "$sparkles",
+    route: "/dashboard",
+    summary:
+      "Ask about your account in your own words and get answers from the account itself.",
+    steps: [
+      "Click Ask the assistant at the top of any dashboard page.",
+      "Type a question, or pick one of the suggestions, like \"Is anything wrong with my account?\"",
+      "Under each answer you see what it looked up. Open past conversations from the clock button.",
+    ],
+    thingsToKnow: [
+      "It can answer questions like: Is anything wrong? What does the bot know about deposits? Why did the bot say this to a customer? What's my phone line set to? How many chats did the bot handle alone this week?",
+      "It looks things up in your account health, settings, Bot Profile, knowledge, unanswered questions, the bot's replies from the last 30 days, conversation numbers, actions and notices. It never shows secrets like API keys, only whether they're set.",
+      "It only sees what your role allows. For example, settings and the Bot Profile need permission to manage settings.",
+      "It's read only for now: ask it to change something and it tells you where to do it in the dashboard.",
+      "Each person sees only their own conversations. Other people on your team, admins included, can't open them.",
+      "Conversations are deleted 30 days after their last message. You can delete one sooner from the list.",
+      "One question at a time per conversation. Answers usually take a few seconds and at most a minute. Your account can ask up to 30 questions in 10 minutes.",
+    ],
+  },
+  {
     id: "analytics",
     name: "Analytics & insights",
     icon: "$chart-line",

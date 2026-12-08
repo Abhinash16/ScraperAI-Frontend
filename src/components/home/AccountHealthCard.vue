@@ -33,6 +33,13 @@
         </div>
       </div>
 
+      <div class="px-5 pb-3 mt-n2">
+        <v-btn x-small text color="primary" class="px-0" @click="askAssistant">
+          <v-icon left size="14">$sparkles</v-icon>
+          Ask the assistant about this
+        </v-btn>
+      </div>
+
       <div v-if="open.length" role="list">
         <FindingRow
           v-for="f in open"
@@ -61,6 +68,7 @@
 <script>
 import { apiError } from "@/utils/knowledge";
 import { checkAccountHealth, dismissFinding, getAccountHealth, timeAgo } from "@/utils/accountHealth";
+import { openAssistant } from "@/utils/assistant";
 import FindingRow from "./HealthFindingRow.vue";
 
 export default {
@@ -134,6 +142,10 @@ export default {
 
   methods: {
     timeAgo,
+
+    askAssistant() {
+      openAssistant("Is anything wrong with my account?");
+    },
 
     async load() {
       this.loading = true;
