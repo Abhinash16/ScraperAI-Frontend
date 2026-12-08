@@ -482,6 +482,28 @@ export const FEATURE_GUIDES = [
     ],
   },
   {
+    id: "account-health",
+    name: "Account health",
+    icon: "$activity",
+    route: "/dashboard",
+    summary:
+      "A daily check of your account that lists what's broken, getting worse or missing, and how to fix each thing.",
+    steps: [
+      "Open the dashboard home and look at the Account health card.",
+      "Fix problems first, then warnings. Click Go there to open the page that fixes each one.",
+      "Click Check now after a fix to see it clear straight away.",
+    ],
+    thingsToKnow: [
+      "Your account is checked every morning (09:00 IST): the bot profile, knowledge, integrations and webhooks, WhatsApp, the phone line, quality tests, actions and the website chat.",
+      "Problems are broken now, warnings are getting worse or partly broken, and tips are setup that would help.",
+      "New problems and warnings are emailed once to your alert addresses (Integrations → Webhooks → Escalate). The Monday digest email lists the ones still open.",
+      "Problems and warnings clear by themselves once they're fixed, so there's nothing to tick off.",
+      "Tips can be dismissed. A dismissed tip shows again only if it clears and later comes back.",
+      "Check now runs the checks straight away, at most once a minute. It sends no email.",
+      "You only see the findings your role lets you act on.",
+    ],
+  },
+  {
     id: "analytics",
     name: "Analytics & insights",
     icon: "$chart-line",
