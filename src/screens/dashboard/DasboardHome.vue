@@ -46,6 +46,10 @@
       </div>
     </v-card>
 
+    <ThingsToKnow feature="account-health" />
+
+    <AccountHealthCard v-if="showHealth" class="mb-6" />
+
     <ActiveNoticeStrip
       v-if="perms && (can(perms, 'knowledge:read') || can(perms, 'notices:manage'))"
       class="mb-6"
@@ -155,6 +159,9 @@ import { BADGE, loadAttentionCounts, visibleGroups } from "@/utils/navigation";
 import { checklistProgress, loadSetup } from "@/utils/setup";
 import KnowledgeHealthCard from "@/components/knowledge/KnowledgeHealthCard.vue";
 import ActiveNoticeStrip from "@/components/knowledge/ActiveNoticeStrip.vue";
+import AccountHealthCard from "@/components/home/AccountHealthCard.vue";
+import ThingsToKnow from "@/components/ThingsToKnow.vue";
+import { HEALTH_PERMISSIONS } from "@/utils/accountHealth";
 
 const GROUP_STYLE = {
   operate: { label: "Operate", color: "indigo" },
@@ -165,7 +172,7 @@ const GROUP_STYLE = {
 export default {
   name: "DashboardHome",
 
-  components: { KnowledgeHealthCard, ActiveNoticeStrip },
+  components: { KnowledgeHealthCard, ActiveNoticeStrip, AccountHealthCard, ThingsToKnow },
 
   data() {
     return {
@@ -207,6 +214,10 @@ export default {
           items: g.items.filter((i) => i.id !== "home"),
         }))
         .filter((g) => g.items.length);
+    },
+
+    showHealth() {
+      return this.perms !== null && HEALTH_PERMISSIONS.some((p) => can(this.perms, p));
     },
 
     // Only things this user can act on, so hide the block without knowledge access

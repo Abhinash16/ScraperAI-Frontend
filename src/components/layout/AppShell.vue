@@ -125,6 +125,20 @@
         @navigate="go"
       />
 
+      <v-btn
+        v-if="canAsk"
+        text
+        rounded
+        color="primary"
+        class="mr-1"
+        :icon="!$vuetify.breakpoint.smAndUp"
+        aria-label="Ask the assistant"
+        @click="openAssistant()"
+      >
+        <v-icon size="18" :left="$vuetify.breakpoint.smAndUp">$sparkles</v-icon>
+        <span v-if="$vuetify.breakpoint.smAndUp" class="text-none font-weight-bold">Ask the assistant</span>
+      </v-btn>
+
       <v-menu offset-y left nudge-bottom="8" content-class="app-menu">
         <template #activator="{ on, attrs }">
           <v-btn icon aria-label="Appearance" v-bind="attrs" v-on="on">
@@ -288,6 +302,9 @@
     <!-- PAGE HELP -->
     <HelpPanel v-model="helpOpen" :feature="helpFeature" />
 
+    <!-- DASHBOARD ASSISTANT -->
+    <AssistantPanel v-if="canAsk" :perms="perms" />
+
     <!-- LOGOUT -->
     <v-dialog v-model="logoutDialog" max-width="380">
       <v-card rounded="lg" class="text-center pa-2">
@@ -319,6 +336,9 @@
 import AppLogo from "@/components/AppLogo.vue";
 import GlobalSearch from "@/components/layout/GlobalSearch.vue";
 import HelpPanel from "@/components/layout/HelpPanel.vue";
+import AssistantPanel from "@/components/assistant/AssistantPanel.vue";
+import { ASSISTANT_PERMISSIONS, openAssistant } from "@/utils/assistant";
+import { can } from "@/utils/knowledge";
 import { currentHelp, markSeen, readSeen } from "@/utils/pageHelp";
 import NavLink from "@/components/layout/NavLink.vue";
 import apiClient, { setAuthToken } from "@/service/axios";
@@ -346,7 +366,7 @@ function readCollapsed() {
 export default {
   name: "AppShell",
 
-  components: { AppLogo, GlobalSearch, HelpPanel, NavLink },
+  components: { AppLogo, AssistantPanel, GlobalSearch, HelpPanel, NavLink },
 
   data: () => ({
     drawer: false,
@@ -370,6 +390,10 @@ export default {
   }),
 
   computed: {
+    canAsk() {
+      return !!this.perms && ASSISTANT_PERMISSIONS.some((p) => can(this.perms, p));
+    },
+
     // Help topic of the page on screen (declared by <ThingsToKnow>)
     helpFeature() {
       return currentHelp();
@@ -513,6 +537,8 @@ export default {
     },
 
     setThemePref,
+
+    openAssistant,
 
     openHelp() {
       this.helpOpen = true;
