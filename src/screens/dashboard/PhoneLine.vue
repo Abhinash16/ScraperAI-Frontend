@@ -102,9 +102,137 @@
               <v-text-field v-model="form.agentHours.to" type="time" label="To" outlined dense hide-details class="time-field mb-2" />
             </div>
             <div class="text-caption grey--text">
-              Outside these hours, a caller who asks for a person hears your team's hours and stays with the AI.
+              <template v-if="form.callbackOn">
+                Outside these hours, a caller who asks for a person hears your team's hours and is offered a call back.
+              </template>
+              <template v-else>
+                Outside these hours, a caller who asks for a person hears your team's hours and stays with the AI.
+              </template>
+            </div>
+
+            <v-switch
+              v-model="form.callbackOn"
+              inset
+              dense
+              hide-details
+              color="primary"
+              class="mt-4"
+              label="Offer a call back outside agent hours"
+            />
+            <div class="text-caption grey--text mt-1">
+              The AI asks "Shall I ask them to call you back on this number?". On a yes, it raises a request
+              with one of your request actions and sends the caller a WhatsApp message.
+            </div>
+            <div v-if="form.callbackOn" class="mt-3">
+              <v-row dense>
+                <v-col cols="12" sm="6">
+                  <v-select
+                    v-model="form.callback.action"
+                    :items="actionItems"
+                    label="Request action"
+                    outlined
+                    dense
+                    :loading="actionsLoading"
+                    :no-data-text="actionsError || 'You have no request actions yet (Actions page)'"
+                  />
+                </v-col>
+                <v-col cols="12" sm="6">
+                  <v-text-field
+                    v-model="form.callback.template"
+                    label="WhatsApp template name"
+                    outlined
+                    dense
+                    hint="An approved template with no variables"
+                    persistent-hint
+                  />
+                </v-col>
+                <v-col cols="12" sm="6">
+                  <v-text-field
+                    v-model="form.callback.language"
+                    label="Template language"
+                    outlined
+                    dense
+                    hint="Language code of the approved template, e.g. en"
+                    persistent-hint
+                  />
+                </v-col>
+              </v-row>
+
+              <div class="text-body-2 mt-3 mb-1">Fixed inputs</div>
+              <div class="text-caption grey--text mb-2">
+                Sent with every call back request, e.g. type = sr-general. The caller's words are added as the
+                description if the action has one.
+              </div>
+              <div v-for="row in form.callback.inputs" :key="row.id" class="d-flex align-center mb-2">
+                <v-combobox
+                  v-model="row.name"
+                  :items="inputNames"
+                  label="Input"
+                  outlined
+                  dense
+                  hide-details
+                  class="mr-2"
+                />
+                <v-combobox
+                  v-model="row.value"
+                  :items="inputChoices(row.name)"
+                  label="Value"
+                  outlined
+                  dense
+                  hide-details
+                  class="mr-1"
+                />
+                <v-btn icon small aria-label="Remove input" @click="removeInput(row)">
+                  <v-icon small>$trash-2</v-icon>
+                </v-btn>
+              </div>
+              <v-btn small text color="primary" class="px-1" @click="addInput">
+                <v-icon left small>$plus</v-icon>
+                Add input
+              </v-btn>
             </div>
           </template>
+        </v-card>
+
+        <!-- 3b. LINKS ON WHATSAPP -->
+        <v-card outlined rounded="lg" class="pa-4 mb-4">
+          <v-switch
+            v-model="form.sendLinksOn"
+            inset
+            dense
+            hide-details
+            color="primary"
+            class="mt-0"
+            label="Send links on WhatsApp during calls"
+          />
+          <div class="text-caption grey--text mt-1">
+            When a caller needs one of your pages, the AI sends it to them on WhatsApp instead of reading it out.
+            Only pages in
+            <router-link to="/dashboard/bot-profile?tab=facts">Bot Profile → Business facts</router-link>
+            can be sent: your links, your website and each location's map link.
+          </div>
+          <v-row v-if="form.sendLinksOn" dense class="mt-3">
+            <v-col cols="12" sm="6">
+              <v-text-field
+                v-model="form.sendLinks.template"
+                label="WhatsApp template name"
+                outlined
+                dense
+                hint="An approved template with one variable: the link"
+                persistent-hint
+              />
+            </v-col>
+            <v-col cols="12" sm="6">
+              <v-text-field
+                v-model="form.sendLinks.language"
+                label="Template language"
+                outlined
+                dense
+                hint="Language code of the approved template, e.g. en"
+                persistent-hint
+              />
+            </v-col>
+          </v-row>
         </v-card>
 
         <!-- 4. HOW IT SOUNDS (also used by test links) -->
@@ -250,8 +378,40 @@ import ThingsToKnow from "@/components/ThingsToKnow.vue";
 import TestLinks from "@/components/phoneLine/TestLinks.vue";
 import { apiError, can, loadMyPermissions } from "@/utils/knowledge";
 import { getVoiceLine, updateVoiceLine } from "@/utils/voiceLine";
+import { isRequest, listActions } from "@/utils/actions";
+import { newRow, pairsToRows } from "@/utils/integrationApi";
 
 const DEFAULT_HOURS = { from: "09:00", to: "18:00" };
+const TEMPLATE_NAME = /^[a-z0-9_]+$/;
+
+// Fixed callback inputs: rows -> { name: value }; rows without a value are skipped
+function inputsFromRows(rows) {
+  const out = {};
+  for (const r of rows || []) {
+    const k = String(r.name || "").trim();
+    const v = String(r.value || "").trim();
+    if (k && v) out[k] = v;
+  }
+  return out;
+}
+
+// A reason a person can read, or "" when the form can be sent
+function formError(form) {
+  if (form.sendLinksOn && !TEMPLATE_NAME.test(form.sendLinks.template.trim()))
+    return "Links on WhatsApp: the template name must be lowercase letters, numbers and underscores.";
+  if (form.callbackOn) {
+    if (!form.callback.action) return "Call back: choose the request action that raises it.";
+    if (!TEMPLATE_NAME.test(form.callback.template.trim()))
+      return "Call back: the template name must be lowercase letters, numbers and underscores.";
+    const names = (form.callback.inputs || [])
+      .filter((r) => String(r.value || "").trim())
+      .map((r) => String(r.name || "").trim());
+    if (names.some((n) => !n)) return "Call back: every fixed input needs a name.";
+    const dup = names.find((n, i) => names.indexOf(n) !== i);
+    if (dup) return `Call back: "${dup}" is listed more than once.`;
+  }
+  return "";
+}
 
 // Editable copy of the server state; the switches stand in for the nulls.
 function toForm(line) {
@@ -271,6 +431,18 @@ function toForm(line) {
     },
     record: !!line.record,
     callerSpeaksFirst: !!line.callerSpeaksFirst,
+    sendLinksOn: !!line.sendLinks,
+    sendLinks: {
+      template: line.sendLinks?.template || "call_requested_link",
+      language: line.sendLinks?.language || "en",
+    },
+    callbackOn: !!line.callback,
+    callback: {
+      action: line.callback?.action || null,
+      inputs: line.callback ? pairsToRows(line.callback.inputs) : [newRow({ name: "type", value: "" })],
+      template: line.callback?.template || "call_callback",
+      language: line.callback?.language || "en",
+    },
   };
 }
 
@@ -288,6 +460,18 @@ function toBody(form) {
       : null,
     record: form.record,
     callerSpeaksFirst: form.callerSpeaksFirst,
+    sendLinks: form.sendLinksOn
+      ? { template: form.sendLinks.template.trim(), language: form.sendLinks.language.trim() || "en" }
+      : null,
+    // Kept while "always hand off" is on: the server only uses it outside agentHours
+    callback: form.callbackOn
+      ? {
+          action: form.callback.action,
+          inputs: inputsFromRows(form.callback.inputs),
+          template: form.callback.template.trim(),
+          language: form.callback.language.trim() || "en",
+        }
+      : null,
   };
 }
 
@@ -305,6 +489,9 @@ export default {
     loadError: "",
     saving: false,
     saveError: "",
+    actions: [],
+    actionsLoading: false,
+    actionsError: "",
   }),
 
   computed: {
@@ -350,6 +537,19 @@ export default {
         return { icon: "$clock", color: "grey", text: "Outside the AI's hours: calls go to your team" };
       return { icon: "$phone", color: "grey", text: "Off: calls go to your team" };
     },
+    // Request actions for the call back, plus the saved one if it's gone
+    actionItems() {
+      const items = this.actions.map((a) => ({ value: a.key, text: a.name ? `${a.name} (${a.key})` : a.key }));
+      const saved = this.form?.callback.action;
+      if (saved && !items.some((i) => i.value === saved)) items.push({ value: saved, text: `${saved} (not found)` });
+      return items;
+    },
+    chosenAction() {
+      return this.actions.find((a) => a.key === this.form?.callback.action) || null;
+    },
+    inputNames() {
+      return (this.chosenAction?.inputs || []).map((i) => i.name).filter(Boolean);
+    },
     dirty() {
       return !!this.form && JSON.stringify(toBody(this.form)) !== this.saved;
     },
@@ -357,6 +557,7 @@ export default {
 
   async created() {
     this.perms = await loadMyPermissions().catch(() => []);
+    this.loadActions();
     try {
       this.render(await getVoiceLine());
     } catch (err) {
@@ -373,6 +574,31 @@ export default {
       this.saved = JSON.stringify(toBody(this.form));
     },
 
+    async loadActions() {
+      this.actionsLoading = true;
+      try {
+        this.actions = (await listActions()).filter(isRequest);
+      } catch (err) {
+        this.actionsError = apiError(err, "Couldn't load your actions.");
+      } finally {
+        this.actionsLoading = false;
+      }
+    },
+
+    // An input's fixed choices, when the action lists them
+    inputChoices(name) {
+      const input = (this.chosenAction?.inputs || []).find((i) => i.name === name);
+      return input?.enum || [];
+    },
+
+    addInput() {
+      this.form.callback.inputs.push(newRow({ name: "", value: "" }));
+    },
+
+    removeInput(row) {
+      this.form.callback.inputs = this.form.callback.inputs.filter((r) => r !== row);
+    },
+
     reset() {
       this.render(this.line);
       this.saveError = "";
@@ -380,8 +606,9 @@ export default {
 
     async save() {
       if (this.formDisabled || !this.dirty) return;
+      this.saveError = formError(this.form);
+      if (this.saveError) return;
       this.saving = true;
-      this.saveError = "";
       try {
         this.render(await updateVoiceLine(toBody(this.form)));
         this.$toast.success("Phone line settings saved");

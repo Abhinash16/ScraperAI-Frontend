@@ -8,7 +8,8 @@ export async function getVoiceLine() {
 }
 
 // Any subset of mode, hours, agentHours, language, voice, preset, ambience,
-// record. null clears agentHours or ambience. Returns the new state.
+// record, callerSpeaksFirst, sendLinks, callback. null clears agentHours,
+// ambience, sendLinks or callback. Returns the new state.
 export async function updateVoiceLine(body) {
   const { data } = await apiClient.put("/clients/voice-line", body);
   return data.data;
