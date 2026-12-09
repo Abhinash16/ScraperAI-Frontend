@@ -12,8 +12,8 @@
       Try the phone AI from any phone: open the link, press Call and talk. Earphones work best.
     </div>
     <div class="text-caption grey--text text--darken-1 mb-4">
-      Anyone with the link can call, so share it only with people you trust. Calls run as tests: the AI
-      never sends real payment links or raises real requests, and calls show in the Inbox marked Test.
+      Anyone with the link can call, so share it only with people you trust. Calls show in the Inbox marked
+      Test. By default they run in sandbox: the AI never sends real payment links or raises real requests.
     </div>
 
     <!-- CREATE -->
@@ -26,12 +26,16 @@
           <v-col cols="12" sm="6">
             <v-text-field
               v-model="form.phone"
-              label="Caller's phone number (optional)"
+              :label="form.liveActions ? 'Caller\'s phone number' : 'Caller\'s phone number (optional)'"
               placeholder="+919876543210"
               outlined
               dense
               persistent-hint
-              hint="The AI treats the caller as this customer and can look up their bookings. Leave empty for an unknown caller."
+              :hint="
+                form.liveActions
+                  ? 'Needed for real actions: bookings, requests and WhatsApp messages are made for this number.'
+                  : 'The AI treats the caller as this customer and can look up their bookings. Leave empty for an unknown caller.'
+              "
             />
           </v-col>
           <v-col cols="12" sm="4">
@@ -52,6 +56,17 @@
             <v-text-field v-model.number="form.minutes" type="number" min="1" max="300" label="Minutes" outlined dense />
           </v-col>
         </v-row>
+        <v-checkbox
+          v-model="form.liveActions"
+          dense
+          hide-details
+          class="mt-0 mb-2"
+          label="Create real bookings and service requests"
+        />
+        <v-alert v-if="form.liveActions" type="warning" text dense rounded="lg" class="mb-3">
+          Calls on this link create real payment links, bookings and service requests in your system and send
+          WhatsApp messages to this number.
+        </v-alert>
         <v-alert v-if="createError" type="error" text dense rounded="lg" class="mb-3">{{ createError }}</v-alert>
         <div class="d-flex">
           <v-btn type="submit" color="primary" depressed class="font-weight-bold" :loading="creating">Create link</v-btn>
@@ -94,7 +109,18 @@
       <tbody>
         <tr v-for="l in links" :key="l.id">
           <td class="py-2">
-            <div class="font-weight-medium">{{ l.label || "Test link" }}</div>
+            <div class="d-flex align-center">
+              <span class="font-weight-medium mr-2">{{ l.label || "Test link" }}</span>
+              <v-chip
+                x-small
+                label
+                :color="l.liveActions ? 'orange lighten-4' : 'grey lighten-3'"
+                :text-color="l.liveActions ? 'orange darken-4' : 'grey darken-2'"
+                class="font-weight-bold"
+              >
+                {{ l.liveActions ? "Real actions" : "Sandbox" }}
+              </v-chip>
+            </div>
             <div class="text-caption grey--text">
               {{ l.phone || "Unknown caller" }}<template v-if="l.language"> · {{ languageLabel(l.language) }}</template>
             </div>
@@ -144,7 +170,7 @@ import {
   whatsappShareUrl,
 } from "@/utils/voiceLine";
 
-const blankForm = () => ({ label: "", phone: "", language: null, days: 7, minutes: 60 });
+const blankForm = () => ({ label: "", phone: "", language: null, days: 7, minutes: 60, liveActions: false });
 
 export default {
   name: "TestLinks",
@@ -212,15 +238,20 @@ export default {
     },
 
     async create() {
+      const f = this.form;
+      if (f.liveActions && !f.phone.trim()) {
+        this.createError = "Real actions need a phone: bookings, requests and WhatsApp messages are made for that number.";
+        return;
+      }
       this.creating = true;
       this.createError = "";
-      const f = this.form;
       const body = {
         ...(f.label.trim() ? { label: f.label.trim() } : {}),
         ...(f.phone.trim() ? { phone: f.phone.trim() } : {}),
         ...(f.language ? { language: f.language } : {}),
         ...(f.days ? { days: f.days } : {}),
         ...(f.minutes ? { minutes: f.minutes } : {}),
+        ...(f.liveActions ? { liveActions: true } : {}),
       };
       try {
         const link = await createTestLink(body);

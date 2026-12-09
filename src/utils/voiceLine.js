@@ -22,7 +22,8 @@ export async function listTestLinks() {
   return data.data || [];
 }
 
-// { label?, phone?, language?, days? (1–30), minutes? (1–300) }
+// { label?, phone?, language?, days? (1–30), minutes? (1–300), liveActions? }
+// liveActions: real bookings, requests and WhatsApp for `phone` (needs phone)
 export async function createTestLink(body) {
   const { data } = await apiClient.post("/voice/test-links", body);
   return data.data;
