@@ -267,7 +267,7 @@ export const FEATURE_GUIDES = [
       "Let the AI talk to people on the phone. Try it now from any phone with a test link; calls to your own phone number are coming soon.",
     steps: [
       "Pick the language, voice and speaking style, and save.",
-      "Under Test links, click Create test link. Add who it's for and, if you like, a customer's phone number.",
+      "Under Test links, click Create test link. Add who it's for and, if you like, a customer's phone number. Leave Create real bookings and service requests unticked to keep it a sandbox.",
       "Open the link on any phone, press Call and talk. Earphones work best.",
       "Read the call afterwards in the Inbox, where it's marked Test.",
     ],
@@ -275,7 +275,8 @@ export const FEATURE_GUIDES = [
       "Test links are live now. Calls to your own phone number are coming soon: Scraper AI will connect your number when it's ready.",
       "Anyone with a test link can call, so share it only with people you trust. Turn a link off at any time; a call on it ends within 30 seconds.",
       "Each link has a minutes limit (60 by default) and expires after a number of days (7 by default). One call at a time per link, up to 10 minutes a call.",
-      "Calls on a test link run as tests: the AI never sends real payment links or raises real requests. Each link's calls show in the Inbox as one conversation marked Test.",
+      "Calls on a test link run in sandbox by default: the AI never sends real payment links or raises real requests. Each link's calls show in the Inbox as one conversation marked Test.",
+      "Tick Create real bookings and service requests when creating a link, and its calls do it for real: payment links and bookings, service requests and call backs, and pages sent on WhatsApp, all for the link's phone number (needed for this). Webhooks, escalation emails and knowledge gaps stay off. The list marks each link Real actions or Sandbox.",
       "Add a customer's phone number to a test link and the AI treats the caller as that customer, so it can look up their bookings. Leave it empty for an unknown caller.",
       "Every call opens with \"Thank you for calling <your company>. How may I help you?\" Your chat greeting isn't used on calls.",
       "Turn on Caller speaks first and the AI stays silent until the caller speaks. If they say hello, it greets them; if they ask a question, it answers straight away. If nobody speaks for 5 seconds, it greets them anyway.",
