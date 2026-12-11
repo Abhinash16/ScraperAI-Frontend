@@ -3,60 +3,60 @@
     <ThingsToKnow feature="leads" />
 
     <!-- HEADER -->
-    <div class="d-flex flex-wrap align-center mb-4">
-      <div class="mr-4 mb-2">
-        <h1 class="text-h6 font-weight-bold grey--text text--darken-4">Deals</h1>
-        <div class="text-body-2 grey--text text--darken-1">
-          Payments your own system reported to us, and whether the bot helped make them.
-        </div>
-      </div>
-      <v-spacer />
-      <v-btn text color="primary" class="mb-2" :loading="loading" @click="load">
-        <v-icon left size="16">$refresh-cw</v-icon>
+    <PageHeader
+      title="Deals"
+      subtitle="Payments your own system reported to us, and whether the bot helped make them."
+    >
+      <v-btn outlined small :loading="loading" @click="load">
+        <v-icon left size="14">$refresh-cw</v-icon>
         Refresh
       </v-btn>
+    </PageHeader>
+
+    <!-- How a payment counts -->
+    <div class="note">
+      <v-icon size="16" class="note__icon">$info</v-icon>
+      <span>
+        A payment counts for the bot when it was made within 30 days of the bot's payment link or of a
+        chat with the bot. Payments reach us from your own booking system, not from this dashboard.
+      </span>
     </div>
 
-    <v-alert text dense color="primary" rounded="lg" class="text-body-2 py-3">
-      <template #prepend>
-        <v-icon color="primary" size="18" class="mr-3">$info</v-icon>
-      </template>
-      <span class="grey--text text--darken-3">
-        A payment counts for the bot when it was made within 30 days of the bot's payment link or of
-        a chat with the bot. Payments reach us from your own booking system, not from this dashboard.
-      </span>
-    </v-alert>
+    <!-- FILTER BAR -->
+    <div class="bar">
+      <div class="tabs" role="tablist" aria-label="Did the bot help?">
+        <button
+          v-for="t in attributionTabs"
+          :key="t.value || 'all'"
+          type="button"
+          role="tab"
+          :aria-selected="String(filters.attribution === t.value)"
+          class="tab"
+          :class="{ 'tab--on': filters.attribution === t.value }"
+          :title="t.title"
+          @click="setAttribution(t.value)"
+        >
+          <span v-if="t.value" class="tab__dot" :class="`tone--${attrTone(t.value)}`" />
+          {{ t.label }}
+        </button>
+      </div>
+      <v-select
+        v-model="filters.days"
+        :items="DAY_CHOICES"
+        aria-label="Paid in"
+        prefix="Paid:"
+        outlined
+        dense
+        hide-details
+        class="period"
+        @change="applyFilters"
+      />
+    </div>
 
-    <!-- FILTERS -->
-    <v-row dense class="mb-2">
-      <v-col cols="12" sm="4">
-        <v-select
-          v-model="filters.days"
-          :items="DAY_CHOICES"
-          label="Paid in"
-          outlined
-          dense
-          hide-details
-          @change="applyFilters"
-        />
-      </v-col>
-      <v-col cols="12" sm="5">
-        <v-select
-          v-model="filters.attribution"
-          :items="attributionItems"
-          label="Did the bot help?"
-          outlined
-          dense
-          clearable
-          hide-details
-          @change="applyFilters"
-        />
-      </v-col>
-    </v-row>
+    <v-alert v-if="error" type="error" text>{{ error }}</v-alert>
 
-    <v-alert v-if="error" type="error" text rounded="lg">{{ error }}</v-alert>
-
-    <v-card outlined rounded="lg">
+    <!-- TABLE -->
+    <v-card outlined class="list">
       <v-data-table
         :headers="headers"
         :items="items"
@@ -66,16 +66,36 @@
         :footer-props="{ 'items-per-page-options': [25, 50, 100] }"
         item-key="_id"
         disable-sort
-        no-data-text="No payments reported in this period."
+        class="deals"
       >
+        <template #loading>
+          <div class="pa-2">
+            <v-skeleton-loader v-for="n in 4" :key="n" type="table-row" />
+          </div>
+        </template>
+
+        <template #no-data>
+          <EmptyState
+            icon="$indian-rupee"
+            title="No payments in this period"
+            :text="
+              filters.attribution
+                ? 'Nothing matches this filter. Try All or a longer period.'
+                : 'Payments your booking system reports show up here.'
+            "
+          >
+            <v-btn v-if="filters.attribution" outlined small @click="setAttribution(null)">Show all</v-btn>
+          </EmptyState>
+        </template>
+
         <template #[`item.paidAt`]="{ item }">
-          <span class="text-no-wrap">{{ formatDate(item.paidAt) }}</span>
+          <span class="text-no-wrap tabular">{{ formatDate(item.paidAt) }}</span>
         </template>
 
         <template #[`item.reference`]="{ item }">
-          <code v-if="item.reference">{{ item.reference }}</code>
-          <span v-else class="grey--text">—</span>
-          <div class="text-caption grey--text">
+          <code v-if="item.reference" class="ref">{{ item.reference }}</code>
+          <span v-else class="muted">—</span>
+          <div class="muted mt-1">
             {{ kindLabel(item.kind) }}
             <template v-if="item.bookingId"> · booking {{ item.bookingId }}</template>
             <template v-if="item.extendId"> · extension {{ item.extendId }}</template>
@@ -83,28 +103,21 @@
         </template>
 
         <template #[`item.phone`]="{ item }">
-          <span class="text-no-wrap">{{ item.phone || "—" }}</span>
+          <span class="text-no-wrap tabular">{{ item.phone || "—" }}</span>
         </template>
 
         <template #[`item.amount`]="{ item }">
-          <span class="font-weight-bold text-no-wrap">{{ formatMoney(item.amount, item.currency) || "—" }}</span>
+          <span class="amount tabular">{{ formatMoney(item.amount, item.currency) || "—" }}</span>
         </template>
 
         <template #[`item.attribution`]="{ item }">
-          <v-chip x-small label outlined :color="attribution(item).color" class="font-weight-bold text-no-wrap">
-            {{ attribution(item).label }}
-          </v-chip>
+          <span class="pill" :class="`tone--${attrTone(item.attribution)}`">{{ attribution(item).label }}</span>
         </template>
 
         <template #[`item.chat`]="{ item }">
-          <v-btn
-            v-if="item.chatId"
-            small
-            text
-            color="primary"
-            :to="`/dashboard/chat/${encodeURIComponent(item.chatId)}`"
-          >
+          <v-btn v-if="item.chatId" small text :to="`/dashboard/chat/${encodeURIComponent(item.chatId)}`">
             Open chat
+            <v-icon right size="14">$arrow-right</v-icon>
           </v-btn>
         </template>
       </v-data-table>
@@ -114,6 +127,8 @@
 
 <script>
 import ThingsToKnow from "@/components/ThingsToKnow.vue";
+import PageHeader from "@/components/ui/PageHeader.vue";
+import EmptyState from "@/components/ui/EmptyState.vue";
 import { apiError, formatDate } from "@/utils/knowledge";
 import { ATTRIBUTION, DEAL_KINDS, formatMoney, listDeals } from "@/utils/leads";
 
@@ -123,6 +138,15 @@ const DAY_CHOICES = [
   { value: 90, text: "Last 90 days" },
 ];
 
+// Pill colour and short tab name per attribution
+const ATTR_TONE = { bot_link: "good", bot_conversation: "info", bot_assisted: "violet", none: "muted" };
+const ATTR_SHORT = {
+  bot_link: "Bot's link",
+  bot_conversation: "Sales chat",
+  bot_assisted: "Started by the bot",
+  none: "Without the bot",
+};
+
 const fromQuery = (q) => ({
   days: Number(q.days) || 30,
   attribution: q.attribution || null,
@@ -131,7 +155,7 @@ const fromQuery = (q) => ({
 export default {
   name: "DealsPage",
 
-  components: { ThingsToKnow },
+  components: { ThingsToKnow, PageHeader, EmptyState },
 
   data() {
     return {
@@ -154,8 +178,13 @@ export default {
   },
 
   computed: {
-    attributionItems() {
-      return Object.entries(ATTRIBUTION).map(([value, a]) => ({ value, text: a.label }));
+    attributionTabs() {
+      const tabs = Object.entries(ATTRIBUTION).map(([value, a]) => ({
+        value,
+        label: ATTR_SHORT[value] || a.label,
+        title: a.label,
+      }));
+      return [{ value: null, label: "All", title: "All payments" }, ...tabs];
     },
   },
 
@@ -173,6 +202,14 @@ export default {
     formatMoney,
     kindLabel: (k) => DEAL_KINDS[k] || k || "Payment",
     attribution: (item) => ATTRIBUTION[item.attribution] || ATTRIBUTION.none,
+
+    attrTone: (value) => ATTR_TONE[value] || "muted",
+
+    setAttribution(value) {
+      if (this.filters.attribution === value) return;
+      this.filters.attribution = value;
+      this.applyFilters();
+    },
 
     applyFilters() {
       const query = {};
@@ -205,3 +242,177 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+/* How a payment counts */
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-2);
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.note__icon {
+  margin-top: 2px;
+  color: var(--text-3) !important;
+}
+
+/* Filter bar */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  max-width: 100%;
+  padding: 4px;
+  overflow-x: auto;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-2);
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  color: var(--text-3);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab--on,
+.tab--on:hover {
+  background-color: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.tab__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.tab__dot.tone--good {
+  background-color: var(--success);
+}
+
+.tab__dot.tone--info {
+  background-color: var(--info);
+}
+
+.tab__dot.tone--violet {
+  background-color: #7c3aed;
+}
+
+.tab__dot.tone--muted {
+  background-color: var(--text-3);
+}
+
+.period {
+  width: 190px;
+  flex: 0 0 190px;
+}
+
+/* Table */
+.list {
+  overflow: hidden;
+}
+
+.deals ::v-deep tbody td {
+  height: auto !important;
+  padding-top: 14px !important;
+  padding-bottom: 14px !important;
+  vertical-align: top;
+}
+
+.ref {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background-color: var(--surface-2);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.amount {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.pill.tone--good {
+  background-color: var(--success-soft);
+  color: var(--success-text);
+}
+
+.pill.tone--info {
+  background-color: var(--info-soft);
+  color: var(--info-text);
+}
+
+.pill.tone--violet {
+  background-color: rgba(124, 58, 237, 0.1);
+  color: #6d28d9;
+}
+
+.theme--dark .pill.tone--violet {
+  background-color: rgba(167, 139, 250, 0.16);
+  color: #c4b5fd;
+}
+
+.pill.tone--muted {
+  background-color: var(--surface-2);
+  color: var(--text-2);
+}
+
+@media (max-width: 599px) {
+  .period {
+    width: 100%;
+    flex-basis: 100%;
+  }
+}
+</style>

@@ -3,53 +3,50 @@
     <ThingsToKnow feature="leads" />
 
     <!-- HEADER -->
-    <div class="d-flex flex-wrap align-center mb-4">
-      <div class="mr-4 mb-2">
-        <h1 class="text-h6 font-weight-bold grey--text text--darken-4">Follow-ups</h1>
-        <div class="text-body-2 grey--text text--darken-1">
-          Customers who were close to buying and went quiet on WhatsApp, and the messages the bot
-          sent them. Newest first.
-        </div>
-      </div>
-      <v-spacer />
-      <v-btn text color="primary" class="mb-2" :loading="loading" @click="load">
-        <v-icon left size="16">$refresh-cw</v-icon>
+    <PageHeader
+      title="Follow-ups"
+      subtitle="Customers who were close to buying and went quiet on WhatsApp, and the messages the bot sent them. Newest first."
+    >
+      <v-btn outlined small :loading="loading" @click="load">
+        <v-icon left size="14">$refresh-cw</v-icon>
         Refresh
       </v-btn>
+    </PageHeader>
+
+    <!-- FILTER BAR -->
+    <div class="bar">
+      <div class="tabs" role="tablist" aria-label="Status">
+        <button
+          v-for="t in statusTabs"
+          :key="t.value || 'all'"
+          type="button"
+          role="tab"
+          :aria-selected="String(filters.status === t.value)"
+          class="tab"
+          :class="{ 'tab--on': filters.status === t.value }"
+          @click="setStatus(t.value)"
+        >
+          {{ t.label }}
+        </button>
+      </div>
+      <v-select
+        v-model="filters.days"
+        :items="DAY_CHOICES"
+        aria-label="Started"
+        prefix="Started:"
+        outlined
+        dense
+        hide-details
+        class="period"
+        @change="applyFilters"
+      />
     </div>
 
-    <!-- FILTERS -->
-    <v-row dense class="mb-2">
-      <v-col cols="12" sm="6" md="4">
-        <v-select
-          v-model="filters.status"
-          :items="statusItems"
-          label="Status"
-          outlined
-          dense
-          clearable
-          hide-details
-          @change="applyFilters"
-        />
-      </v-col>
-      <v-col cols="12" sm="6" md="4">
-        <v-select
-          v-model="filters.days"
-          :items="DAY_CHOICES"
-          label="Started"
-          outlined
-          dense
-          hide-details
-          @change="applyFilters"
-        />
-      </v-col>
-    </v-row>
+    <v-alert v-if="error" type="error" text>{{ error }}</v-alert>
 
-    <v-alert v-if="error" type="error" text rounded="lg">{{ error }}</v-alert>
-
-    <v-card outlined rounded="lg">
-      <v-data-table
-        :headers="headers"
+    <!-- LIST -->
+    <v-card outlined class="list">
+      <v-data-iterator
         :items="items"
         :loading="loading"
         :server-items-length="total"
@@ -57,122 +54,124 @@
         :footer-props="{ 'items-per-page-options': [20, 50, 100] }"
         item-key="_id"
         disable-sort
-        class="follow-table"
       >
+        <template #loading>
+          <div class="pa-4">
+            <v-skeleton-loader v-for="n in 4" :key="n" type="list-item-three-line" />
+          </div>
+        </template>
+
         <template #no-data>
-          <div class="py-8 text-body-2 grey--text text--darken-1">
-            No follow-ups in this period.
-            <template v-if="canManageSettings">
-              The bot follows up once
-              <router-link to="/dashboard/bot-profile?tab=sales">follow-ups</router-link>
-              are switched on under sales mode and published.
-            </template>
-          </div>
-        </template>
-
-        <template #[`item.customer`]="{ item }">
-          <div class="text-body-2 text-no-wrap">{{ item.phone || "Not known" }}</div>
-          <div class="text-caption grey--text text--darken-1">{{ leadWants(item.leadAtStart) || "—" }}</div>
-          <v-chip
-            v-if="item.leadAtStart && item.leadAtStart.stage"
-            x-small
-            label
-            :color="stageInfo(item.leadAtStart.stage).color"
-            text-color="white"
-            class="font-weight-bold mt-1"
-            title="Lead stage when the first follow-up was due"
+          <EmptyState
+            icon="$calendar-clock"
+            :title="filters.status ? 'No follow-ups with this status' : 'No follow-ups in this period'"
+            :text="
+              canManageSettings
+                ? 'The bot follows up once follow-ups are switched on under sales mode and published.'
+                : 'Follow-ups the bot sends to quiet customers show up here.'
+            "
           >
-            {{ stageInfo(item.leadAtStart.stage).label }}
-          </v-chip>
-          <div v-if="item.leadAtStart && item.leadAtStart.objection" class="text-caption grey--text text--darken-1 mt-1">
-            Concern: {{ item.leadAtStart.objection }}
-          </div>
+            <v-btn v-if="filters.status" outlined small @click="setStatus(null)">Show all</v-btn>
+            <v-btn v-else-if="canManageSettings" outlined small to="/dashboard/bot-profile?tab=sales">
+              Open sales settings
+            </v-btn>
+          </EmptyState>
         </template>
 
-        <template #[`item.messages`]="{ item }">
-          <div v-if="item.status === 'holdout'" class="text-body-2 grey--text text--darken-1">
-            Not followed up: picked for the holdout, to compare with.
-          </div>
-          <div v-else-if="!(item.nudges || []).length" class="text-body-2 grey--text text--darken-1">
-            Nothing sent yet.
-          </div>
-          <div v-for="(nudge, i) in item.nudges || []" :key="i" class="nudge mb-2">
-            <div class="d-flex align-center flex-wrap text-caption">
-              <span class="font-weight-bold grey--text text--darken-3 mr-2">{{ triggerLabel(nudge.trigger) }}</span>
-              <span class="grey--text mr-2">{{ formatDate(nudge.at) }}</span>
-              <v-chip
-                v-if="nudge.status !== 'sent'"
-                x-small
-                label
-                :color="nudge.status === 'failed' ? 'red lighten-5' : 'grey lighten-4'"
-                :text-color="nudge.status === 'failed' ? 'error' : 'grey darken-2'"
-                class="font-weight-bold"
-              >
-                {{ nudge.status === "failed" ? "Not delivered" : "Not sent" }}
-              </v-chip>
-            </div>
-            <div v-if="nudge.text" class="text-body-2 nudge-text">{{ nudge.text }}</div>
-            <div v-if="(nudge.urgency || []).length || nudge.cta" class="d-flex flex-wrap mt-1">
-              <v-chip
-                v-for="u in nudge.urgency || []"
-                :key="u"
-                x-small
-                label
-                color="amber lighten-5"
-                text-color="amber darken-4"
-                class="font-weight-bold mr-1 mb-1"
-                title="A real reason to act now that the bot checked for this customer"
-              >
-                {{ urgencyLabel(u) }}
-              </v-chip>
-              <v-chip
-                v-if="nudge.cta === 'book'"
-                x-small
-                label
-                color="primary lighten-5"
-                text-color="primary"
-                class="font-weight-bold mr-1 mb-1"
-              >
-                Asked to reply BOOK
-              </v-chip>
-            </div>
-            <div v-if="nudge.reason && nudge.status !== 'sent'" class="text-caption grey--text text--darken-1">
-              {{ nudge.reason }}
-            </div>
-          </div>
-        </template>
+        <template #default="{ items: rows }">
+          <div role="list">
+            <article v-for="item in rows" :key="item._id" class="fu" role="listitem">
+              <!-- Customer -->
+              <div class="fu__who">
+                <div class="fu__name tabular">{{ item.phone || "Number not known" }}</div>
+                <span
+                  v-if="item.leadAtStart && item.leadAtStart.stage"
+                  class="pill"
+                  :class="`tone--${stageTone(item.leadAtStart.stage)}`"
+                  title="Lead stage when the first follow-up was due"
+                >
+                  {{ stageInfo(item.leadAtStart.stage).label }}
+                </span>
+                <div v-if="leadWants(item.leadAtStart)" class="fu__wants">{{ leadWants(item.leadAtStart) }}</div>
+                <div v-if="item.leadAtStart && item.leadAtStart.objection" class="fu__concern">
+                  <span class="label">Concern</span>
+                  {{ item.leadAtStart.objection }}
+                </div>
+              </div>
 
-        <template #[`item.result`]="{ item }">
-          <v-chip x-small label :color="followUpStatus(item.status).color" text-color="white" class="font-weight-bold">
-            {{ followUpStatus(item.status).label }}
-          </v-chip>
-          <div v-if="item.repliedAt" class="text-caption success--text mt-1 text-no-wrap">
-            <v-icon size="12" color="success">$check</v-icon>
-            Replied {{ formatDate(item.repliedAt) }}
-          </div>
-          <div v-if="item.wonAt" class="text-caption font-weight-bold success--text text-no-wrap">
-            Paid<template v-if="item.revenue"> · {{ formatMoney(item.revenue) }}</template>
-          </div>
-          <div v-if="item.stopReason" class="text-caption grey--text text--darken-1 mt-1">
-            {{ stopLabel(item.stopReason) }}
-            <template v-if="item.stopReason === 'writer_declined' && declinedReason(item)">
-              : {{ declinedReason(item) }}
-            </template>
-          </div>
-        </template>
+              <!-- What the bot sent: a small timeline -->
+              <div class="fu__msgs">
+                <div class="label mb-2">What the bot sent</div>
+                <div v-if="item.status === 'holdout'" class="muted">
+                  Not followed up: picked for the holdout, to compare with.
+                </div>
+                <div v-else-if="!(item.nudges || []).length" class="muted">Nothing sent yet.</div>
+                <ol v-else class="timeline">
+                  <li v-for="(nudge, i) in item.nudges" :key="i" class="nudge">
+                    <span class="nudge__dot" :class="`nudge__dot--${nudge.status}`" aria-hidden="true" />
+                    <div class="nudge__head">
+                      <span class="nudge__trigger">{{ triggerLabel(nudge.trigger) }}</span>
+                      <span class="muted">{{ formatDate(nudge.at) }}</span>
+                      <span
+                        v-if="nudge.status !== 'sent'"
+                        class="pill"
+                        :class="nudge.status === 'failed' ? 'tone--bad' : 'tone--muted'"
+                      >
+                        {{ nudge.status === "failed" ? "Not delivered" : "Not sent" }}
+                      </span>
+                    </div>
+                    <div v-if="nudge.text" class="nudge__text">{{ nudge.text }}</div>
+                    <div v-if="(nudge.urgency || []).length || nudge.cta" class="nudge__tags">
+                      <span
+                        v-for="u in nudge.urgency || []"
+                        :key="u"
+                        class="pill tone--warn"
+                        title="A real reason to act now that the bot checked for this customer"
+                      >
+                        {{ urgencyLabel(u) }}
+                      </span>
+                      <span v-if="nudge.cta === 'book'" class="pill tone--info">Asked to reply BOOK</span>
+                    </div>
+                    <div v-if="nudge.reason && nudge.status !== 'sent'" class="muted mt-1">{{ nudge.reason }}</div>
+                  </li>
+                </ol>
+              </div>
 
-        <template #[`item.open`]="{ item }">
-          <v-btn small text color="primary" :to="`/dashboard/chat/${encodeURIComponent(item.chatId)}`">
-            Open chat
-          </v-btn>
+              <!-- Result -->
+              <div class="fu__result">
+                <span class="pill" :class="`tone--${statusTone(item.status)}`">
+                  {{ followUpStatus(item.status).label }}
+                </span>
+                <div v-if="item.repliedAt" class="good-line">
+                  <v-icon size="12">$check</v-icon>
+                  Replied {{ formatDate(item.repliedAt) }}
+                </div>
+                <div v-if="item.wonAt" class="good-line good-line--strong">
+                  Paid<template v-if="item.revenue"> · {{ formatMoney(item.revenue) }}</template>
+                </div>
+                <div v-if="item.stopReason" class="muted">
+                  {{ stopLabel(item.stopReason) }}
+                  <template v-if="item.stopReason === 'writer_declined' && declinedReason(item)">
+                    : {{ declinedReason(item) }}
+                  </template>
+                </div>
+                <v-btn small text class="fu__open" :to="`/dashboard/chat/${encodeURIComponent(item.chatId)}`">
+                  Open chat
+                  <v-icon right size="14">$arrow-right</v-icon>
+                </v-btn>
+              </div>
+            </article>
+          </div>
         </template>
-      </v-data-table>
+      </v-data-iterator>
     </v-card>
   </div>
 </template>
 
 <script>
 import ThingsToKnow from "@/components/ThingsToKnow.vue";
+import PageHeader from "@/components/ui/PageHeader.vue";
+import EmptyState from "@/components/ui/EmptyState.vue";
 import { apiError, can, formatDate, loadMyPermissions } from "@/utils/knowledge";
 import {
   FOLLOW_UP_STATUS,
@@ -192,6 +191,17 @@ const DAY_CHOICES = [
   { value: 90, text: "Last 90 days" },
 ];
 
+// Badge colours (tone-- classes in the styles below)
+const STATUS_TONE = { active: "info", done: "good", stopped: "muted", holdout: "muted" };
+const STAGE_TONE = {
+  browsing: "muted",
+  interested: "info",
+  qualified: "violet",
+  checkout: "warn",
+  won: "good",
+  lost: "muted",
+};
+
 const fromQuery = (q) => ({
   status: FOLLOW_UP_STATUS[q.status] ? q.status : null,
   days: Number(q.days) || 30,
@@ -200,7 +210,7 @@ const fromQuery = (q) => ({
 export default {
   name: "FollowUpsPage",
 
-  components: { ThingsToKnow },
+  components: { ThingsToKnow, PageHeader, EmptyState },
 
   data() {
     return {
@@ -212,18 +222,16 @@ export default {
       perms: null,
       filters: fromQuery(this.$route.query),
       options: { page: 1, itemsPerPage: 20 },
-      headers: [
-        { text: "Customer", value: "customer", width: 220 },
-        { text: "What the bot sent", value: "messages" },
-        { text: "Result", value: "result", width: 200 },
-        { text: "", value: "open", align: "end" },
-      ],
     };
   },
 
   computed: {
-    statusItems() {
-      return Object.entries(FOLLOW_UP_STATUS).map(([value, s]) => ({ value, text: s.label }));
+    statusTabs() {
+      const tabs = Object.entries(FOLLOW_UP_STATUS).map(([value, s]) => ({
+        value,
+        label: value === "holdout" ? "Holdout" : s.label,
+      }));
+      return [{ value: null, label: "All" }, ...tabs];
     },
     canManageSettings() {
       return can(this.perms || [], "settings:manage");
@@ -261,6 +269,15 @@ export default {
       return skipped ? skipped.reason : "";
     },
 
+    statusTone: (status) => STATUS_TONE[status] || "muted",
+    stageTone: (stage) => STAGE_TONE[stage] || "muted",
+
+    setStatus(value) {
+      if (this.filters.status === value) return;
+      this.filters.status = value;
+      this.applyFilters();
+    },
+
     applyFilters() {
       const query = {};
       if (this.filters.status) query.status = this.filters.status;
@@ -294,18 +311,292 @@ export default {
 </script>
 
 <style scoped>
-.nudge {
-  padding: 8px 12px;
-  border-radius: var(--radius);
-  background-color: var(--surface-2);
-  max-width: 560px;
+/* Filter bar */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
 }
-.nudge-text {
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  max-width: 100%;
+  padding: 4px;
+  overflow-x: auto;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-2);
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  flex-shrink: 0;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  color: var(--text-3);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab--on,
+.tab--on:hover {
+  background-color: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.period {
+  width: 210px;
+  flex: 0 0 210px;
+}
+
+/* List */
+.list {
+  overflow: hidden;
+}
+
+.fu {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 210px;
+  gap: 12px 28px;
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.fu:last-child {
+  border-bottom: 0;
+}
+
+.label {
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.fu__who {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.fu__name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.fu__wants {
+  color: var(--text);
+  font-size: 14px;
+}
+
+.fu__concern {
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.fu__concern .label {
+  display: block;
+}
+
+/* Timeline of messages */
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nudge {
+  position: relative;
+  padding: 0 0 14px 20px;
+}
+
+.nudge:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  bottom: 0;
+  left: 4px;
+  width: 1px;
+  background-color: var(--border);
+}
+
+.nudge:last-child {
+  padding-bottom: 0;
+}
+
+.nudge__dot {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--success);
+}
+
+.nudge__dot--failed {
+  background-color: var(--error);
+}
+
+.nudge__dot--skipped,
+.nudge__dot--cancelled {
+  background-color: var(--text-3);
+}
+
+.nudge__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.nudge__trigger {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.nudge__text {
+  max-width: 600px;
+  margin-top: 6px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background-color: var(--surface-2);
+  color: var(--text);
+  font-size: 14px;
   white-space: pre-wrap;
 }
-.follow-table >>> td {
-  vertical-align: top;
-  padding-top: 10px !important;
-  padding-bottom: 10px !important;
+
+.nudge__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+/* Result */
+.fu__result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.good-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--success-text);
+}
+
+.good-line--strong {
+  font-weight: 600;
+}
+
+.good-line .v-icon {
+  color: inherit !important;
+}
+
+.fu__open {
+  margin: 4px 0 0 -12px;
+}
+
+/* Pills */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.tone--good {
+  background-color: var(--success-soft);
+  color: var(--success-text);
+}
+
+.tone--info {
+  background-color: var(--info-soft);
+  color: var(--info-text);
+}
+
+.tone--warn {
+  background-color: var(--warning-soft);
+  color: var(--warning-text);
+}
+
+.tone--bad {
+  background-color: var(--error-soft);
+  color: var(--error-text);
+}
+
+.tone--violet {
+  background-color: rgba(124, 58, 237, 0.1);
+  color: #6d28d9;
+}
+
+.theme--dark .tone--violet {
+  background-color: rgba(167, 139, 250, 0.16);
+  color: #c4b5fd;
+}
+
+.tone--muted {
+  background-color: var(--surface-2);
+  color: var(--text-2);
+}
+
+.list ::v-deep .v-data-footer {
+  padding: 4px 12px;
+}
+
+@media (max-width: 1263px) {
+  .fu {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+  .fu__result {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+  }
+  .fu__open {
+    margin: 0 0 0 auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .fu {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+  .period {
+    width: 100%;
+    flex-basis: 100%;
+  }
 }
 </style>

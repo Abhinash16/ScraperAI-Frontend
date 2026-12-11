@@ -1,5 +1,5 @@
 <template>
-  <div class="chat-view">
+  <div class="chat-view" :class="{ 'chat-view--page': isPage }">
     <v-row justify="center">
       <v-col cols="12">
         <v-card class="chat-view__card rounded-lg" outlined elevation="0">
@@ -755,6 +755,12 @@ export default {
   },
 
   computed: {
+    // Opened on its own page (/dashboard/chat/:chatId), not inside the Inbox:
+    // then it fills the screen
+    isPage() {
+      return this.$route.params.chatId === this.chatId;
+    },
+
     rows() {
       return groupMessages(this.messages, this.conversations);
     },
@@ -1250,6 +1256,47 @@ export default {
   background-color: var(--surface-2);
 }
 
+/* Own page: the card fills the space under the top bar, messages take
+   everything between the header and the composer */
+.chat-view--page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 96px);
+  height: calc(100dvh - 96px);
+  min-height: 420px;
+}
+
+@media (min-width: 1024px) {
+  .chat-view--page {
+    height: calc(100vh - 126px);
+  }
+}
+
+.chat-view--page > .row,
+.chat-view--page > .row > .col {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.chat-view--page .chat-view__card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.chat-view--page .chat-view__card > * {
+  flex-shrink: 0;
+}
+
+.chat-view--page .chat-view__card > .chat-view__messages {
+  flex: 1 1 auto;
+  height: auto !important;
+  min-height: 160px;
+}
+
 .callback-strip {
   background: #f4f8ff;
 }
@@ -1302,5 +1349,19 @@ export default {
   color: #4b5563;
   max-width: 520px;
   margin: 0 auto;
+}
+</style>
+
+<style>
+/* Chat on its own page: bottom padding equal to the top, so it reaches the bottom */
+@media (min-width: 1024px) {
+  .app-content:has(.chat-view--page) {
+    padding-bottom: 24px !important;
+  }
+}
+@media (max-width: 1023px) {
+  .app-content:has(.chat-view--page) {
+    padding-bottom: 16px !important;
+  }
 }
 </style>
