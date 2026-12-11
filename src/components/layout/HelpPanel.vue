@@ -1,79 +1,72 @@
 <template>
-  <v-navigation-drawer
+  <v-dialog
     :value="value"
-    app
-    right
-    temporary
-    :width="$vuetify.breakpoint.xsOnly ? '100%' : 420"
+    max-width="840"
+    scrollable
     @input="$emit('input', $event)"
   >
-    <template v-if="guide">
-      <div class="d-flex align-center px-5 py-4">
-        <v-avatar size="40" tile color="primary lighten-5" class="rounded-lg mr-3 flex-shrink-0">
-          <v-icon size="20" color="primary">{{ guide.icon || "$info" }}</v-icon>
-        </v-avatar>
-        <div class="flex-grow-1 overflow-hidden">
-          <div class="text-caption font-weight-bold text-uppercase grey--text">About this page</div>
-          <div class="text-subtitle-1 font-weight-bold grey--text text--darken-4 text-truncate">
-            {{ guide.name }}
-          </div>
+    <v-card v-if="guide" class="help">
+      <!-- Header -->
+      <div class="help__head">
+        <span class="help__icon">
+          <v-icon size="20">{{ guide.icon || "$info" }}</v-icon>
+        </span>
+        <div class="flex-grow-1 min-w-0">
+          <div class="muted">About this page</div>
+          <h2 class="help__title text-truncate">{{ guide.name }}</h2>
         </div>
         <v-btn icon aria-label="Close help" @click="$emit('input', false)">
-          <v-icon>$x</v-icon>
+          <v-icon size="18">$x</v-icon>
         </v-btn>
       </div>
-      <v-divider />
 
-      <div class="pa-5">
-        <div class="text-body-2 grey--text text--darken-3 mb-5">{{ guide.summary }}</div>
+      <!-- Body (scrolls; header and footer stay) -->
+      <v-card-text class="help__body">
+        <p class="help__summary">{{ guide.summary }}</p>
 
         <template v-if="guide.steps && guide.steps.length">
-          <div class="text-caption font-weight-bold text-uppercase grey--text mb-2">How to use it</div>
-          <v-sheet outlined rounded="lg" class="mb-5">
-            <template v-for="(step, i) in guide.steps">
-              <v-divider v-if="i > 0" :key="`sd-${i}`" />
-              <div :key="`s-${i}`" class="d-flex align-start px-4 py-2">
-                <v-avatar size="22" color="primary lighten-5" class="mr-3 mt-1 flex-shrink-0">
-                  <span class="text-caption font-weight-bold primary--text">{{ i + 1 }}</span>
-                </v-avatar>
-                <span class="text-body-2 grey--text text--darken-3">{{ step }}</span>
-              </div>
-            </template>
-          </v-sheet>
+          <h3 class="help__label">How to use it</h3>
+          <ol class="help__list help__list--steps">
+            <li v-for="(step, i) in guide.steps" :key="`s-${i}`">
+              <span class="help__num">{{ i + 1 }}</span>
+              <span>{{ step }}</span>
+            </li>
+          </ol>
         </template>
 
         <template v-if="guide.thingsToKnow && guide.thingsToKnow.length">
-          <div class="text-caption font-weight-bold text-uppercase grey--text mb-2">Things to know</div>
-          <v-sheet outlined rounded="lg" class="mb-5">
-            <template v-for="(point, i) in guide.thingsToKnow">
-              <v-divider v-if="i > 0" :key="`pd-${i}`" />
-              <div :key="`p-${i}`" class="d-flex align-start px-4 py-2">
-                <v-icon size="14" color="primary" class="mr-3 mt-1 flex-shrink-0">$info</v-icon>
-                <span class="text-body-2 grey--text text--darken-3">{{ point }}</span>
-              </div>
-            </template>
-          </v-sheet>
+          <h3 class="help__label">Things to know</h3>
+          <ul class="help__list">
+            <li v-for="(point, i) in guide.thingsToKnow" :key="`p-${i}`">
+              <span class="help__dot" aria-hidden="true" />
+              <span>{{ point }}</span>
+            </li>
+          </ul>
         </template>
+      </v-card-text>
 
+      <!-- Footer -->
+      <div class="help__foot">
         <v-btn
-          block
           outlined
-          color="primary"
           :to="{ path: '/dashboard/documentation', query: { guide: guide.id } }"
           @click="$emit('input', false)"
         >
           <v-icon left size="16">$book-open</v-icon>
           Full guide
         </v-btn>
+        <v-btn depressed color="primary" @click="$emit('input', false)"
+          >Got it</v-btn
+        >
       </div>
-    </template>
-  </v-navigation-drawer>
+    </v-card>
+  </v-dialog>
 </template>
 
 <script>
 import { featureGuide } from "@/content/featureGuides";
 
-// Right-side panel with the help for the page on screen
+// Dialog with the help for the page on screen ("About this page")
 export default {
   name: "HelpPanel",
 
@@ -90,3 +83,116 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.min-w-0 {
+  min-width: 0;
+}
+
+.help__head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 16px 16px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.help__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background-color: var(--surface-2);
+}
+
+.help__icon .v-icon {
+  color: var(--text) !important;
+}
+
+.help__title {
+  margin: 2px 0 0;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.v-card__text.help__body {
+  padding: 20px 24px 8px !important;
+  color: var(--text-2);
+}
+
+.help__summary {
+  margin: 0 0 20px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.help__label {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.help__list {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.help__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.help__list li:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+
+.help__num {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: var(--surface-2);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.help__dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  margin: 8px 8px 0;
+  border-radius: 50%;
+  background-color: var(--text-3);
+}
+
+.help__foot {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 24px 18px;
+  border-top: 1px solid var(--border);
+}
+</style>

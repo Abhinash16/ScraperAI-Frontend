@@ -1064,8 +1064,7 @@ export default {
   align-items: center;
   gap: 8px;
   overflow: hidden;
-  font-size: 18px;
-  letter-spacing: -0.01em;
+  font-size: 15px;
   white-space: nowrap;
 }
 
@@ -1083,6 +1082,7 @@ export default {
   overflow: hidden;
   text-overflow: ellipsis;
   color: var(--text);
+  font-weight: 500;
 }
 
 .crumbs__sep {
