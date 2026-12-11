@@ -38,7 +38,7 @@
       rounded="lg"
       class="pa-3 text-body-2 grey--text text--darken-2"
     >
-      {{ data.message || unavailableText(data.reason) }}
+      {{ unavailableText(data) }}
       <router-link
         v-if="data.reason === 'not_configured'"
         to="/dashboard/integration?section=api-config&tab=customer-api"
@@ -350,6 +350,8 @@ export default {
 
   props: {
     chatId: { type: String, required: true },
+    // "email": before the sender proves their account there's no phone yet
+    platform: { type: String, default: "" },
   },
 
   data: () => ({
@@ -395,8 +397,10 @@ export default {
     upcomingType,
     referralStatus,
 
-    unavailableText(reason) {
-      return UNAVAILABLE[reason] || "Customer data isn't available for this chat.";
+    unavailableText({ reason, message }) {
+      if (this.platform === "email" && reason === "no_phone")
+        return "Not matched to an account yet. The bot asks the customer for their registered mobile and an account detail.";
+      return message || UNAVAILABLE[reason] || "Customer data isn't available for this chat.";
     },
 
     reset() {
