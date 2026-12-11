@@ -368,6 +368,7 @@ const APP_ICONS = {
   "calendar-clock": CalendarClock,
   "handshake": Handshake,
   "mail": Mail,
+  "paperclip": Paperclip,
   "indian-rupee": IndianRupee,
   "shopping-bag": ShoppingBag,
   "message-circle-reply": MessageCircleReply,

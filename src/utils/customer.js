@@ -13,6 +13,7 @@ export const SOURCES = {
   whatsapp: "their WhatsApp number",
   voice: "the caller's number",
   verified_web: "their verified phone",
+  email_match: "the email sender's proven account (mobile + account detail, or registered email)",
 };
 
 export const UNAVAILABLE = {

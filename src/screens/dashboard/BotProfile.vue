@@ -1074,6 +1074,21 @@
                   :rules="[hoursRule]"
                 />
               </v-col>
+              <v-col cols="12" sm="4">
+                <v-text-field
+                  v-model="form.conversation.idleEmailHours"
+                  label="Email"
+                  suffix="hours"
+                  type="number"
+                  min="1"
+                  max="336"
+                  outlined
+                  dense
+                  persistent-hint
+                  :hint="hoursAsDays(form.conversation.idleEmailHours)"
+                  :rules="[emailHoursRule]"
+                />
+              </v-col>
             </v-row>
           </v-sheet>
 
@@ -1102,6 +1117,18 @@
                 <v-text-field
                   v-model="form.conversation.limitWhatsapp"
                   label="WhatsApp"
+                  type="number"
+                  min="1"
+                  max="500"
+                  outlined
+                  dense
+                  :rules="[intRule(1, 500)]"
+                />
+              </v-col>
+              <v-col cols="12" sm="4">
+                <v-text-field
+                  v-model="form.conversation.limitEmail"
+                  label="Email"
                   type="number"
                   min="1"
                   max="500"
@@ -1317,8 +1344,8 @@ const CONVERSATION_DEFAULTS = {
     text: "Let me check that for you, one moment please.",
     afterSeconds: 6,
   },
-  aiReplyLimit: { web: 20, whatsapp: 10 },
-  idleMinutes: { web: 60, whatsapp: 1440 },
+  aiReplyLimit: { web: 20, whatsapp: 10, email: 10 },
+  idleMinutes: { web: 60, whatsapp: 1440, email: 4320 },
   handoffMode: "auto",
   handoffMessage: {
     web: "I will connect you with our support team shortly.",
@@ -1463,6 +1490,8 @@ function toForm(profile = {}, defaults = CONVERSATION_DEFAULTS) {
   const idle = conversation.idleMinutes || {};
   const dIdle = defaults.idleMinutes || CONVERSATION_DEFAULTS.idleMinutes;
   const waMinutes = typeof idle.whatsapp === "number" ? idle.whatsapp : dIdle.whatsapp;
+  const emailMinutes =
+    typeof idle.email === "number" ? idle.email : dIdle.email ?? CONVERSATION_DEFAULTS.idleMinutes.email;
   const dHolding = defaults.holdingMessage || CONVERSATION_DEFAULTS.holdingMessage;
   const dLimit = defaults.aiReplyLimit || CONVERSATION_DEFAULTS.aiReplyLimit;
   const dHandoff = defaults.handoffMessage || CONVERSATION_DEFAULTS.handoffMessage;
@@ -1527,9 +1556,11 @@ function toForm(profile = {}, defaults = CONVERSATION_DEFAULTS) {
       holdingSeconds: numStr(holding.afterSeconds, dHolding.afterSeconds),
       limitWeb: numStr(limit.web, dLimit.web),
       limitWhatsapp: numStr(limit.whatsapp, dLimit.whatsapp),
+      limitEmail: numStr(limit.email, dLimit.email ?? CONVERSATION_DEFAULTS.aiReplyLimit.email),
       idleWeb: numStr(idle.web, dIdle.web),
       // Shown in hours, stored in minutes
       idleWhatsappHours: typeof waMinutes === "number" ? String(+(waMinutes / 60).toFixed(2)) : "",
+      idleEmailHours: typeof emailMinutes === "number" ? String(+(emailMinutes / 60).toFixed(2)) : "",
       handoffMode: mode(conversation.handoffMode, defaults.handoffMode),
       handoffMessage: str(conversation.handoffMessage) || str(dHandoff.web),
     },
@@ -1605,12 +1636,14 @@ function toProfile(form) {
       aiReplyLimit: {
         web: toInt(form.conversation.limitWeb),
         whatsapp: toInt(form.conversation.limitWhatsapp),
+        email: toInt(form.conversation.limitEmail),
       },
       handoffMode: form.conversation.handoffMode,
       handoffMessage: form.conversation.handoffMessage.trim() || null,
       idleMinutes: {
         web: toInt(form.conversation.idleWeb),
         whatsapp: hoursToMinutes(form.conversation.idleWhatsappHours),
+        email: hoursToMinutes(form.conversation.idleEmailHours),
       },
     },
     sales: {
@@ -1865,6 +1898,24 @@ export default {
       if (s === "") return true;
       const m = Math.round(Number(s) * 60);
       return (Number.isFinite(m) && m >= 30 && m <= 10080) || "From 0.5 to 168 hours";
+    },
+
+    // Email: 60 to 20160 minutes (1 hour to 14 days)
+    emailHoursRule(v) {
+      const s = String(v ?? "").trim();
+      if (s === "") return true;
+      const m = Math.round(Number(s) * 60);
+      return (Number.isFinite(m) && m >= 60 && m <= 20160) || "From 1 to 336 hours (14 days)";
+    },
+
+    // "72" → "3 days", "36" → "1 day 12 hours"
+    hoursAsDays(v) {
+      const h = Number(String(v ?? "").trim());
+      if (!Number.isFinite(h) || h < 24) return "";
+      const days = Math.floor(h / 24);
+      const rest = +(h - days * 24).toFixed(2);
+      const d = `${days} day${days === 1 ? "" : "s"}`;
+      return rest ? `${d} ${rest} hour${rest === 1 ? "" : "s"}` : d;
     },
 
     apply(data) {

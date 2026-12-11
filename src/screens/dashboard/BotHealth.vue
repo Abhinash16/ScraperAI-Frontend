@@ -348,7 +348,7 @@
                     </v-chip>
                     <v-chip x-small label outlined class="mr-2">
                       <v-icon left size="10">{{
-                        p.platform === "whatsapp" ? "$whatsapp" : "$globe"
+                        p.platform === "whatsapp" ? "$whatsapp" : p.platform === "email" ? "$mail" : "$globe"
                       }}</v-icon>
                       {{ PLATFORMS[p.platform] || p.platform }}
                     </v-chip>
@@ -572,13 +572,13 @@ export default {
 
     channelSeries() {
       const p = this.stats?.byPlatform || {};
-      return [p.web || 0, p.whatsapp || 0];
+      return [p.web || 0, p.whatsapp || 0, p.email || 0];
     },
 
     channelOptions() {
       return {
-        labels: [PLATFORMS.web, PLATFORMS.whatsapp],
-        colors: ["#3f51b5", "#25d366"],
+        labels: [PLATFORMS.web, PLATFORMS.whatsapp, PLATFORMS.email],
+        colors: ["#3f51b5", "#25d366", "#f57c00"],
         legend: { position: "bottom" },
         chart: { fontFamily: "inherit" },
       };

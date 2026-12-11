@@ -88,6 +88,10 @@
               <v-icon left size="14" color="deep-purple">$phone</v-icon>
               Calls
             </v-btn>
+            <v-btn small value="email">
+              <v-icon left size="14" color="orange darken-2">$mail</v-icon>
+              Email
+            </v-btn>
           </v-btn-toggle>
         </div>
 
@@ -218,7 +222,7 @@
                 <v-list-item-title
                   class="font-weight-bold grey--text text--darken-4"
                 >
-                  {{ chat.chatId }}
+                  {{ chatTitle(chat) }}
                   <!-- Opened with a pk_test_ key (no webhooks, not learned
                        from, not in reports), or a call from a test link -->
                   <v-chip
@@ -249,6 +253,15 @@
                     Verified
                   </v-chip>
                 </v-list-item-title>
+                <!-- Email: the customer's address under the name, and the
+                     thread's subject -->
+                <v-list-item-subtitle
+                  v-if="chat.platform === 'email' && emailSubtitle(chat)"
+                  class="text-truncate"
+                  :title="emailSubtitle(chat)"
+                >
+                  {{ emailSubtitle(chat) }}
+                </v-list-item-subtitle>
                 <v-list-item-subtitle class="d-flex align-center">
                   <v-icon
                     size="8"
@@ -432,7 +445,12 @@ export default {
         { open: "Open", resolved: "Resolved" }[this.selectedTicketStatus] ||
         "All";
       const channel =
-        { whatsapp: " · WhatsApp", webchat: " · Website", voice: " · Calls" }[
+        {
+          whatsapp: " · WhatsApp",
+          webchat: " · Website",
+          voice: " · Calls",
+          email: " · Email",
+        }[
           this.selectedPlatform
         ] || "";
       return `${status} conversations${channel}`;
@@ -569,9 +587,23 @@ export default {
     platformInfo(platform) {
       // "voice" chats are stored phone calls (chatId call_<number>), read only
       if (platform === "voice") return { icon: "$phone", color: "deep-purple" };
+      if (platform === "email") return { icon: "$mail", color: "orange darken-2" };
       return platform === "whatsapp"
         ? { icon: "$whatsapp", color: "green" }
         : { icon: "$globe", color: "blue" };
+    },
+
+    // Email chats show the customer's name (or address) instead of the chat id
+    chatTitle(chat) {
+      if (chat.platform === "email")
+        return chat.emailName || chat.email || chat.chatId;
+      return chat.chatId;
+    },
+
+    emailSubtitle(chat) {
+      const subject = chat.emailThread?.subject;
+      const address = chat.emailName && chat.email ? chat.email : "";
+      return [address, subject].filter(Boolean).join(" · ");
     },
 
     clearFilters() {

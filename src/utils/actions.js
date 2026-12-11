@@ -12,7 +12,13 @@ export const CHANNELS = [
   { value: "whatsapp", label: "WhatsApp", icon: "$whatsapp", color: "green" },
   { value: "web", label: "Website chat", icon: "$globe", color: "blue" },
   { value: "voice", label: "Phone calls", icon: "$phone", color: "deep-purple" },
+  // Requests only: the API refuses a payment link with "email" in channels
+  { value: "email", label: "Email", icon: "$mail", color: "orange darken-2", requestOnly: true },
 ];
+
+// The channels an action of this type can use
+export const channelsFor = (type) =>
+  CHANNELS.filter((c) => type === "request" || !c.requestOnly);
 
 // Runs store the chat's platform: "webchat" for website chats
 export const channelInfo = (value) =>
@@ -423,7 +429,9 @@ export function actionFromForm(f) {
     };
   }
   if (!f.description.trim()) return { error: "Describe when the bot should use this action." };
-  if (!f.channels.length) return { error: "Pick at least one channel." };
+  const allowed = channelsFor(f.type).map((c) => c.value);
+  const channels = f.channels.filter((c) => allowed.includes(c));
+  if (!channels.length) return { error: "Pick at least one channel." };
 
   const inputs = [];
   const seen = new Set();
@@ -514,7 +522,7 @@ export function actionFromForm(f) {
     quote,
     create: c.step,
     confirm: f.confirm,
-    channels: f.channels,
+    channels,
     templates,
     maxPerChatPerDay: perDay,
     // null switches it off (and is the only value a payment link may have)

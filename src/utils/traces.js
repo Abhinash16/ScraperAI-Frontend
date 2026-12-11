@@ -9,7 +9,7 @@ export async function fetchTrace(id) {
   return data.data;
 }
 
-export const PLATFORMS = { web: "Website", whatsapp: "WhatsApp" };
+export const PLATFORMS = { web: "Website", whatsapp: "WhatsApp", email: "Email" };
 
 export const STATUS = {
   ok: { label: "Answered", color: "success" },

@@ -23,7 +23,7 @@ export const FEATURE_GUIDES = [
       "Serious complaints (legal action, police, consumer forum, social media) are detected in English, Hinglish, Hindi and Kannada. It's on for every account; change it under Escalation. The bot apologises and says your team will contact the customer personally. It never helps file a case or gives legal advice. The conversation shows as escalated in the Inbox, and your alert addresses get an \"Urgent: a customer mentioned legal action\" email.",
       "Make sure your alert addresses (Escalation settings) reach someone who will call the customer the same day.",
       "When an answer takes more than a few seconds (6 by default), the customer first gets a short holding message. You can turn it off or change the timing under Conversation. The sandbox doesn't send it.",
-      "Under Conversation you can also set how many AI replies one chat gets in 24 hours (website and WhatsApp separately), and the handoff message sent when the limit is reached.",
+      "Under Conversation you can also set how many AI replies one chat gets in 24 hours (website, WhatsApp and email separately), when a conversation ends after no messages (email: 3 days by default), and the handoff message sent when the limit is reached.",
       "The holding and handoff messages can be Auto (the bot writes them for each customer, in their language and your tone) or Fixed text. Auto falls back to the fixed text if it fails.",
       "Sales turns on sales mode: the bot helps interested customers book and scores every chat as a lead. It needs \"What the bot does\" set to Support and sales. See the Sales mode and leads guide.",
       "You can restore any of your last 20 published versions from History.",
@@ -158,7 +158,7 @@ export const FEATURE_GUIDES = [
     icon: "$message-square-text",
     route: "/dashboard/chat",
     summary:
-      "Every conversation from your website and WhatsApp, live. Read along, take over, and close tickets.",
+      "Every conversation from your website, WhatsApp, email and phone calls, live. Read along, take over, and close tickets.",
     steps: [
       "Open a chat to see the full history as it happens.",
       "Turn AI off for that chat to reply yourself, and turn it back on when you're done.",
@@ -167,6 +167,7 @@ export const FEATURE_GUIDES = [
     thingsToKnow: [
       "For WhatsApp photos, voice notes and location pins, the chat shows what the bot read: the photo's description, the voice note's transcript or the pin's place. It appears shortly after the message arrives, so reopen the chat if it isn't there yet.",
       "With the Customer API set up, the Customer button on WhatsApp chats, phone calls and verified website chats shows what your API says about that customer: their service requests, payments and refunds, what's coming up, bookings, dues and referrals (their code, points balance and the friends they invited, with whether each was rewarded). It's what the bot sees. Notes marked Internal are for your team; the bot never quotes them. Use Refresh to ask your API again.",
+      "Email chats show the customer's name and address, and the subject. Attachments are listed by name. Your reply is emailed in the customer's thread (marked Sent by email), and the bot pauses in that chat for 24 hours. The Customer button shows their account once they've proved it (mobile + an account detail, or their registered email); before that it says Not matched to an account yet.",
       "Replying needs the chat:reply permission. Reading needs chat:read. Set these in Team.",
       "Your replies are sent as your business, not as the AI.",
       "Turn AI off before you reply, so the bot doesn't answer at the same time as you.",
@@ -184,7 +185,7 @@ export const FEATURE_GUIDES = [
       "Test the chatbot as a customer would, with real answers, without anything reaching customers.",
     steps: [
       "Ask the questions your customers ask most.",
-      "Switch between the website assistant and the WhatsApp bot to compare them.",
+      "Switch between the website assistant, the WhatsApp bot and email replies to compare them.",
       "Fix any wrong answer in Knowledge or Knowledge Gap, then ask again.",
     ],
     thingsToKnow: [
@@ -256,6 +257,37 @@ export const FEATURE_GUIDES = [
       "With the Customer API set up, the bot checks what customers send against their data: if they report a problem that already has an open service request, it gives that request's ID and stage instead of starting again. A payment screenshot is matched against their recent payments by amount and date, and is never taken as proof of payment on its own.",
       "If your Customer API sends a rental's battery-swap status, the bot uses it when a customer says swapping isn't working: for an unpaid bill it gives the amount and the pay link and says access comes back about 30 minutes after paying; when your team paused it or the card was cancelled, it offers to raise a service request and never guesses why or promises a time.",
       "Customers chatting on your website or app can prove their phone number by sending a ready-made message to your WhatsApp number, with no code to type. Add your WhatsApp business number here to turn it on. Verified chats show a ✓ with the number, and the verification lasts for that conversation.",
+    ],
+  },
+  {
+    id: "email",
+    name: "Email",
+    icon: "$mail",
+    route: "/dashboard/email",
+    summary:
+      "Forward your support inbox to us and the bot answers customers' emails in the same thread, with the same knowledge, account checks, requests and hand-overs as WhatsApp and your website.",
+    steps: [
+      "Open Channels → Email and copy your forwarding address.",
+      "Gmail: Settings → Forwarding and POP/IMAP → Add a forwarding address → paste it. Gmail sends a confirmation, which shows on the Email page within a minute (press Refresh). Open the link, or enter the code, to confirm.",
+      "To test safely: leave Disable forwarding on and create a Gmail filter From: your own address → Forward it to the forwarding address. Only your test emails reach the bot.",
+      "When you're happy: choose Forward a copy of incoming mail to the forwarding address, and keep Gmail's copy in the Inbox.",
+      "Outlook or Microsoft 365: create a rule Redirect to the forwarding address. Use Redirect, not Forward: a forward makes the email look like it came from you.",
+      "Enter your support address and the account details customers know (like booking ID), switch it on and save.",
+    ],
+    thingsToKnow: [
+      "Answer email customers from the ScraperAI Inbox, not from Gmail: the bot doesn't see replies sent from Gmail.",
+      "Replies come from our sending address with your company's name (or the name you set), and replies go back to your support address. When customers answer, their email reaches your inbox as usual and comes to the bot through the forward.",
+      "Copy replies to: every reply, the bot's and your team's, is also sent there as a hidden copy, so your inbox shows the whole conversation. Usually your support address. Without it, replies only show in the ScraperAI Inbox.",
+      "The bot reads the new part of each email (not the quoted history or signature), and the subject when it starts a new topic. Photos are read like WhatsApp photos. Other attachments are listed by name in the Inbox; they can't be downloaded there.",
+      "The bot never answers auto-replies, out-of-office replies, mailing lists and bulk mail, no-reply senders, bounces, your own support address, its own replies coming back, or emails that only say thanks or ok. It sends at most 5 emails an hour to one sender.",
+      "An email address alone proves nothing about an account. The bot asks for the customer's registered mobile number. If your Customer API has the sender's email address on that account, that's enough; otherwise the customer also gives one account detail (like a booking ID), which must match what your API returns for that mobile. A detail made only of numbers needs at least 5 digits.",
+      "Customers get 5 tries a day per conversation. A match lasts 90 days for that email address. After it, the bot answers with their account, sees their open service requests and can raise requests. Replies only ever go to the customer's own address.",
+      "Under Advanced you can choose which fields in your API's answer count as proof (like id), to leave out weak details such as a vehicle number printed on the vehicle.",
+      "One conversation per customer address. A new one starts after 3 days without emails, and the bot gives up to 10 AI replies a day per chat before handing over. Change both in Bot Profile → Conversation.",
+      "Requests: the bot can raise request actions that have Email ticked in their channels. Payment links are never sent by email.",
+      "When a customer asks for a person or complains, the conversation is marked escalated and your alert addresses get an email with the customer's address. With a matched account, a scraperDesk SR is raised too; without one, the bot asks for a number to call back.",
+      "A reply you type in the Inbox on an email chat is emailed to the customer in the same thread, and the bot stays out of that conversation for 24 hours. If sending fails, the chat says so and this page shows the error.",
+      "Emails reach us even while email is off (the page shows when the last one arrived), but the bot only answers when it's on.",
     ],
   },
   {
@@ -554,7 +586,7 @@ export const FEATURE_GUIDES = [
     icon: "$credit-card",
     route: "/dashboard/actions",
     summary:
-      "Let the bot do things for a customer by calling your own API: send a payment link (to pay for a booking or extend a rental), or raise a request in your system (a service request, a callback, a complaint) and give the customer its ID. Works on WhatsApp, the website chat and phone calls.",
+      "Let the bot do things for a customer by calling your own API: send a payment link (to pay for a booking or extend a rental), or raise a request in your system (a service request, a callback, a complaint) and give the customer its ID. Works on WhatsApp, the website chat and phone calls, and requests on email too.",
     steps: [
       "Click New action and pick Extend a rental, Pay for a booking, Raise a service request, or start from scratch.",
       "Pick what it does: Payment link or Request.",
@@ -574,6 +606,7 @@ export const FEATURE_GUIDES = [
       "We send {{runId}} with every request: use it as the idempotency key. The same key must give back the same link, because a customer can say yes twice.",
       "We send the customer's phone as {{phone}} every time. Your API must check that the booking belongs to that phone and refuse it otherwise.",
       "When your API refuses (no such booking, the price has changed…), the bot replies with your API's own message, even after the customer said yes. Write those messages for customers.",
+      "Email is offered for requests only: payment links are never sent by email. On email, only customers who proved their account (registered mobile plus an account detail, or their registered email) can use it.",
       "Who can use it: on WhatsApp, the customer's WhatsApp number; on a phone call, the caller's number; on the website chat, only customers who verified their phone and signed in with your login.",
       "\"Bot sends it in the chat\": your API returns the link and the bot posts it. It must be https and on one of your allowed link domains, like rzp.io.",
       "\"Your system sends it\": we send {{clientSends}} = true and your system sends the link itself (WhatsApp, SMS or email); the bot only says it's on its way. Calls always work this way, because a link can't be read out.",

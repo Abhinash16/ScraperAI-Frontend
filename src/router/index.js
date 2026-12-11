@@ -110,6 +110,11 @@ const routes = [
         meta: { permission: "settings:manage" },
       },
       {
+        path: "email",
+        component: () => import("../screens/dashboard/EmailChannelPage.vue"),
+        meta: { permission: "settings:manage" },
+      },
+      {
         path: "phone-line",
         component: () => import("../screens/dashboard/PhoneLine.vue"),
         meta: { permission: "settings:manage" },

@@ -7,21 +7,21 @@
           <div class="px-4 pt-3 pb-2">
             <div class="d-flex align-center">
               <v-avatar
-                :color="isCall ? 'deep-purple lighten-5' : 'blue lighten-4'"
+                :color="headerIcon.bg"
                 size="40"
                 rounded="lg"
                 class="flex-shrink-0"
-                :title="isCall ? 'Phone call' : ''"
+                :title="headerIcon.title"
               >
-                <v-icon :color="isCall ? 'deep-purple' : 'blue darken-2'" size="22">
-                  {{ isCall ? "$phone" : "$circle-user" }}
+                <v-icon :color="headerIcon.color" size="22">
+                  {{ headerIcon.icon }}
                 </v-icon>
               </v-avatar>
 
               <div class="flex-grow-1 overflow-hidden mx-3">
                 <div class="d-flex align-center">
                   <span class="text-body-1 font-weight-bold grey--text text--darken-4 text-truncate">
-                    {{ chatId }}
+                    {{ isEmail ? emailInfo.name || emailInfo.address || chatId : chatId }}
                   </span>
                   <v-chip
                     v-if="!loading"
@@ -53,6 +53,15 @@
                   <span v-if="identity.whatsappConsent" class="grey--text text--darken-1">
                     · OK to contact on WhatsApp
                   </span>
+                </div>
+                <!-- Email: the customer's address and the thread's subject -->
+                <div v-else-if="isEmail" class="text-caption grey--text text--darken-1 text-truncate">
+                  <span v-if="emailInfo.name && emailInfo.address">{{ emailInfo.address }}</span>
+                  <span v-if="emailInfo.name && emailInfo.address && emailInfo.subject"> · </span>
+                  <span v-if="emailInfo.subject" class="font-weight-bold" :title="emailInfo.subject">
+                    {{ emailInfo.subject }}
+                  </span>
+                  <span v-if="!emailInfo.subject && !(emailInfo.name && emailInfo.address)">Email</span>
                 </div>
                 <div v-else class="text-caption grey--text text--darken-1">Chat room</div>
               </div>
@@ -175,6 +184,18 @@
                 {{ openStatus.label }}
               </v-chip>
               <LeadBadge v-if="currentLead" :lead="currentLead.lead" class="my-1 lead-in-header" />
+              <v-chip
+                v-if="botPausedUntil"
+                x-small
+                label
+                outlined
+                color="amber darken-3"
+                class="font-weight-bold mr-2 my-1"
+                title="After your team replies by email, the bot stays out of this conversation for 24 hours"
+              >
+                <v-icon left size="10">$pause</v-icon>
+                Bot paused until {{ formatPauseEnd(botPausedUntil) }}
+              </v-chip>
             </div>
           </div>
 
@@ -193,7 +214,7 @@
 
           <v-expand-transition>
             <div v-if="showCustomer && canLookUpCustomer">
-              <CustomerPanel :chat-id="chatId" />
+              <CustomerPanel :chat-id="chatId" :platform="platform" />
               <v-divider></v-divider>
             </div>
           </v-expand-transition>
@@ -277,6 +298,14 @@
               :justify="message.sender === 'user' ? 'start' : 'end'"
             >
               <v-col cols="auto" style="max-width: 75%">
+                <div
+                  v-if="subjectChanges.has(message)"
+                  class="email-subject text-caption mb-1"
+                  :class="message.sender === 'user' ? '' : 'text-right'"
+                >
+                  <v-icon size="12" class="mr-1">$mail</v-icon>
+                  {{ message.email.subject }}
+                </div>
                 <v-card
                   :color="message.sender === 'user' ? 'white' : 'primary'"
                   :dark="message.sender === 'client'"
@@ -401,9 +430,40 @@
                         The bot couldn't read this (it sent the standard acknowledgement)
                       </div>
                     </template>
+
+                    <!-- EMAIL ATTACHMENTS: listed by name, not downloadable -->
+                    <div
+                      v-if="message.email && message.email.attachments && message.email.attachments.length"
+                      class="mt-2"
+                    >
+                      <div
+                        v-for="(a, i) in message.email.attachments"
+                        :key="i"
+                        class="d-flex align-center text-caption"
+                        :title="a.contentType || ''"
+                      >
+                        <v-icon size="12" class="mr-1" :color="message.sender === 'user' ? 'grey darken-1' : 'white'">
+                          $paperclip
+                        </v-icon>
+                        <span class="text-truncate">{{ a.name || "Attachment" }}</span>
+                        <span v-if="a.size" class="ml-1" style="opacity: 0.7">({{ formatSize(a.size) }})</span>
+                      </div>
+                    </div>
                   </div>
                 </v-card>
                 <div class="d-flex justify-end align-center">
+                  <v-chip
+                    v-if="isEmail && message.sender === 'client'"
+                    x-small
+                    label
+                    color="orange lighten-5"
+                    text-color="orange darken-3"
+                    class="font-weight-bold mr-2"
+                    title="Your team's reply was emailed to the customer in the same thread"
+                  >
+                    <v-icon left size="11">$mail</v-icon>
+                    Sent by email
+                  </v-chip>
                   <v-chip
                     v-if="message.followUpId"
                     x-small
@@ -476,7 +536,7 @@
               :disabled="ticketStatus === 'resolved' || platform === 'whatsapp' || isCall"
               @keyup.enter="sendMessage"
               @input="handleTyping"
-              :placeholder="isCall ? 'This is a phone call. You can read it but not reply here.' : 'Type your message...'"
+              :placeholder="composerPlaceholder"
               outlined
               dense
               hide-details
@@ -638,6 +698,8 @@ export default {
       notificationSound: null,
       typingMessage: null,
       platform: "unknown",
+      // Email chats: { address, name, subject, agentActiveUntil }
+      emailInfo: {},
       previewDialog: false,
       previewUrl: "",
       previewType: "", // "image" | "video"
@@ -711,10 +773,45 @@ export default {
     // The bot looks customers up by WhatsApp number, caller ID, or a website
     // chat's verified phone; other chats have no customer to show
     canLookUpCustomer() {
-      return this.platform === "whatsapp" || this.isCall || !!this.identity?.phone;
+      return this.platform === "whatsapp" || this.isCall || this.isEmail || !!this.identity?.phone;
     },
     isCall() {
       return this.platform === "voice";
+    },
+    isEmail() {
+      return this.platform === "email";
+    },
+    headerIcon() {
+      if (this.isCall)
+        return { icon: "$phone", color: "deep-purple", bg: "deep-purple lighten-5", title: "Phone call" };
+      if (this.isEmail)
+        return { icon: "$mail", color: "orange darken-2", bg: "orange lighten-5", title: "Email" };
+      return { icon: "$circle-user", color: "blue darken-2", bg: "blue lighten-4", title: "" };
+    },
+    composerPlaceholder() {
+      if (this.isCall) return "This is a phone call. You can read it but not reply here.";
+      if (this.isEmail)
+        return "Reply by email (sent in the customer's thread; the bot pauses for 24 h)...";
+      return "Type your message...";
+    },
+    // An agent's email reply keeps the bot out of the chat for 24 h
+    botPausedUntil() {
+      const until = this.emailInfo.agentActiveUntil;
+      return until && new Date(until) > this.now ? until : null;
+    },
+    // Email messages whose subject differs from the previous email's
+    // ("Re:"/"Fwd:" ignored): the subject is shown above them
+    subjectChanges() {
+      const shown = new Set();
+      let last = null;
+      const norm = (s) => String(s || "").replace(/^\s*((re|fwd?|aw|sv)\s*:\s*)+/i, "").trim().toLowerCase();
+      for (const m of this.messages) {
+        const subject = m?.email?.subject;
+        if (!subject) continue;
+        if (norm(subject) !== last) shown.add(m);
+        last = norm(subject);
+      }
+      return shown;
     },
     // WhatsApp's 24 h free-form reply window, for the newest conversation
     replyWindow() {
@@ -749,6 +846,20 @@ export default {
     formatCallbackPhone,
     callbackTelHref,
     formatPhone,
+
+    formatPauseEnd(value) {
+      const d = new Date(value);
+      const sameDay = d.toDateString() === new Date().toDateString();
+      return d.toLocaleString([], sameDay
+        ? { hour: "numeric", minute: "2-digit" }
+        : { weekday: "short", hour: "numeric", minute: "2-digit" });
+    },
+
+    formatSize(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1048576) return `${Math.round(bytes / 1024)} KB`;
+      return `${(bytes / 1048576).toFixed(1)} MB`;
+    },
 
     // In the inbox, switch to the customer's WhatsApp chat; on its own page, go there
     openWhatsappChat() {
@@ -856,7 +967,9 @@ export default {
             // replying or a hand-off clears it (the banner re-checks, debounced)
             this.reminderRefresh += 1;
             // e.g. "Phone number verified on WhatsApp": pick up the new identity
-            if (message.sender === "system") this.fetchChatInfo();
+            // An agent's email reply pauses the bot (agentActiveUntil)
+            if (message.sender === "system" || (this.isEmail && message.sender === "client"))
+              this.fetchChatInfo();
             // A new conversation started, or a known one changed state
             if (message.conversationId) this.loadConversations({ quiet: true });
           }
@@ -908,6 +1021,15 @@ export default {
         this.ticketStatus = chat.ticketStatus || "open";
         this.aiEnabledLocal = chat.aiEnabled || false;
         this.platform = chat.platform || "unknown";
+        this.emailInfo =
+          chat.platform === "email"
+            ? {
+                address: chat.email || "",
+                name: chat.emailName || "",
+                subject: chat.emailThread?.subject || "",
+                agentActiveUntil: chat.agentActiveUntil || null,
+              }
+            : {};
         this.identity = verifiedIdentity(chat);
 
         // important
@@ -1158,6 +1280,10 @@ export default {
 .conv-divider span {
   padding: 0 10px;
   white-space: nowrap;
+}
+.email-subject {
+  color: #616161;
+  font-weight: 600;
 }
 .conv-system {
   text-align: center;

@@ -403,7 +403,7 @@
 :title="request ? 'Where the bot can use it' : 'Where and how the link is sent'"
             :text="request ? 'Pick the channels the bot can raise this on. It always tells the customer the request\'s ID, on calls too.' : 'Pick the channels the bot can use this on, and who sends the link on each.'"
           />
-          <div v-for="c in CHANNELS" :key="c.value" class="d-flex flex-wrap align-center py-2 channel-row">
+          <div v-for="c in channelOptions" :key="c.value" class="d-flex flex-wrap align-center py-2 channel-row">
             <v-checkbox
               :input-value="form.channels.includes(c.value)"
               dense
@@ -755,6 +755,7 @@ import { newRow } from "@/utils/integrationApi";
 import {
   ACTION_TYPES,
   CHANNELS,
+  channelsFor,
   CREATE_DEFAULTS,
   DEFAULT_AFTER_PAYMENT_TEMPLATES,
   DEFAULT_REQUEST_TEMPLATES,
@@ -817,6 +818,10 @@ export default {
   }),
 
   computed: {
+    // Email is offered for requests only (payment links are never emailed)
+    channelOptions() {
+      return channelsFor(this.form.type);
+    },
     id() {
       return this.$route.params.id;
     },
