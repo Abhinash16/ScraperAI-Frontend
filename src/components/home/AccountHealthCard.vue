@@ -53,7 +53,7 @@
       <div class="px-5 pb-3 mt-n2">
         <v-btn x-small text color="primary" class="px-0" @click="askAssistant">
           <v-icon left size="14">$sparkles</v-icon>
-          Ask the assistant about this
+          Ask Ria about this
         </v-btn>
       </div>
 

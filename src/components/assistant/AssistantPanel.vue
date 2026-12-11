@@ -1,32 +1,25 @@
 <template>
-  <v-navigation-drawer
-    :value="panel.open"
-    app
-    right
-    temporary
-    :width="$vuetify.breakpoint.xsOnly ? '100%' : 440"
+  <component
+    :is="docked ? 'div' : 'VNavigationDrawer'"
+    v-bind="docked ? {} : drawerProps"
     class="assistant"
-    @input="panel.open = $event"
+    :class="{ 'assistant--docked': docked }"
+    v-on="docked ? {} : { input: (v) => (panel.open = v) }"
   >
     <div class="assistant__wrap">
       <!-- Header -->
-      <div class="d-flex align-center px-4 py-3 flex-shrink-0">
-        <v-avatar size="36" tile color="primary lighten-5" class="rounded-lg mr-3 flex-shrink-0">
-          <v-icon size="18" color="primary">$sparkles</v-icon>
-        </v-avatar>
-        <div class="flex-grow-1 min-w-0">
-          <div class="text-caption font-weight-bold text-uppercase grey--text">Assistant</div>
-          <div class="text-subtitle-2 font-weight-bold grey--text text--darken-4 text-truncate">
-            {{ headerTitle }}
-          </div>
+      <div class="assistant__head">
+        <v-icon size="18" class="assistant__spark">$sparkles</v-icon>
+        <div class="assistant__title text-truncate" :title="headerTitle">
+          {{ view === "chat" && !title ? "Ria" : headerTitle }}
         </div>
         <v-tooltip v-if="canSeeChanges" bottom>
           <template #activator="{ on, attrs }">
-            <v-btn icon small v-bind="attrs" aria-label="Changes made by the assistant" v-on="on" @click="toggleChanges">
+            <v-btn icon small v-bind="attrs" aria-label="Changes made by Ria" v-on="on" @click="toggleChanges">
               <v-icon size="18">$list-checks</v-icon>
             </v-btn>
           </template>
-          <span>Changes made by the assistant</span>
+          <span>Changes made by Ria</span>
         </v-tooltip>
         <v-tooltip bottom>
           <template #activator="{ on, attrs }">
@@ -44,23 +37,22 @@
           </template>
           <span>New conversation</span>
         </v-tooltip>
-        <v-btn icon small aria-label="Close assistant" @click="panel.open = false">
+        <v-btn icon small aria-label="Close Ria" @click="panel.open = false">
           <v-icon size="18">$x</v-icon>
         </v-btn>
       </div>
-      <v-divider />
 
       <!-- Changes log (settings:manage), everyone's -->
       <div v-if="view === 'changes'" class="assistant__body pa-4">
         <div class="text-caption grey--text mb-3">
-          Everything applied from the assistant in your account, newest first, by anyone on your team.
+          Everything applied from Ria in your account, newest first, by anyone on your team.
         </div>
         <div v-if="changesLoading">
           <v-skeleton-loader v-for="n in 3" :key="n" type="list-item-two-line" />
         </div>
         <v-alert v-else-if="changesError" type="error" text dense rounded="lg">{{ changesError }}</v-alert>
         <div v-else-if="!changes.length" class="text-center text-body-2 grey--text py-6">
-          The assistant hasn't changed anything yet.
+          Ria hasn't changed anything yet.
         </div>
         <ProposalCard
           v-for="p in changes"
@@ -112,25 +104,22 @@
           <v-alert v-else-if="chatError" type="error" text dense rounded="lg">{{ chatError }}</v-alert>
 
           <div v-else-if="!messages.length" class="assistant__empty">
-            <div class="text-body-2 grey--text text--darken-2 mb-1">
-              Ask about your account in your own words. The assistant looks up the answer in your settings,
-              knowledge, chats and numbers.
-            </div>
-            <div class="text-caption grey--text mb-4">
-              It can suggest changes too: nothing changes until you click Apply.
-            </div>
-            <div class="d-flex flex-wrap">
-              <v-chip
+            <span class="assistant__orb" aria-hidden="true" />
+            <h2 class="assistant__hello">What's on your mind?</h2>
+            <p class="assistant__intro">
+              Ask about your account in your own words: settings, knowledge, chats and numbers.
+              It can suggest changes too; nothing changes until you click Apply.
+            </p>
+            <div class="starters">
+              <button
                 v-for="s in STARTERS"
                 :key="s.text"
-                outlined
-                small
-                color="primary"
-                class="mr-2 mb-2"
+                type="button"
+                class="starter"
                 @click="useStarter(s)"
               >
                 {{ s.label || s.text }}
-              </v-chip>
+              </button>
             </div>
           </div>
 
@@ -175,39 +164,38 @@
           </template>
         </div>
 
-        <v-divider />
-        <form class="d-flex align-end pa-3 flex-shrink-0" @submit.prevent="send()">
+        <form class="composer" @submit.prevent="send()">
           <v-textarea
             ref="input"
             v-model="draft"
-            outlined
-            dense
+            solo
+            flat
             hide-details
             auto-grow
-            rows="1"
+            rows="2"
             row-height="20"
             maxlength="2000"
-            placeholder="Ask about your account"
+            placeholder="Ask Ria about your account…"
             :disabled="chatLoading"
-            class="mr-2"
+            class="composer__input"
             @keydown.enter.exact.prevent="send()"
           />
-          <v-btn
+          <button
             type="submit"
-            icon
-            color="primary"
+            class="composer__send"
             aria-label="Send"
             :disabled="sending || chatLoading || !draft.trim()"
           >
-            <v-icon size="18">$send</v-icon>
-          </v-btn>
+            <v-icon size="16">$arrow-up</v-icon>
+          </button>
         </form>
       </template>
     </div>
-  </v-navigation-drawer>
+  </component>
 </template>
 
 <script>
+import { VNavigationDrawer } from "vuetify/lib";
 import { apiError, can, formatDate } from "@/utils/knowledge";
 import ProposalCard from "./ProposalCard.vue";
 import {
@@ -226,10 +214,12 @@ import {
 export default {
   name: "AssistantPanel",
 
-  components: { ProposalCard },
+  components: { ProposalCard, VNavigationDrawer },
 
   props: {
     perms: { type: Array, default: () => [] },
+    // Desktop: a card beside the page (AppShell) instead of a drawer over it
+    docked: Boolean,
   },
 
   data: () => ({
@@ -254,6 +244,16 @@ export default {
   }),
 
   computed: {
+    drawerProps() {
+      return {
+        value: this.panel.open,
+        app: true,
+        right: true,
+        temporary: true,
+        width: this.$vuetify.breakpoint.xsOnly ? "100%" : 440,
+      };
+    },
+
     canSeeChanges() {
       return can(this.perms, "settings:manage");
     },
@@ -402,7 +402,7 @@ export default {
         const fallback =
           err?.code === "ECONNABORTED"
             ? "No answer within a minute. Try again, or ask a shorter question."
-            : "The assistant couldn't answer. Try again.";
+            : "Ria couldn't answer. Try again.";
         this.messages.push({ role: "error", text: apiError(err, fallback) });
       } finally {
         this.sending = false;
@@ -426,15 +426,165 @@ export default {
 </script>
 
 <style scoped>
+.assistant {
+  background-color: var(--surface) !important;
+}
+
+.assistant--docked {
+  height: 100%;
+}
+
 .assistant__wrap {
   display: flex;
   flex-direction: column;
   height: 100%;
 }
 
+.assistant__head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 0 12px 0 20px;
+}
+
+.assistant__spark {
+  margin-right: 8px;
+  color: var(--text) !important;
+}
+
+.assistant__title {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
 .assistant__body {
   flex: 1 1 auto;
   overflow-y: auto;
+}
+
+/* Empty chat: greeting and suggestions, pushed toward the composer */
+.assistant__empty {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100%;
+  padding: 8px 8px 16px;
+}
+
+.assistant__orb {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 20px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7c74e8 0%, #c56b8a 50%, #ea7a3b 100%);
+  box-shadow: 0 8px 24px rgba(197, 107, 138, 0.25);
+}
+
+.assistant__hello {
+  margin: 0 0 8px;
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.assistant__intro {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.starters {
+  display: flex;
+  flex-direction: column;
+}
+
+.starter {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-2);
+  font-size: 15px;
+  text-align: left;
+  transition: color var(--duration) var(--ease);
+}
+
+.starter:last-child {
+  border-bottom: 0;
+}
+
+.starter:hover {
+  color: var(--text);
+}
+
+.starter:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Composer: one rounded box, round send button in its corner */
+.composer {
+  position: relative;
+  flex-shrink: 0;
+  margin: 8px 12px 12px;
+  padding: 4px 52px 8px 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+  transition: border-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+}
+
+.composer:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.composer ::v-deep .v-input__slot {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.composer ::v-deep textarea {
+  font-size: 15px;
+}
+
+.composer__send {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--accent-fill);
+  color: var(--accent-contrast);
+  transition: opacity var(--duration) var(--ease), background-color var(--duration) var(--ease);
+}
+
+.composer__send .v-icon {
+  color: inherit !important;
+}
+
+.composer__send:disabled {
+  background-color: var(--text-3);
+  opacity: 0.6;
+  cursor: default;
+}
+
+.composer__send:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .min-w-0 {
@@ -456,13 +606,13 @@ export default {
 
 .bubble--user {
   max-width: 85%;
-  background-color: var(--v-primary-base);
-  color: #fff;
+  background-color: var(--accent-fill);
+  color: var(--accent-contrast);
   border-bottom-right-radius: 4px;
 }
 
 .bubble--bot {
-  background-color: rgba(127, 127, 127, 0.1);
+  background-color: var(--surface-2);
   border-bottom-left-radius: 4px;
 }
 

@@ -167,36 +167,32 @@
                 @navigate="go"
               />
 
-              <v-btn
+              <!-- Ask: grey pill with a gradient orb -->
+              <button
+                v-if="canAsk"
+                type="button"
+                class="tb-pill tb-pill--soft"
+                :class="{ 'tb-pill--icon': !$vuetify.breakpoint.smAndUp }"
+                aria-label="Ask Ria"
+                @click="openAssistant()"
+              >
+                <span class="tb-orb" aria-hidden="true" />
+                <span v-if="$vuetify.breakpoint.smAndUp">Ask Ria</span>
+              </button>
+
+              <!-- About this page: tinted pill -->
+              <button
                 v-if="helpFeature"
-                depressed
-                class="btn-soft topbar__help"
-                :icon="$vuetify.breakpoint.xsOnly"
+                type="button"
+                class="tb-pill tb-pill--tint"
+                :class="{ 'tb-pill--icon': !$vuetify.breakpoint.smAndUp }"
                 aria-label="About this page"
                 @click="openHelp"
               >
-                <v-icon size="16" :left="!$vuetify.breakpoint.xsOnly">$info</v-icon>
-                <span v-if="!$vuetify.breakpoint.xsOnly">About this page</span>
+                <v-icon size="18">$info</v-icon>
+                <span v-if="$vuetify.breakpoint.smAndUp">About this page</span>
                 <span v-if="!seenHelp[helpFeature]" class="new-dot" aria-hidden="true" />
-              </v-btn>
-
-              <v-btn
-                v-if="canAsk && !isDesktop"
-                icon
-                aria-label="Ask the assistant"
-                @click="openAssistant()"
-              >
-                <v-icon size="18">$sparkles</v-icon>
-              </v-btn>
-              <v-btn
-                v-else-if="canAsk"
-                depressed
-                class="btn-soft"
-                @click="openAssistant()"
-              >
-                <v-icon size="16" left>$sparkles</v-icon>
-                Ask the assistant
-              </v-btn>
+              </button>
 
               <template v-if="!isDesktop">
                 <NotificationsMenu :items="notifications" @navigate="go" />
@@ -213,6 +209,14 @@
           </div>
         </div>
       </div>
+
+      <!-- ASSISTANT (desktop): a card beside the page; kept mounted so the
+           conversation survives closing and reopening -->
+      <transition name="dock">
+        <aside v-if="isDesktop && canAsk" v-show="assistantOpen" class="dock" aria-label="Ria, your assistant">
+          <AssistantPanel docked :perms="perms" />
+        </aside>
+      </transition>
     </div>
 
     <!-- SIDEBAR as a drawer below 1024px -->
@@ -246,7 +250,7 @@
     <HelpPanel v-model="helpOpen" :feature="helpFeature" />
 
     <!-- DASHBOARD ASSISTANT -->
-    <AssistantPanel v-if="canAsk" :perms="perms" />
+    <AssistantPanel v-if="canAsk && !isDesktop" :perms="perms" />
 
     <!-- LOGOUT -->
     <v-dialog v-model="logoutDialog" max-width="400">
@@ -275,7 +279,7 @@ import SideNav from "@/components/layout/SideNav.vue";
 import AccountMenu from "@/components/layout/AccountMenu.vue";
 import NotificationsMenu from "@/components/layout/NotificationsMenu.vue";
 import AssistantPanel from "@/components/assistant/AssistantPanel.vue";
-import { ASSISTANT_PERMISSIONS, openAssistant } from "@/utils/assistant";
+import { ASSISTANT_PERMISSIONS, assistantPanel, openAssistant } from "@/utils/assistant";
 import { can } from "@/utils/knowledge";
 import { currentHelp, markSeen, readSeen } from "@/utils/pageHelp";
 import apiClient, { setAuthToken } from "@/service/axios";
@@ -343,6 +347,10 @@ export default {
   }),
 
   computed: {
+    assistantOpen() {
+      return assistantPanel.open;
+    },
+
     canAsk() {
       return !!this.perms && ASSISTANT_PERMISSIONS.some((p) => can(this.perms, p));
     },
@@ -859,6 +867,36 @@ export default {
   border-right-width: 0 !important;
 }
 
+/* Assistant card, docked right of the page (desktop) */
+.dock {
+  flex-shrink: 0;
+  width: 400px;
+  height: calc(100vh - 2 * var(--frame-gap));
+  margin-left: var(--rail-gap);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+}
+
+.dock > * {
+  width: 398px;
+}
+
+.dock-enter-active,
+.dock-leave-active {
+  transition: width 220ms var(--ease), margin 220ms var(--ease), opacity 160ms var(--ease),
+    border-width 220ms var(--ease);
+}
+
+.dock-enter,
+.dock-leave-to {
+  width: 0 !important;
+  margin-left: 0 !important;
+  border-width: 0 !important;
+  opacity: 0;
+}
+
 /* Page card */
 .frame {
   display: flex;
@@ -939,8 +977,75 @@ export default {
   gap: 8px;
 }
 
-.topbar__help {
+/* Top bar pills: "Ask Ria" (grey, gradient orb) and
+   "About this page" (soft rose tint) */
+.tb-pill {
   position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 18px 0 8px;
+  border-radius: var(--radius-pill);
+  font-size: 15px;
+  font-weight: 400;
+  white-space: nowrap;
+  transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.tb-pill:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tb-pill--soft {
+  background-color: var(--surface-2);
+  color: var(--text);
+}
+
+.tb-pill--soft:hover {
+  background-color: var(--border);
+}
+
+.tb-pill--tint {
+  padding-left: 16px;
+  background-color: rgba(190, 24, 93, 0.08);
+  color: #9d174d;
+}
+
+.tb-pill--tint:hover {
+  background-color: rgba(190, 24, 93, 0.13);
+}
+
+.tb-pill--tint .v-icon {
+  color: inherit !important;
+}
+
+.theme--dark .tb-pill--tint {
+  background-color: rgba(244, 114, 182, 0.14);
+  color: #f9a8d4;
+}
+
+.theme--dark .tb-pill--tint:hover {
+  background-color: rgba(244, 114, 182, 0.2);
+}
+
+/* Phones: round icon-only pills */
+.tb-pill--icon {
+  justify-content: center;
+  width: 40px;
+  padding: 0;
+}
+
+.tb-orb {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7c74e8 0%, #c56b8a 50%, #ea7a3b 100%);
+  box-shadow: 0 0 0 1px var(--border);
 }
 
 .new-dot {

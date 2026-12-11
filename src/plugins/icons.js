@@ -379,6 +379,7 @@ const APP_ICONS = {
   "panel-left": PanelLeft,
   "chevrons-up-down": ChevronsUpDown,
   "chevrons-down": ChevronsDown,
+  "arrow-up": ArrowUp,
 };
 
 const VUETIFY_ICONS = {
