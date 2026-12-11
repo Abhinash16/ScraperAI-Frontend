@@ -613,7 +613,8 @@ export default {
   border-color: var(--border-strong);
 }
 
-.chip--on {
+.chip--on,
+.chip--on:hover {
   border-color: var(--accent-fill);
   background-color: var(--accent-fill);
   color: var(--accent-contrast);
