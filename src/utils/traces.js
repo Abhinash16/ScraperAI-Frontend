@@ -25,6 +25,7 @@ export const SOURCE_NOTES = {
   cache: "Answered from a saved answer (24h).",
   greeting: "Answered with the greeting.",
   small_talk: "Small talk, answered without searching your knowledge.",
+  not_customer: "Not a customer (a job application, pitch, marketing or notification email), so the bot didn't reply.",
   handoff: "AI reply limit reached; handoff message sent.",
   escalated: "Chat is with your team.",
   media: "The customer sent media, so there was no AI answer.",
