@@ -19,6 +19,7 @@ export const PLATFORMS = {
   web: "Website",
   whatsapp: "WhatsApp",
   voice: "Phone",
+  email: "Email",
 };
 
 export const DEAL_KINDS = {

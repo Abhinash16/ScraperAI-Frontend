@@ -60,7 +60,7 @@
             </div>
             <v-item-group v-model="platform" mandatory class="mb-6">
               <v-row dense>
-                <v-col v-for="p in platforms" :key="p.id" cols="12" sm="6">
+                <v-col v-for="p in platforms" :key="p.id" cols="12" sm="4">
                   <v-item v-slot="{ active, toggle }" :value="p.id">
                     <v-card
                       :outlined="!active"
@@ -283,12 +283,12 @@
           >
             <v-avatar size="40" :color="look.avatar" class="mr-3 flex-shrink-0">
               <v-icon size="20" :color="isWhatsapp ? 'white' : 'primary'">
-                {{ isWhatsapp ? "$whatsapp" : "$bot" }}
+                {{ isWhatsapp ? "$whatsapp" : isEmail ? "$mail" : "$bot" }}
               </v-icon>
             </v-avatar>
             <div class="flex-grow-1 overflow-hidden mr-2">
               <div class="text-body-2 font-weight-bold">
-                {{ isWhatsapp ? "WhatsApp bot" : "Website assistant" }}
+                {{ isWhatsapp ? "WhatsApp bot" : isEmail ? "Email replies" : "Website assistant" }}
               </div>
               <div
                 class="text-caption text-truncate"
@@ -774,6 +774,13 @@ export default {
           color: "primary",
           description: "Test the website widget",
         },
+        {
+          id: "email",
+          name: "Email",
+          icon: "$mail",
+          color: "orange darken-2",
+          description: "Test replies to emails",
+        },
       ],
       platform: "whatsapp",
       phone: "",
@@ -878,6 +885,10 @@ export default {
     },
     isWhatsapp() {
       return this.session?.platform === "whatsapp";
+    },
+    // Email uses the website look; the bot answers in email style
+    isEmail() {
+      return this.session?.platform === "email";
     },
 
     suggestions() {

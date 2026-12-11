@@ -5,7 +5,7 @@ import apiClient from "@/service/axios";
 const BASE = "/sandbox/sessions";
 const STORAGE_KEY = "sandbox-session-id";
 
-// platform: "whatsapp" | "web"; phone: digits with country code, optional.
+// platform: "whatsapp" | "web" | "email"; phone: digits with country code, optional.
 // Resolves to { sessionId, platform, phone, createdAt }.
 // knowledgeMode: "live" (default) or "staging" (a setup's new knowledge)
 export async function createSandboxSession({ platform, phone, knowledgeMode }) {
