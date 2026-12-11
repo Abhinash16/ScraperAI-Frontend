@@ -1,0 +1,716 @@
+/*
+ * Global look for Vuetify 2 components, built on styles/tokens.css.
+ * Screens keep their markup; buttons, cards, inputs, tables, chips, menus,
+ * dialogs and toasts pick this up everywhere. Public pages (landing, login,
+ * signup) use the same font but keep their own design.
+ */
+
+/* ---------- Base ---------- */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.v-application {
+  font-size: 14px;
+  line-height: 1.5;
+  font-feature-settings: "cv11", "ss01";
+}
+
+.v-application.theme--light,
+.v-application.theme--dark {
+  background-color: var(--bg) !important;
+  color: var(--text);
+}
+
+/* Spinning icon */
+.icon-spin {
+  animation: icon-spin 1.5s linear infinite;
+}
+@keyframes icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Lucide strokes touch the edge of their 24px box; inline SVGs clip at the
+   box by default, which cut off rounded corners and line ends */
+.v-icon__component,
+.v-icon svg {
+  overflow: visible;
+}
+
+/* Numbers that line up */
+.tabular,
+.v-data-table td,
+.v-data-table th,
+.stat-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Typography ---------- */
+/* Inter reads heavy at 700: one semibold weight for emphasis */
+.v-application .font-weight-bold {
+  font-weight: 600 !important;
+}
+.v-application .text-h1,
+.v-application .text-h2,
+.v-application .text-h3,
+.v-application .text-h4,
+.v-application .text-h5,
+.v-application .text-h6,
+.v-application .text-subtitle-1,
+.v-application .text-subtitle-2,
+.v-application .text-body-1,
+.v-application .text-body-2,
+.v-application .text-caption,
+.v-application .text-overline,
+.v-application .text-button {
+  font-family: inherit !important;
+  letter-spacing: normal !important;
+}
+/* Page title 24/600, section title 16/600, helper text 13px */
+.v-application .text-h5 {
+  font-size: 24px !important;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.015em !important;
+}
+.v-application .text-h6 {
+  font-size: 18px !important;
+  line-height: 28px;
+  font-weight: 600;
+}
+.v-application .text-subtitle-1 {
+  font-size: 16px !important;
+  line-height: 24px;
+}
+.v-application .text-caption {
+  font-size: 13px !important;
+  line-height: 18px;
+}
+
+/* One label style: sentence case, no tracking (no SHOUTY section labels) */
+.v-application .text-uppercase {
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+.v-application .text-overline {
+  font-size: 12px !important;
+  font-weight: 500;
+  line-height: 18px;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 26px;
+  line-height: 34px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.page-subtitle {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--text-3);
+}
+.section-title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--text);
+}
+.muted {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+/* Neutral text helpers map to the zinc scale (light theme; dark.css maps dark) */
+.theme--light.v-application .grey--text:not([class*="text--lighten"]) {
+  color: var(--text-3) !important;
+  caret-color: var(--text-3) !important;
+}
+.theme--light.v-application .grey--text.text--darken-1 {
+  color: var(--text-3) !important;
+}
+.theme--light.v-application .grey--text.text--darken-2 {
+  color: var(--text-2) !important;
+}
+.theme--light.v-application .grey--text.text--darken-3,
+.theme--light.v-application .grey--text.text--darken-4,
+.theme--light.v-application .black--text {
+  color: var(--text) !important;
+}
+
+/* ---------- Focus ---------- */
+.v-application a:focus-visible,
+.v-application .v-btn:focus-visible,
+.v-application [role="button"]:focus-visible,
+.v-application .v-card--link:focus-visible,
+.v-application .v-list-item:focus-visible,
+.v-application .v-chip:focus-visible,
+.v-application .v-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* The ring replaces Vuetify's grey focus wash */
+.v-application .v-btn:focus-visible::before {
+  opacity: 0 !important;
+}
+
+/* ---------- Buttons ---------- */
+.v-application .v-btn {
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  text-decoration: none !important;
+  font-weight: 500;
+  box-shadow: none !important;
+  transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease),
+    border-color var(--duration) var(--ease), opacity var(--duration) var(--ease);
+}
+.v-application .v-btn.v-size--default:not(.v-btn--icon):not(.v-btn--fab) {
+  height: 38px;
+  padding: 0 16px;
+}
+/* Pill buttons */
+.v-application .v-btn:not(.v-btn--icon):not(.v-btn--fab) {
+  border-radius: var(--radius-pill) !important;
+}
+/* Primary = accent fill (black in light, white in dark) */
+.v-application .v-btn.primary:not(.v-btn--text):not(.v-btn--outlined) {
+  background-color: var(--accent-fill) !important;
+  border-color: var(--accent-fill) !important;
+  color: var(--accent-contrast) !important;
+}
+.v-application .v-btn.primary:not(.v-btn--text):not(.v-btn--outlined):hover {
+  background-color: var(--accent-hover) !important;
+}
+/* Light text on a near-white primary would vanish in dark */
+.theme--dark.v-application .primary .white--text,
+.theme--dark.v-application .primary.white--text {
+  color: var(--accent-contrast) !important;
+}
+/* Quiet filled button: grey pill (class="btn-soft") */
+.v-application .v-btn.btn-soft {
+  background-color: var(--surface-2) !important;
+  color: var(--text) !important;
+}
+.v-application .v-btn.btn-soft:hover {
+  background-color: var(--border) !important;
+}
+.v-application .v-btn.primary:not(.v-btn--text):not(.v-btn--outlined)::before {
+  opacity: 0 !important;
+}
+/* Outlined: a neutral 1px border; coloured text stays */
+.v-application .v-btn.v-btn--outlined {
+  border-color: var(--border-strong) !important;
+  background-color: var(--surface);
+}
+.v-application .v-btn.v-btn--outlined.error--text {
+  border-color: currentColor !important;
+}
+/* Ghost / text buttons: soft hover */
+.v-application .v-btn--text::before,
+.v-application .v-btn--icon::before {
+  border-radius: inherit;
+}
+.v-application .v-btn--text:hover::before,
+.v-application .v-btn--icon:hover::before {
+  opacity: 0.06;
+}
+.v-application .v-btn--icon {
+  color: var(--text-2);
+}
+.v-application .v-btn--icon:not(.v-btn--round) {
+  border-radius: var(--radius);
+}
+.v-application .v-btn.v-btn--disabled.v-btn--has-bg {
+  background-color: var(--surface-2) !important;
+  color: var(--text-3) !important;
+}
+.v-application .v-btn-toggle {
+  border-radius: var(--radius) !important;
+}
+.v-application .v-btn-toggle > .v-btn.v-btn.v-btn {
+  border-radius: 0 !important;
+}
+.v-application .v-btn-toggle > .v-btn.v-btn.v-btn:first-child {
+  border-top-left-radius: var(--radius) !important;
+  border-bottom-left-radius: var(--radius) !important;
+}
+.v-application .v-btn-toggle > .v-btn.v-btn.v-btn:last-child {
+  border-top-right-radius: var(--radius) !important;
+  border-bottom-right-radius: var(--radius) !important;
+}
+.v-application .v-btn-toggle:not(.v-btn-toggle--group) .v-btn.v-btn {
+  border-color: var(--border-strong) !important;
+}
+
+/* ---------- Cards and sheets ---------- */
+.v-application .v-sheet.theme--light,
+.v-application .v-card.theme--light {
+  color: var(--text);
+}
+.v-application .v-sheet.theme--dark,
+.v-application .v-card.theme--dark {
+  background-color: var(--surface);
+  color: var(--text);
+}
+/* Outlined and elevated cards: 1px border, 12px corners, no shadow.
+   Flat cards are used as rows and stay bare. */
+.v-application .v-card.v-sheet--outlined,
+.v-application .v-card:not(.v-card--flat):not(.v-sheet--tile) {
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: none !important;
+}
+.v-application .v-sheet--outlined:not(.v-card) {
+  border-color: var(--border) !important;
+}
+/* Same corners for bordered panels as for cards */
+.v-application .v-sheet--outlined.rounded-lg:not(.v-card),
+.v-application .v-sheet--outlined.rounded-xl:not(.v-card) {
+  border-radius: var(--radius-lg) !important;
+}
+.v-application .v-card--link {
+  transition: border-color var(--duration) var(--ease), background-color var(--duration) var(--ease);
+}
+.v-application .v-card--link:hover {
+  border-color: var(--border-strong) !important;
+}
+.v-application .v-card--link::before {
+  background: transparent;
+}
+.v-application .v-card > .v-card__title {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: normal;
+  word-break: normal;
+}
+.v-application .v-card__subtitle,
+.v-application .v-card__text {
+  font-size: 14px;
+  letter-spacing: normal;
+}
+/* Cards that open in a dialog or menu: the container draws the frame */
+.v-dialog > .v-card,
+.v-menu__content > .v-card {
+  border: 0 !important;
+}
+
+.v-application .v-divider.theme--light {
+  border-color: var(--border) !important;
+}
+.v-application .v-divider.theme--dark {
+  border-color: var(--border) !important;
+}
+
+/* ---------- Inputs ---------- */
+.v-application .v-text-field--outlined fieldset,
+.v-application .v-text-field--outlined > .v-input__control > .v-input__slot,
+.v-application .v-text-field--rounded > .v-input__control > .v-input__slot,
+.v-application .v-text-field--solo > .v-input__control > .v-input__slot {
+  border-radius: var(--radius) !important;
+}
+.v-application .v-text-field--outlined:not(.v-input--is-focused):not(.v-input--has-state)
+  > .v-input__control
+  > .v-input__slot
+  fieldset {
+  border-color: var(--border-strong);
+  transition: border-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+}
+.v-application .v-text-field--outlined:not(.v-input--is-focused):not(.v-input--has-state):not(.v-input--is-disabled)
+  > .v-input__control
+  > .v-input__slot:hover
+  fieldset {
+  border-color: var(--text-3);
+}
+.v-application .v-text-field--outlined.v-input--is-focused fieldset {
+  border-width: 1px !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+.v-application .v-text-field--outlined .v-input__slot,
+.v-application .v-text-field--outlined.v-input--dense .v-input__slot {
+  background-color: var(--surface) !important;
+}
+.v-application .v-text-field--solo:not(.v-text-field--solo-flat) > .v-input__control > .v-input__slot {
+  box-shadow: none !important;
+  border: 1px solid var(--border-strong);
+}
+.v-application .v-input input,
+.v-application .v-input textarea,
+.v-application .v-select__selection {
+  font-size: 14px;
+}
+.v-application .v-label,
+.v-application .v-messages {
+  letter-spacing: normal;
+}
+.v-application .v-messages {
+  font-size: 12px;
+}
+
+/* ---------- Tables ---------- */
+.v-application .v-data-table {
+  background-color: transparent;
+}
+/* A table filling a card follows its rounded corners; otherwise the header
+   row's square background paints over the card's curved border */
+.v-application .v-card > .v-data-table,
+.v-application .v-card > .v-simple-table,
+.v-application .v-card > .v-data-iterator {
+  border-radius: calc(var(--radius-lg) - 1px);
+  overflow: hidden;
+}
+.v-application .v-data-table > .v-data-table__wrapper > table > thead > tr > th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: var(--surface);
+  color: var(--text-3) !important;
+  font-size: 12px !important;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.v-application .v-data-table > .v-data-table__wrapper > table > thead > tr:last-child > th,
+.v-application .v-data-table > .v-data-table__wrapper > table > tbody > tr:not(:last-child) > td:not(.v-data-table__mobile-row),
+.v-application .v-data-table > .v-data-table__wrapper > table > tbody > tr:not(:last-child) > th:not(.v-data-table__mobile-row) {
+  border-bottom: 1px solid var(--border) !important;
+}
+.v-application .v-data-table > .v-data-table__wrapper > table > tbody > tr > td {
+  font-size: 14px !important;
+}
+.v-application
+  .v-data-table
+  > .v-data-table__wrapper
+  > table
+  > tbody
+  > tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper) {
+  background-color: var(--hover) !important;
+}
+.v-application .v-data-footer {
+  border-top: 1px solid var(--border) !important;
+  font-size: 13px;
+  color: var(--text-3);
+}
+.v-application .v-data-table__mobile-row {
+  min-height: 40px;
+}
+
+/* ---------- Chips: soft pills ---------- */
+.v-application .v-chip {
+  font-weight: 500;
+  letter-spacing: normal;
+}
+.v-application .v-chip:not(.v-chip--label):not(.v-chip--pill) {
+  border-radius: 999px;
+}
+.v-application .v-chip.v-chip--label {
+  border-radius: var(--radius-sm) !important;
+}
+.v-application .v-chip.v-chip--outlined {
+  border-color: var(--border-strong) !important;
+}
+.v-application .v-chip.success:not(.v-chip--outlined),
+.v-application .v-chip.green:not(.v-chip--outlined) {
+  background-color: var(--success-soft) !important;
+  border-color: transparent !important;
+  color: var(--success-text) !important;
+}
+.v-application .v-chip.error:not(.v-chip--outlined),
+.v-application .v-chip.red:not(.v-chip--outlined) {
+  background-color: var(--error-soft) !important;
+  border-color: transparent !important;
+  color: var(--error-text) !important;
+}
+.v-application .v-chip.warning:not(.v-chip--outlined),
+.v-application .v-chip.orange:not(.v-chip--outlined),
+.v-application .v-chip.amber:not(.v-chip--outlined) {
+  background-color: var(--warning-soft) !important;
+  border-color: transparent !important;
+  color: var(--warning-text) !important;
+}
+.v-application .v-chip.info:not(.v-chip--outlined),
+.v-application .v-chip.blue:not(.v-chip--outlined) {
+  background-color: var(--info-soft) !important;
+  border-color: transparent !important;
+  color: var(--info-text) !important;
+}
+.v-application .v-chip.primary:not(.v-chip--outlined) {
+  background-color: var(--accent-soft) !important;
+  border-color: transparent !important;
+  color: var(--accent) !important;
+}
+.v-application .v-chip.grey:not(.v-chip--outlined) {
+  background-color: var(--surface-2) !important;
+  border-color: transparent !important;
+  color: var(--text-2) !important;
+}
+.v-application .v-chip.success .v-icon,
+.v-application .v-chip.green .v-icon,
+.v-application .v-chip.error .v-icon,
+.v-application .v-chip.red .v-icon,
+.v-application .v-chip.warning .v-icon,
+.v-application .v-chip.orange .v-icon,
+.v-application .v-chip.amber .v-icon,
+.v-application .v-chip.info .v-icon,
+.v-application .v-chip.blue .v-icon,
+.v-application .v-chip.primary .v-icon,
+.v-application .v-chip.grey .v-icon {
+  color: inherit !important;
+}
+
+/* ---------- Tabs: segmented pills ---------- */
+.v-application .v-tabs:not(.v-tabs--vertical) > .v-tabs-bar {
+  width: fit-content;
+  max-width: 100%;
+  height: auto !important;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-2) !important;
+}
+.v-application .v-tabs:not(.v-tabs--vertical) .v-tabs-slider-wrapper {
+  display: none;
+}
+.v-application .v-tabs:not(.v-tabs--vertical) .v-tab {
+  height: 34px;
+  min-width: 0;
+  margin-right: 2px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text-3) !important;
+  transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+.v-application .v-tabs:not(.v-tabs--vertical) .v-tab:last-child {
+  margin-right: 0;
+}
+.v-application .v-tabs:not(.v-tabs--vertical) .v-tab::before {
+  border-radius: var(--radius-pill);
+}
+.v-application .v-tabs:not(.v-tabs--vertical) .v-tab .v-icon {
+  color: inherit !important;
+}
+.v-application .v-tabs:not(.v-tabs--vertical) .v-tab--active {
+  background-color: var(--surface);
+  color: var(--text) !important;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
+}
+.v-application .v-tabs:not(.v-tabs--vertical) .v-tab--disabled {
+  opacity: 0.5;
+}
+.v-application .v-tab {
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+
+/* ---------- Lists ---------- */
+.v-application .v-list {
+  background-color: transparent;
+}
+.v-application .v-list-item--active::before {
+  opacity: 0 !important;
+}
+.v-application .v-list--nav .v-list-item,
+.v-application .v-list--nav .v-list-item::before {
+  border-radius: var(--radius) !important;
+}
+.v-application .v-list-item__title,
+.v-application .v-list-item__subtitle {
+  letter-spacing: normal;
+}
+
+/* ---------- Menus, tooltips, dialogs ---------- */
+.v-menu__content {
+  border: 1px solid var(--border);
+  border-radius: 14px !important;
+  box-shadow: var(--shadow-pop) !important;
+  background-color: var(--surface);
+}
+.v-menu__content .v-list {
+  background-color: var(--surface) !important;
+}
+.app-menu {
+  border-radius: var(--radius-lg) !important;
+}
+.v-tooltip__content {
+  padding: 4px 8px !important;
+  border-radius: var(--radius-sm) !important;
+  background: #18181b !important;
+  font-size: 12px !important;
+  line-height: 18px !important;
+  opacity: 1 !important;
+}
+.v-dialog {
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-pop) !important;
+  border: 1px solid var(--border);
+}
+.v-dialog > .v-card {
+  border-radius: var(--radius-lg) !important;
+}
+.v-dialog.v-dialog--fullscreen {
+  border: 0;
+  border-radius: 0 !important;
+}
+.v-dialog.v-dialog--fullscreen > .v-card {
+  border-radius: 0 !important;
+}
+.v-overlay__scrim {
+  background-color: rgb(9, 9, 11) !important;
+}
+.theme--light.v-overlay--active .v-overlay__scrim {
+  opacity: 0.36 !important;
+}
+.v-navigation-drawer--temporary {
+  box-shadow: var(--shadow-pop) !important;
+}
+
+/* ---------- Alerts, progress, skeletons ---------- */
+.v-application .v-alert {
+  border-radius: var(--radius-lg) !important;
+  font-size: 14px;
+}
+/* No coloured side stripes: alerts are plain bordered cards like the rest */
+.v-application .v-alert .v-alert__border {
+  display: none !important;
+}
+.v-application .v-alert.v-alert--border.v-sheet--outlined,
+.v-application .v-alert.v-alert--border:not(.v-alert--text) {
+  border: 1px solid var(--border) !important;
+  box-shadow: none !important;
+}
+.v-application .v-alert--outlined,
+.v-application .v-alert.v-sheet--outlined {
+  border-width: 1px !important;
+}
+.theme--light.v-skeleton-loader .v-skeleton-loader__bone::after {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+}
+
+/* ---------- Toasts (vue-toastification): small, neutral, bottom-right ---------- */
+.Vue-Toastification__toast {
+  min-height: 0 !important;
+  max-width: 380px;
+  padding: 12px 14px !important;
+  border-radius: 10px !important;
+  border: 1px solid #27272a;
+  background: #18181b !important;
+  color: #fafafa !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
+  line-height: 1.45;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18) !important;
+}
+.Vue-Toastification__toast-body {
+  font-size: 14px !important;
+}
+.Vue-Toastification__icon {
+  width: 18px !important;
+  margin-right: 10px !important;
+}
+.Vue-Toastification__toast--success .Vue-Toastification__icon {
+  color: #4ade80;
+}
+.Vue-Toastification__toast--error .Vue-Toastification__icon {
+  color: #f87171;
+}
+.Vue-Toastification__toast--warning .Vue-Toastification__icon {
+  color: #fbbf24;
+}
+.Vue-Toastification__toast--info .Vue-Toastification__icon {
+  color: #818cf8;
+}
+.Vue-Toastification__progress-bar {
+  height: 2px !important;
+  background-color: rgba(255, 255, 255, 0.24) !important;
+}
+.Vue-Toastification__close-button {
+  font-size: 18px !important;
+  opacity: 0.5;
+}
+
+/* ---------- Charts (ApexCharts) ---------- */
+.v-application .apexcharts-text,
+.v-application .apexcharts-legend-text {
+  fill: var(--text-3) !important;
+  color: var(--text-3) !important;
+  font-family: inherit !important;
+}
+.v-application .apexcharts-gridline {
+  stroke: var(--border) !important;
+}
+.v-application .apexcharts-tooltip {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow-pop) !important;
+  color: var(--text) !important;
+}
+.v-application .apexcharts-tooltip-title {
+  background: var(--surface-2) !important;
+  border-bottom: 1px solid var(--border) !important;
+  font-family: inherit !important;
+}
+
+/* ---------- Route change ---------- */
+.page-enter-active,
+.page-leave-active {
+  transition: opacity 150ms var(--ease);
+}
+.page-enter,
+.page-leave-to {
+  opacity: 0;
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 599px) {
+  /* Touch targets: at least 40px */
+  .v-application .v-btn.v-size--default:not(.v-btn--icon):not(.v-btn--fab),
+  .v-application .v-btn.v-size--small:not(.v-btn--icon):not(.v-btn--fab) {
+    min-height: 40px;
+  }
+  .v-application .v-btn--icon.v-size--default,
+  .v-application .v-btn--icon.v-size--small {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  /* Dialogs become sheets from the bottom */
+  .v-dialog__content {
+    align-items: flex-end !important;
+  }
+  .v-dialog:not(.v-dialog--fullscreen) {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 92vh !important;
+    margin: 0 !important;
+    border-radius: 16px 16px 0 0 !important;
+    border-bottom: 0;
+  }
+  .v-dialog:not(.v-dialog--fullscreen) > .v-card {
+    border-radius: 16px 16px 0 0 !important;
+  }
+
+  /* Wide tables scroll sideways instead of squashing */
+  .v-application .v-data-table > .v-data-table__wrapper {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -329,8 +329,9 @@ export default {
   max-width: 520px;
 }
 .sent-text {
-  border-left: 3px solid #e3e8ef;
-  padding-left: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background-color: var(--surface-2);
 }
 .reminder-table >>> td {
   vertical-align: top;

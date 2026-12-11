@@ -398,8 +398,10 @@ export default {
 </script>
 
 <style scoped>
+/* Failed answer: the whole card turns red, not a side stripe */
 .result.failing {
-  border-left: 3px solid #ef4444 !important;
+  border-color: var(--error) !important;
+  background-color: var(--error-soft) !important;
 }
 .question {
   min-width: 0;

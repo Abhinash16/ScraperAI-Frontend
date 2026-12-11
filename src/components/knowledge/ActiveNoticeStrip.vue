@@ -1,15 +1,13 @@
 <template>
   <v-alert
     v-if="notices.length"
-    border="left"
-    colored-border
-    :color="type.color"
     elevation="0"
     outlined
     rounded="lg"
-    class="text-body-2"
+    class="notice-strip text-body-2"
   >
     <div class="d-flex align-center flex-wrap">
+      <span class="notice-dot mr-3" :class="type.color" aria-hidden="true" />
       <div class="mr-4">
         <strong>Active notice:</strong> {{ first.title }}
         <span class="grey--text text--darken-1">({{ whereLabel(first) }})</span>
@@ -55,3 +53,18 @@ export default {
   methods: { whereLabel },
 };
 </script>
+
+<style scoped>
+.notice-strip {
+  border: 1px solid var(--border) !important;
+  background-color: var(--surface) !important;
+  color: var(--text) !important;
+}
+
+.notice-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+</style>

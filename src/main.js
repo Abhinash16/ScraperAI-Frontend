@@ -5,6 +5,9 @@ import router from "./router";
 import VueMoment from "vue-moment";
 import { initializeAuth } from "./utils/initAuth";
 import { applyTheme } from "./utils/theme";
+import "@fontsource-variable/inter";
+import "./styles/tokens.css";
+import "./styles/app.css";
 import "./styles/dark.css";
 import Toast from "vue-toastification";
 import "vue-toastification/dist/index.css";
@@ -22,6 +25,9 @@ new Vue({
 }).$mount("#app");
 
 Vue.use(Toast, {
-  position: "top-right",
+  position: "bottom-right",
   timeout: 3000,
+  hideProgressBar: true,
+  draggable: false,
+  icon: true,
 });

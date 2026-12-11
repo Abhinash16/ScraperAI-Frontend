@@ -6,7 +6,7 @@
         <v-icon size="20" color="green darken-1">$shield-check</v-icon>
       </v-avatar>
       <div class="flex-grow-1 mr-4 my-1">
-        <div class="text-subtitle-2 font-weight-bold grey--text text--darken-4">Knowledge health</div>
+        <h2 class="section-title">Knowledge health</h2>
         <div class="text-caption grey--text text--darken-1">
           Share of your published knowledge with no open problems.
         </div>

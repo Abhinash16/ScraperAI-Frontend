@@ -1,0 +1,97 @@
+/*
+ * Design tokens. Monochrome: near-black is the accent (primary buttons,
+ * active text, focus), everything else is zinc grey. 4px spacing.
+ * Light is the default; the dark set applies under Vuetify's .theme--dark
+ * (utils/theme.js toggles it). Components read these instead of fixed hex.
+ */
+:root {
+  /* Accent: keep in sync with ACCENT in plugins/vuetify.js */
+  --accent: #18181b;
+  --accent-hover: #3f3f46;
+  --accent-fill: #18181b;
+  --accent-contrast: #ffffff;
+  --accent-soft: #f4f4f5;
+  --accent-ring: rgba(24, 24, 27, 0.12);
+
+  /* Page behind the frame, the frame, and grey pills inside it */
+  --bg: #f2f2f3;
+  --surface: #ffffff;
+  --surface-2: #f4f4f5;
+  --hover: rgba(24, 24, 27, 0.045);
+  --border: #e9e9eb;
+  --border-strong: #d4d4d8;
+
+  --text: #18181b;
+  --text-2: #52525b;
+  --text-3: #71717a;
+
+  --success: #16a34a;
+  --success-soft: rgba(22, 163, 74, 0.1);
+  --success-text: #15803d;
+  --error: #dc2626;
+  --error-soft: rgba(220, 38, 38, 0.08);
+  --error-text: #b91c1c;
+  --warning: #d97706;
+  --warning-soft: rgba(217, 119, 6, 0.1);
+  --warning-text: #b45309;
+  --info: #2563eb;
+  --info-soft: rgba(37, 99, 235, 0.08);
+  --info-text: #1d4ed8;
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --shadow-pop: 0 8px 24px rgba(24, 24, 27, 0.08), 0 1px 2px rgba(24, 24, 27, 0.04);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration: 160ms;
+
+  --rail-width: 56px;
+  /* Thin gap between the rail card and the main card */
+  --rail-gap: 2px;
+  --sidebar-width: 288px;
+  --frame-gap: 6px;
+  --topbar-height: 64px;
+  --content-max: 1440px;
+}
+
+/* Dark: true dark greys, not black */
+.theme--dark {
+  --accent: #fafafa;
+  --accent-hover: #e4e4e7;
+  --accent-fill: #fafafa;
+  --accent-contrast: #18181b;
+  --accent-soft: #232326;
+  --accent-ring: rgba(255, 255, 255, 0.18);
+
+  --bg: #0b0b0c;
+  --surface: #151517;
+  --surface-2: #1f1f22;
+  --hover: rgba(255, 255, 255, 0.05);
+  --border: #26262a;
+  --border-strong: #3a3a40;
+
+  --text: #fafafa;
+  --text-2: #b4b4bb;
+  --text-3: #8f8f99;
+
+  --success-soft: rgba(74, 222, 128, 0.12);
+  --success-text: #86efac;
+  --error-soft: rgba(248, 113, 113, 0.12);
+  --error-text: #fca5a5;
+  --warning-soft: rgba(251, 191, 36, 0.12);
+  --warning-text: #fcd34d;
+  --info-soft: rgba(96, 165, 250, 0.12);
+  --info-text: #93c5fd;
+
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04);
+}

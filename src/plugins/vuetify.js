@@ -4,6 +4,10 @@ import { iconValues } from "./icons";
 
 Vue.use(Vuetify);
 
+// Palette: monochrome zinc, near-black as the accent. Change the accent here
+// and in --accent (styles/tokens.css); everything else follows.
+export const ACCENT = "#18181B";
+
 export default new Vuetify({
   icons: {
     values: iconValues,
@@ -14,13 +18,24 @@ export default new Vuetify({
     options: { customProperties: true },
     themes: {
       light: {
-        primary: "#5857ED",
+        primary: ACCENT,
+        secondary: "#52525B",
+        accent: ACCENT,
+        success: "#16A34A",
+        error: "#DC2626",
+        warning: "#D97706",
+        info: "#2563EB",
       },
-      // A lighter primary so text and outlines stay readable on dark surfaces
+      // Inverted in dark: near-white accent (filled buttons get dark text)
       dark: {
-        primary: "#5857ED",
-        // Brand name and other "secondary" text: dark grey in light mode
-        secondary: "#ececf1",
+        primary: "#FAFAFA",
+        // Brand name and other "secondary" text
+        secondary: "#E4E4E7",
+        accent: "#FAFAFA",
+        success: "#4ADE80",
+        error: "#F87171",
+        warning: "#FBBF24",
+        info: "#60A5FA",
       },
     },
   },

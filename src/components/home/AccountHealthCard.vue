@@ -1,10 +1,24 @@
 <template>
   <v-card outlined rounded="lg">
-    <div class="d-flex align-center flex-wrap px-5 pt-4 pb-3">
-      <v-icon size="18" :color="headerColor" class="mr-2">$activity</v-icon>
-      <span class="section-label mr-3">Account health</span>
-      <v-spacer />
-      <span v-if="health && health.lastCheckedAt" class="text-caption grey--text mr-2">
+    <!-- Header: click to open or close (starts closed on every visit) -->
+    <div class="d-flex align-center flex-wrap px-5 py-3">
+      <button
+        type="button"
+        class="health-toggle"
+        :aria-expanded="String(expanded)"
+        aria-controls="account-health-body"
+        @click="expanded = !expanded"
+      >
+        <v-icon size="18" :color="headerColor" class="mr-2">$activity</v-icon>
+        <span class="section-title mr-3">Account health</span>
+        <span v-if="!expanded && health && !loading" class="health-status" :class="statusClass">
+          {{ summary.title }}
+        </span>
+        <v-icon size="18" class="health-chev ml-auto" :class="{ 'health-chev--open': expanded }">
+          $chevron-down
+        </v-icon>
+      </button>
+      <span v-if="health && health.lastCheckedAt" class="text-caption grey--text mx-2">
         Last checked {{ timeAgo(health.lastCheckedAt) }}
       </span>
       <v-btn small text rounded color="primary" :loading="checking" :disabled="loading" @click="checkNow">
@@ -12,6 +26,9 @@
         Check now
       </v-btn>
     </div>
+
+    <v-expand-transition>
+    <div v-show="expanded" id="account-health-body">
     <v-divider />
 
     <div v-if="loading" class="px-5 py-4">
@@ -62,6 +79,8 @@
         </div>
       </template>
     </template>
+    </div>
+    </v-expand-transition>
   </v-card>
 </template>
 
@@ -83,6 +102,8 @@ export default {
     checking: false,
     dismissing: null,
     showDismissed: false,
+    // Closed on every visit; opens only when clicked
+    expanded: false,
   }),
 
   computed: {
@@ -97,6 +118,11 @@ export default {
     },
     tips() {
       return this.health?.counts?.tip || 0;
+    },
+    // Text class for a colour like "error" or "amber darken-3"
+    statusClass() {
+      const [name, shade] = String(this.summary.color || "").split(" ");
+      return [`${name}--text`, shade ? `text--${shade}` : ""];
     },
     headerColor() {
       const c = this.health?.counts || {};
@@ -189,16 +215,49 @@ export default {
 </script>
 
 <style scoped>
-.section-label {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #6b7085;
+.health-toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  min-height: 40px;
+  margin: 0 8px 0 -8px;
+  padding: 0 8px;
+  border-radius: var(--radius);
+  color: var(--text);
+  text-align: left;
+  transition: background-color var(--duration) var(--ease);
+}
+
+.health-toggle:hover {
+  background-color: var(--hover);
+}
+
+.health-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+
+.health-status {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.health-chev {
+  flex-shrink: 0;
+  color: var(--text-3) !important;
+  transition: transform var(--duration) var(--ease);
+}
+
+.health-chev--open {
+  transform: rotate(180deg);
 }
 
 .dismissed-toggle {
-  border-top: 1px solid #f0f1f6;
+  border-top: 1px solid var(--border);
 }
 
 .dismissed {

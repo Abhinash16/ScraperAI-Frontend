@@ -139,11 +139,9 @@ export default {
 }
 
 .detail-label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: #757575;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
 }
 
 .message-text {

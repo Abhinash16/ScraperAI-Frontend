@@ -1,336 +1,179 @@
 <template>
-  <div>
+  <div class="inbox-page">
     <!-- HEADER -->
-    <div class="d-flex flex-wrap align-center mb-4">
-      <div class="mr-4 mb-2">
-        <h1 class="text-h6 font-weight-bold grey--text text--darken-4">
-          Conversations
-        </h1>
-        <div class="text-body-2 grey--text text--darken-1">
-          <template v-if="total">
-            Showing {{ chats.length }} of {{ total }} conversations
-          </template>
-          <template v-else
-            >Chats from your website widget and WhatsApp</template
-          >
-        </div>
-      </div>
-      <v-spacer />
-      <v-btn
-        outlined
-        rounded
-        small
-        color="primary"
-        class="mb-2"
-        :loading="loading"
-        @click="fetchChats(false)"
-      >
-        <v-icon left size="16">$refresh-cw</v-icon>
+    <PageHeader title="Conversations">
+      <template #subtitle>
+        <template v-if="total"
+          >{{ total.toLocaleString() }} conversation{{ total === 1 ? "" : "s" }}</template
+        >
+        <template v-else>Chats from your website widget, WhatsApp, calls and email</template>
+      </template>
+      <v-btn outlined small :loading="loading" @click="fetchChats(false)">
+        <v-icon left size="14">$refresh-cw</v-icon>
         Refresh
       </v-btn>
-    </div>
+    </PageHeader>
 
     <ThingsToKnow feature="chats" />
 
-    <!-- FILTERS -->
-    <v-card outlined rounded="lg" class="pa-3 mb-4">
-      <div class="d-flex flex-wrap align-center">
-        <div class="d-flex align-center mr-6 my-1">
-          <span
-            class="text-caption font-weight-bold text-uppercase grey--text mr-3"
-          >
-            Status
-          </span>
-          <v-btn-toggle
-            v-model="selectedTicketStatus"
-            mandatory
-            dense
-            rounded
-            color="primary"
-            @change="fetchChats(false)"
-          >
-            <v-btn small value="">All</v-btn>
-            <v-btn small value="open">
-              <v-icon left size="14" color="orange">$circle-dot</v-icon>
-              Open
-            </v-btn>
-            <v-btn small value="resolved">
-              <v-icon left size="14" color="success">$circle-check</v-icon>
-              Resolved
-            </v-btn>
-          </v-btn-toggle>
+    <div class="inbox">
+      <!-- LEFT: filters + list -->
+      <section class="inbox__side" aria-label="Conversations">
+        <div class="inbox__filters">
+          <div class="seg" role="radiogroup" aria-label="Status">
+            <button
+              v-for="s in STATUS_OPTIONS"
+              :key="s.value"
+              type="button"
+              role="radio"
+              :aria-checked="String(selectedTicketStatus === s.value)"
+              class="seg__btn"
+              :class="{ 'seg__btn--on': selectedTicketStatus === s.value }"
+              @click="setStatus(s.value)"
+            >
+              {{ s.label }}
+            </button>
+          </div>
+
+          <div class="chips" role="radiogroup" aria-label="Channel">
+            <button
+              v-for="c in CHANNEL_OPTIONS"
+              :key="c.value"
+              type="button"
+              role="radio"
+              :aria-checked="String(selectedPlatform === c.value)"
+              class="chip"
+              :class="{ 'chip--on': selectedPlatform === c.value }"
+              @click="setPlatform(c.value)"
+            >
+              <v-icon v-if="c.icon" size="14" :color="selectedPlatform === c.value ? undefined : c.color">
+                {{ c.icon }}
+              </v-icon>
+              {{ c.label }}
+            </button>
+          </div>
         </div>
 
-        <div class="d-flex align-center my-1">
-          <span
-            class="text-caption font-weight-bold text-uppercase grey--text mr-3"
-          >
-            Channel
-          </span>
-          <v-btn-toggle
-            v-model="selectedPlatform"
-            mandatory
-            dense
-            rounded
-            color="primary"
-            @change="fetchChats(false)"
-          >
-            <v-btn small value="">All</v-btn>
-            <v-btn small value="whatsapp">
-              <v-icon left size="14" color="green">$whatsapp</v-icon>
-              WhatsApp
-            </v-btn>
-            <v-btn small value="webchat">
-              <v-icon left size="14" color="blue">$globe</v-icon>
-              Website
-            </v-btn>
-            <v-btn small value="voice">
-              <v-icon left size="14" color="deep-purple">$phone</v-icon>
-              Calls
-            </v-btn>
-            <v-btn small value="email">
-              <v-icon left size="14" color="orange darken-2">$mail</v-icon>
-              Email
-            </v-btn>
-          </v-btn-toggle>
+        <div class="inbox__listhead">
+          <span class="text-truncate">{{ listTitle }}</span>
+          <button v-if="filtersActive" type="button" class="inbox__clear" @click="clearFilters">
+            Clear
+          </button>
         </div>
 
-        <v-spacer />
-
-        <v-btn
-          v-if="filtersActive"
-          text
-          small
-          rounded
-          color="error"
-          class="my-1"
-          @click="clearFilters"
-        >
-          <v-icon left size="14">$x</v-icon>
-          Clear filters
-        </v-btn>
-      </div>
-    </v-card>
-
-    <v-row>
-      <!-- CHAT LIST -->
-      <v-col cols="12" md="5" lg="4">
-        <v-card
-          ref="chatScroll"
-          outlined
-          rounded="lg"
-          class="overflow-y-auto"
-          max-height="525"
-        >
-          <v-subheader class="text-caption font-weight-bold text-uppercase">
-            {{ listTitle }}
-          </v-subheader>
-          <v-divider />
-
+        <v-sheet ref="chatScroll" class="inbox__list" color="transparent">
           <!-- Loading -->
-          <div v-if="loading" class="pa-2">
+          <div v-if="loading" class="px-2 py-1">
             <v-skeleton-loader
-              v-for="n in 6"
+              v-for="n in 7"
               :key="n"
               type="list-item-avatar-two-line"
             />
           </div>
 
           <!-- Empty -->
-          <div
+          <EmptyState
             v-else-if="chats.length === 0"
-            class="d-flex flex-column align-center text-center px-6 py-12"
+            icon="$message-circle-x"
+            title="No conversations found"
+            :text="
+              filtersActive
+                ? 'Nothing matches these filters. Try a different status or channel.'
+                : 'When customers message your bot, their chats show up here.'
+            "
           >
-            <v-avatar color="grey lighten-4" size="64" class="mb-4">
-              <v-icon size="28" color="grey">$message-circle-x</v-icon>
-            </v-avatar>
-            <div
-              class="text-subtitle-1 font-weight-bold grey--text text--darken-3"
-            >
-              No conversations found
-            </div>
-            <div class="text-body-2 grey--text text--darken-1 mb-4">
-              <template v-if="filtersActive">
-                Nothing matches these filters. Try a different status or
-                channel.
-              </template>
-              <template v-else>
-                When customers message your bot, their chats show up here.
-              </template>
-            </div>
-            <v-btn
-              v-if="filtersActive"
-              outlined
-              rounded
-              small
-              color="primary"
-              @click="clearFilters"
-            >
-              Clear filters
-            </v-btn>
-          </div>
+            <v-btn v-if="filtersActive" outlined small @click="clearFilters">Clear filters</v-btn>
+          </EmptyState>
 
           <!-- List -->
-          <v-list v-else two-line nav class="py-1">
-            <v-list-item
+          <div v-else role="list">
+            <button
               v-for="chat in chats"
               :key="chat.chatId"
-              :input-value="selectedChatId === chat.chatId"
-              color="green darken-2"
-              class="rounded-lg mb-1"
-              :class="{ 'green lighten-5': selectedChatId === chat.chatId }"
+              type="button"
+              role="listitem"
+              class="conv"
+              :class="{ 'conv--on': selectedChatId === chat.chatId }"
+              :aria-current="selectedChatId === chat.chatId ? 'true' : null"
               @click="viewChat(chat)"
             >
-              <v-list-item-avatar class="overflow-visible">
-                <v-badge
-                  bottom
-                  right
-                  overlap
-                  bordered
-                  :color="platformInfo(chat.platform).color"
-                  offset-x="14"
-                  offset-y="14"
-                >
-                  <template #badge>
-                    <v-icon size="9" color="white">
-                      {{ platformInfo(chat.platform).icon }}
-                    </v-icon>
-                  </template>
-                  <v-avatar
-                    size="40"
-                    :color="
-                      selectedChatId === chat.chatId
-                        ? 'green lighten-4'
-                        : 'grey lighten-3'
-                    "
-                  >
-                    <v-icon
-                      size="20"
-                      :color="
-                        selectedChatId === chat.chatId
-                          ? 'green darken-2'
-                          : 'grey darken-2'
-                      "
-                    >
-                      $circle-user
-                    </v-icon>
-                  </v-avatar>
-                </v-badge>
-              </v-list-item-avatar>
+              <span class="conv__avatar" :class="`${platformInfo(chat.platform).color.split(' ')[0]} lighten-5`">
+                <v-icon size="18" :color="platformInfo(chat.platform).color">
+                  {{ platformInfo(chat.platform).icon }}
+                </v-icon>
+              </span>
 
-              <v-list-item-content>
-                <v-list-item-title
-                  class="font-weight-bold grey--text text--darken-4"
+              <span class="conv__body">
+                <span class="conv__top">
+                  <span class="conv__title text-truncate">{{ chatTitle(chat) }}</span>
+                  <span
+                    v-if="lastActivity(chat)"
+                    class="conv__time"
+                    :title="exactTime(lastActivity(chat))"
+                    >{{ relativeTime(lastActivity(chat)) }}</span
+                  >
+                </span>
+
+                <!-- Email: the customer's address and the thread's subject -->
+                <span
+                  v-if="chat.platform === 'email' && emailSubtitle(chat)"
+                  class="conv__sub text-truncate"
+                  :title="emailSubtitle(chat)"
+                  >{{ emailSubtitle(chat) }}</span
                 >
-                  {{ chatTitle(chat) }}
+
+                <span class="conv__meta">
+                  <span
+                    v-if="chat.ticketStatus"
+                    class="pill"
+                    :class="chat.ticketStatus === 'resolved' ? 'pill--good' : 'pill--warn'"
+                  >
+                    {{ chat.ticketStatus === "resolved" ? "Resolved" : "Open" }}
+                  </span>
+                  <span class="pill" :class="chat.aiEnabled ? 'pill--muted' : 'pill--off'">
+                    <v-icon size="12">$bot</v-icon>
+                    {{ chat.aiEnabled ? "AI on" : "AI off" }}
+                  </span>
                   <!-- Opened with a pk_test_ key (no webhooks, not learned
                        from, not in reports), or a call from a test link -->
-                  <v-chip
+                  <span
                     v-if="chat.test"
-                    x-small
-                    label
-                    color="amber lighten-4"
-                    text-color="amber darken-4"
-                    class="font-weight-bold ml-1"
+                    class="pill pill--warn"
                     :title="
                       chat.platform === 'voice'
                         ? 'A test call from a test link: no real payment links or requests'
                         : 'Opened with a test key: no webhooks, nothing learned, not in reports'
                     "
+                    >Test</span
                   >
-                    Test
-                  </v-chip>
-                  <v-chip
-                    v-if="isVerified(chat)"
-                    x-small
-                    label
-                    color="green lighten-5"
-                    text-color="green darken-3"
-                    class="font-weight-bold ml-1"
-                    title="Phone number verified on WhatsApp"
-                  >
-                    <v-icon left size="10">$check</v-icon>
+                  <span v-if="isVerified(chat)" class="pill pill--good" title="Phone number verified on WhatsApp">
+                    <v-icon size="12">$check</v-icon>
                     Verified
-                  </v-chip>
-                </v-list-item-title>
-                <!-- Email: the customer's address under the name, and the
-                     thread's subject -->
-                <v-list-item-subtitle
-                  v-if="chat.platform === 'email' && emailSubtitle(chat)"
-                  class="text-truncate"
-                  :title="emailSubtitle(chat)"
-                >
-                  {{ emailSubtitle(chat) }}
-                </v-list-item-subtitle>
-                <v-list-item-subtitle class="d-flex align-center">
-                  <v-icon
-                    size="8"
-                    :color="getStatusColor(chat.status)"
-                    class="mr-1"
-                  >
-                    $circle
-                  </v-icon>
-                  <span class="text-capitalize mr-2">{{
-                    chat.status || "unknown"
-                  }}</span>
-                  <span class="grey--text">·</span>
-                  <v-icon
-                    size="12"
-                    class="mx-1"
-                    :color="chat.aiEnabled ? 'primary' : 'grey'"
-                  >
-                    $bot
-                  </v-icon>
-                  <span>{{ chat.aiEnabled ? "AI on" : "AI off" }}</span>
-                </v-list-item-subtitle>
-              </v-list-item-content>
-
-              <v-list-item-action class="align-end">
-                <v-list-item-action-text
-                  v-if="lastActivity(chat)"
-                  :title="exactTime(lastActivity(chat))"
-                >
-                  {{ relativeTime(lastActivity(chat)) }}
-                </v-list-item-action-text>
-                <v-chip
-                  v-if="chat.ticketStatus"
-                  x-small
-                  label
-                  class="text-capitalize font-weight-bold mt-1"
-                  :color="
-                    chat.ticketStatus === 'resolved' ? 'success' : 'orange'
-                  "
-                  text-color="white"
-                >
-                  {{ chat.ticketStatus }}
-                </v-chip>
-                <v-icon v-else size="16" color="grey lighten-1"
-                  >$chevron-right</v-icon
-                >
-              </v-list-item-action>
-            </v-list-item>
-          </v-list>
+                  </span>
+                  <span class="conv__state" :title="`Chat ${chat.status || 'unknown'}`">
+                    <span class="dot" :class="getStatusColor(chat.status)" />
+                    {{ chat.status || "unknown" }}
+                  </span>
+                </span>
+              </span>
+            </button>
+          </div>
 
           <!-- Paging -->
           <div v-if="loadingMore" class="d-flex justify-center py-3">
-            <v-progress-circular
-              indeterminate
-              size="20"
-              width="2"
-              color="primary"
-            />
+            <v-progress-circular indeterminate size="20" width="2" color="primary" />
           </div>
           <div
             v-else-if="!loading && !hasMore && chats.length"
-            class="text-center text-caption grey--text py-3"
+            class="text-center muted py-4"
           >
             You've reached the end of the list
           </div>
-        </v-card>
-      </v-col>
+        </v-sheet>
+      </section>
 
-      <!-- CHAT VIEW (desktop) -->
-      <v-col cols="12" md="7" lg="8" class="hidden-sm-and-down">
+      <!-- RIGHT: the open conversation (desktop) -->
+      <section class="inbox__main hidden-sm-and-down" aria-label="Conversation">
         <chat-view
           v-if="selectedChatId"
           :chatId="selectedChatId"
@@ -339,28 +182,15 @@
           @statusUpdated="fetchChats"
           @open-chat="openChatById"
         />
-        <v-card
+        <EmptyState
           v-else
-          outlined
-          rounded="lg"
-          min-height="320"
-          class="d-flex flex-column align-center justify-center text-center pa-8 fill-height"
-        >
-          <v-avatar color="primary lighten-5" size="72" class="mb-4">
-            <v-icon size="32" color="primary">$messages-square</v-icon>
-          </v-avatar>
-          <div
-            class="text-subtitle-1 font-weight-bold grey--text text--darken-3"
-          >
-            Select a conversation
-          </div>
-          <div class="text-body-2 grey--text text--darken-1">
-            Pick a chat on the left to read the messages, reply or switch the AI
-            off.
-          </div>
-        </v-card>
-      </v-col>
-    </v-row>
+          class="inbox__empty"
+          icon="$messages-square"
+          title="Select a conversation"
+          text="Pick a chat on the left to read the messages, reply or switch the AI off."
+        />
+      </section>
+    </div>
 
     <!-- CHAT VIEW (mobile) -->
     <v-dialog
@@ -370,21 +200,14 @@
       scrollable
       transition="dialog-bottom-transition"
     >
-      <v-card tile>
-        <div class="d-flex align-center pl-2 pr-2 py-2">
-          <v-btn icon aria-label="Back to chats" @click="chatViewBottomSheet = false">
-            <v-icon>$arrow-left</v-icon>
+      <v-card tile class="inbox-sheet">
+        <div class="inbox-sheet__bar">
+          <v-btn icon aria-label="Back to conversations" @click="chatViewBottomSheet = false">
+            <v-icon size="20">$arrow-left</v-icon>
           </v-btn>
-          <span class="text-subtitle-2 font-weight-bold text-truncate ml-1">
-            {{ selectedChatId }}
-          </span>
-          <v-spacer />
-          <v-btn icon aria-label="Close" @click="chatViewBottomSheet = false">
-            <v-icon>$x</v-icon>
-          </v-btn>
+          <span class="inbox-sheet__title">Conversations</span>
         </div>
-        <v-divider />
-        <v-card-text class="pa-2">
+        <v-card-text class="inbox-sheet__body">
           <chat-view
             v-if="selectedChatId"
             :chatId="selectedChatId"
@@ -409,6 +232,8 @@
 
 <script>
 import ThingsToKnow from "@/components/ThingsToKnow.vue";
+import PageHeader from "@/components/ui/PageHeader.vue";
+import EmptyState from "@/components/ui/EmptyState.vue";
 import apiClient from "@/service/axios";
 import ChatView from "../../screens/dashboard/ChatView.vue";
 import { verifiedIdentity } from "@/utils/identity";
@@ -417,6 +242,8 @@ export default {
   components: {
     ThingsToKnow,
     ChatView,
+    PageHeader,
+    EmptyState,
   },
   data: () => ({
     chats: [],
@@ -433,6 +260,18 @@ export default {
     hasMore: true,
     selectedPlatform: "",
     loadingMore: false,
+    STATUS_OPTIONS: [
+      { value: "", label: "All" },
+      { value: "open", label: "Open" },
+      { value: "resolved", label: "Resolved" },
+    ],
+    CHANNEL_OPTIONS: [
+      { value: "", label: "All" },
+      { value: "whatsapp", label: "WhatsApp", icon: "$whatsapp", color: "green" },
+      { value: "webchat", label: "Website", icon: "$globe", color: "blue" },
+      { value: "voice", label: "Calls", icon: "$phone", color: "deep-purple" },
+      { value: "email", label: "Email", icon: "$mail", color: "orange darken-2" },
+    ],
   }),
 
   computed: {
@@ -606,6 +445,19 @@ export default {
       return [address, subject].filter(Boolean).join(" · ");
     },
 
+    // Filter clicks: same requests as the old toggles
+    setStatus(value) {
+      if (value === this.selectedTicketStatus) return;
+      this.selectedTicketStatus = value;
+      this.fetchChats(false);
+    },
+
+    setPlatform(value) {
+      if (value === this.selectedPlatform) return;
+      this.selectedPlatform = value;
+      this.fetchChats(false);
+    },
+
     clearFilters() {
       this.selectedTicketStatus = "";
       this.selectedPlatform = "";
@@ -644,3 +496,421 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+/* Inbox: one card, list | conversation, each scrolling on its own.
+   On desktop it fills the space under the header. */
+.inbox {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+}
+
+@media (min-width: 960px) {
+  .inbox {
+    height: calc(100vh - 232px);
+    min-height: 480px;
+  }
+}
+
+/* Desktop (fixed cards): the page fills the card under the top bar exactly
+   (6px gaps x2 + 2px border + 64px bar + 24px padding top and bottom) and
+   the inbox stretches to the bottom */
+@media (min-width: 1024px) {
+  .inbox-page {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 126px);
+    min-height: 520px;
+  }
+  .inbox {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 959px) {
+  .inbox {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Left pane */
+.inbox__side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--border);
+}
+
+.inbox__filters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 14px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.seg {
+  display: flex;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-2);
+}
+
+.seg__btn {
+  flex: 1;
+  min-height: 32px;
+  border-radius: var(--radius-pill);
+  color: var(--text-3);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.seg__btn:hover {
+  color: var(--text);
+}
+
+.seg__btn--on {
+  background-color: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
+}
+
+.chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  color: var(--text-2);
+  font-size: 13px;
+  white-space: nowrap;
+  transition: background-color var(--duration) var(--ease), border-color var(--duration) var(--ease);
+}
+
+.chip:hover {
+  border-color: var(--border-strong);
+}
+
+.chip--on {
+  border-color: var(--accent-fill);
+  background-color: var(--accent-fill);
+  color: var(--accent-contrast);
+}
+
+.chip--on .v-icon {
+  color: inherit !important;
+}
+
+.seg__btn:focus-visible,
+.chip:focus-visible,
+.conv:focus-visible,
+.inbox__clear:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.inbox__listhead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 6px;
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.inbox__clear {
+  margin-left: auto;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.inbox__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 8px 8px;
+}
+
+/* Phones and tablets: the page fills the screen under the top bar
+   (64px bar + 16px padding top and bottom), the list takes the rest */
+@media (max-width: 1023px) {
+  .inbox-page {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 96px);
+    height: calc(100dvh - 96px);
+    min-height: 420px;
+  }
+  .inbox {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 959px) {
+  .inbox__side {
+    border-right: 0;
+  }
+}
+
+@media (max-width: 599px) {
+  .inbox {
+    margin: 0 -4px;
+  }
+  .inbox__filters {
+    padding: 12px 10px 10px;
+  }
+  .inbox__list {
+    padding: 0 4px 8px;
+  }
+  .conv {
+    padding: 10px 8px;
+  }
+}
+
+/* Conversation rows */
+.conv {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  margin: 0 0 2px;
+  padding: 10px;
+  border-radius: 12px;
+  text-align: left;
+  color: var(--text);
+  transition: background-color var(--duration) var(--ease);
+}
+
+.conv:hover {
+  background-color: var(--hover);
+}
+
+.conv--on,
+.conv--on:hover {
+  background-color: var(--surface-2);
+}
+
+.conv__avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+
+.conv__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.conv__top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.conv__title {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.conv__time {
+  flex-shrink: 0;
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+.conv__sub {
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.conv__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 2px;
+}
+
+.conv__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  color: var(--text-3);
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.pill .v-icon {
+  color: inherit !important;
+}
+
+.pill--good {
+  background-color: var(--success-soft);
+  color: var(--success-text);
+}
+
+.pill--warn {
+  background-color: var(--warning-soft);
+  color: var(--warning-text);
+}
+
+.pill--muted {
+  background-color: var(--surface-2);
+  color: var(--text-2);
+}
+
+.pill--off {
+  background-color: var(--error-soft);
+  color: var(--error-text);
+}
+
+/* Right pane: the conversation fills it, without its own card frame */
+.inbox__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.inbox__empty {
+  flex: 1;
+  justify-content: center;
+}
+
+.inbox__main ::v-deep .chat-view,
+.inbox__main ::v-deep .chat-view > .row,
+.inbox__main ::v-deep .chat-view > .row > .col,
+.inbox-sheet__body ::v-deep .chat-view,
+.inbox-sheet__body ::v-deep .chat-view > .row,
+.inbox-sheet__body ::v-deep .chat-view > .row > .col {
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+/* Stronger than the global card border rule (app.css), so the chat has
+   no frame of its own inside the inbox card */
+.inbox .inbox__main ::v-deep .v-card.v-sheet.chat-view__card,
+.inbox-sheet__body ::v-deep .v-card.v-sheet.chat-view__card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.inbox__main ::v-deep .chat-view__card > *,
+.inbox-sheet__body ::v-deep .chat-view__card > * {
+  flex-shrink: 0;
+}
+
+.inbox__main ::v-deep .chat-view__card > .chat-view__messages,
+.inbox-sheet__body ::v-deep .chat-view__card > .chat-view__messages {
+  flex: 1 1 auto;
+  height: auto !important;
+  min-height: 160px;
+}
+
+/* Phone chat sheet: a slim bar, then the chat fills the screen */
+.inbox-sheet {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.inbox-sheet__bar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  min-height: 52px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.inbox-sheet__title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.v-card__text.inbox-sheet__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+</style>
+
+<style>
+/* Inbox only: bottom padding equal to the top, so the inbox reaches the bottom */
+@media (min-width: 1024px) {
+  .app-content:has(.inbox-page) {
+    padding-bottom: 24px !important;
+  }
+}
+@media (max-width: 1023px) {
+  .app-content:has(.inbox-page) {
+    padding-bottom: 16px !important;
+  }
+}
+</style>

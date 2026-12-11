@@ -12,8 +12,8 @@
 
 .theme--dark.v-application .white:not(.v-btn--fab):not(.v-chip),
 .theme--dark.v-application .white.v-btn--fab {
-  background-color: #1e1e1e !important;
-  border-color: #1e1e1e !important;
+  background-color: var(--surface) !important;
+  border-color: var(--surface) !important;
 }
 .theme--dark.v-application .v-chip.white {
   background-color: transparent !important;
@@ -496,67 +496,15 @@
   caret-color: #90caf9 !important;
 }
 
-/* ---------- Shell (AppShell, NavLink) ---------- */
-.theme--dark.v-application .app-nav,
-.theme--dark.v-application .app-bar {
-  border-color: rgba(255, 255, 255, 0.08) !important;
+/* ---------- Vuetify surfaces ---------- */
+.theme--dark.v-navigation-drawer,
+.theme--dark.v-app-bar.v-toolbar.v-sheet {
+  background-color: var(--surface) !important;
 }
-.theme--dark.v-application .app-nav__footer {
-  border-top-color: rgba(255, 255, 255, 0.08) !important;
+.theme--dark.v-data-table,
+.theme--dark.v-list {
+  background-color: transparent;
 }
-.theme--dark.v-application .app-nav__heading {
-  color: rgba(255, 255, 255, 0.5) !important;
-}
-.theme--dark.v-application .app-nav__toggle {
-  border-color: rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
-}
-.theme--dark.v-application .nav-link {
-  color: rgba(255, 255, 255, 0.78) !important;
-}
-.theme--dark.v-application .nav-link:hover {
-  background-color: rgba(255, 255, 255, 0.06) !important;
-}
-.theme--dark.v-application .nav-link--active,
-.theme--dark.v-application .nav-link--active:hover {
-  background-color: rgba(139, 141, 248, 0.16) !important;
-  color: var(--v-primary-base) !important;
-}
-.theme--dark .app-menu,
-.app-menu.theme--dark {
-  border-color: rgba(255, 255, 255, 0.12) !important;
-}
-
-/* ---------- Tabs (segmented control in App.vue) ---------- */
-.theme--dark.v-application .v-tabs:not(.v-tabs--vertical) > .v-tabs-bar {
-  background-color: rgba(255, 255, 255, 0.06) !important;
-}
-.theme--dark.v-application .v-tabs:not(.v-tabs--vertical) .v-tab {
-  color: rgba(255, 255, 255, 0.66) !important;
-}
-.theme--dark.v-application .v-tabs:not(.v-tabs--vertical) .v-tab--active {
-  background-color: #2b2c33;
-  color: var(--v-primary-base) !important;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-}
-
-/* ---------- Charts (ApexCharts) ---------- */
-.theme--dark.v-application .apexcharts-text,
-.theme--dark.v-application .apexcharts-legend-text {
-  fill: rgba(255, 255, 255, 0.7) !important;
-  color: rgba(255, 255, 255, 0.7) !important;
-}
-.theme--dark.v-application .apexcharts-gridline,
-.theme--dark.v-application .apexcharts-xaxis-tick,
-.theme--dark.v-application .apexcharts-xaxis line {
-  stroke: rgba(255, 255, 255, 0.08) !important;
-}
-.theme--dark.v-application .apexcharts-tooltip {
-  background: #2b2c33 !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
-  color: rgba(255, 255, 255, 0.9) !important;
-}
-
 
 /* ---------- Component styles with fixed light colours ---------- */
 /* Cards and panels that set their own light background */

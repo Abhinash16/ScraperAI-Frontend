@@ -1,52 +1,50 @@
 <template>
   <div>
-    <!-- Trigger: icon on phones, a search pill in the top bar otherwise -->
+    <!-- Trigger: an icon, a sidebar row, or a search pill -->
     <v-btn v-if="compact" icon aria-label="Search pages" @click="open">
       <v-icon size="20">$search</v-icon>
     </v-btn>
-    <v-sheet
-      v-else
-      color="grey lighten-4"
-      rounded="lg"
-      class="d-flex align-center px-3 py-2"
-      role="button"
-      tabindex="0"
+    <button
+      v-else-if="nav"
+      type="button"
+      class="search-nav"
       aria-label="Search pages"
       aria-haspopup="dialog"
       @click="open"
-      @keydown.enter.prevent="open"
     >
-      <v-icon size="18" color="grey darken-1" class="mr-3">$search</v-icon>
-      <span
-        class="flex-grow-1 text-body-2 grey--text text--darken-1 text-truncate"
-      >
-        Search pages: knowledge, issues, WhatsApp, team…
-      </span>
-      <v-sheet
-        outlined
-        rounded
-        class="px-2 ml-2 text-caption grey--text text--darken-1"
-        >/</v-sheet
-      >
-    </v-sheet>
+      <v-icon size="18" class="search-nav__icon">$search</v-icon>
+      <span class="search-trigger__text">Search</span>
+      <span class="search-nav__keys">{{ shortcut }}</span>
+    </button>
+    <button
+      v-else
+      type="button"
+      class="search-trigger"
+      aria-label="Search pages"
+      aria-haspopup="dialog"
+      @click="open"
+    >
+      <v-icon size="16" class="search-trigger__icon">$search</v-icon>
+      <span class="search-trigger__text">Search…</span>
+      <kbd class="search-kbd">{{ shortcut }}</kbd>
+    </button>
 
     <!-- Palette -->
     <v-dialog
       v-model="dialog"
       :fullscreen="fullscreen"
-      :max-width="fullscreen ? undefined : 720"
-      transition="dialog-bottom-transition"
+      :max-width="fullscreen ? undefined : 640"
+      :transition="fullscreen ? 'dialog-bottom-transition' : 'fade-transition'"
       scrollable
-      :content-class="fullscreen ? '' : 'align-self-start mt-12 rounded-xl'"
+      :content-class="fullscreen ? '' : 'align-self-start mt-16'"
     >
       <v-card
-        :rounded="fullscreen ? '0' : 'xl'"
         :tile="fullscreen"
         class="overflow-hidden"
       >
         <!-- Search input -->
-        <v-sheet :color="tint" class="d-flex align-center px-5 py-3">
-          <v-icon size="22" color="grey darken-1" class="mr-3">$search</v-icon>
+        <div class="search-head d-flex align-center px-5 py-3">
+          <v-icon size="18" class="mr-3 search-trigger__icon">$search</v-icon>
           <input
             ref="input"
             v-model="query"
@@ -54,7 +52,7 @@
             autocomplete="off"
             placeholder="Search pages: knowledge, issues, WhatsApp, team…"
             aria-label="Search pages"
-            class="flex-grow-1 text-subtitle-1 grey--text text--darken-4"
+            class="flex-grow-1 text-body-1"
             @keydown.down.prevent="move(1)"
             @keydown.up.prevent="move(-1)"
             @keydown.enter.prevent="choose(results[cursor])"
@@ -73,16 +71,8 @@
           <v-btn v-if="fullscreen" text small class="ml-1" @click="close"
             >Cancel</v-btn
           >
-          <v-sheet
-            v-else
-            outlined
-            rounded
-            color="transparent"
-            class="px-2 ml-2 text-caption grey--text text--darken-1"
-          >
-            Esc
-          </v-sheet>
-        </v-sheet>
+          <kbd v-else class="search-kbd ml-2">Esc</kbd>
+        </div>
 
         <!-- Section filter -->
         <div class="px-5 pt-3">
@@ -114,7 +104,7 @@
           :class="fullscreen ? '' : 'search-results'"
         >
           <div
-            class="text-caption font-weight-bold text-uppercase grey--text px-2 py-2"
+            class="text-caption grey--text px-2 py-2"
           >
             Pages
             <span v-if="query" class="text-none font-weight-regular"
@@ -126,9 +116,7 @@
             v-if="!results.length"
             class="d-flex flex-column align-center text-center py-10"
           >
-            <v-avatar color="grey lighten-4" size="56" class="mb-3">
-              <v-icon size="24" color="grey">$search</v-icon>
-            </v-avatar>
+            <v-icon size="22" class="mb-3 search-trigger__icon">$search</v-icon>
             <div class="text-body-2 font-weight-bold grey--text text--darken-3">
               No pages match
             </div>
@@ -149,22 +137,19 @@
             @mouseenter="cursor = i"
           >
             <v-icon
-              size="20"
-              color="primary"
-              class="mr-4 flex-shrink-0"
+              size="18"
+              class="mr-3 flex-shrink-0 search-row__icon"
               >{{ item.icon }}</v-icon
             >
             <div class="flex-grow-1 overflow-hidden mr-3">
-              <div class="text-body-1 grey--text text--darken-4 text-truncate">
+              <div class="text-body-2 font-weight-bold grey--text text--darken-4 text-truncate">
                 {{ item.text }}
               </div>
               <div class="text-caption grey--text text--darken-1 text-truncate">
                 {{ item.caption }}
               </div>
             </div>
-            <v-chip small label color="grey lighten-4" class="flex-shrink-0">{{
-              item.section
-            }}</v-chip>
+            <span class="search-row__section flex-shrink-0">{{ item.section }}</span>
           </v-card>
         </v-card-text>
 
@@ -174,9 +159,9 @@
           <div
             class="d-flex align-center text-caption grey--text text--darken-1 px-5 py-2"
           >
-            <span class="mr-4">↑ ↓ to move</span>
-            <span class="mr-4">Enter to open</span>
-            <span>Esc to close</span>
+            <span class="mr-4"><kbd class="search-kbd">↑</kbd> <kbd class="search-kbd">↓</kbd> to move</span>
+            <span class="mr-4"><kbd class="search-kbd">Enter</kbd> to open</span>
+            <span><kbd class="search-kbd">Esc</kbd> to close</span>
           </div>
         </template>
       </v-card>
@@ -202,14 +187,21 @@ export default {
     // [{ key, text, caption, section, group, icon, to, search }]
     items: { type: Array, default: () => [] },
     compact: Boolean,
+    // Styled as a sidebar row
+    nav: Boolean,
   },
 
   data: () => ({ dialog: false, query: "", category: ALL, cursor: 0 }),
 
   computed: {
-    // Light primary wash for the header and highlights
+    // Highlight for the selected row and filter
     tint() {
-      return this.$vuetify.theme.dark ? "rgba(139, 141, 248, 0.16)" : "#EEF0FE";
+      return this.$vuetify.theme.dark ? "rgba(255, 255, 255, 0.06)" : "#F4F4F5";
+    },
+
+    shortcut() {
+      const mac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || "");
+      return mac ? "⌘ K" : "Ctrl K";
     },
 
     fullscreen() {
@@ -308,6 +300,100 @@ export default {
 input {
   outline: none;
   min-width: 0;
+  color: var(--text);
+}
+
+.search-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 260px;
+  height: 34px;
+  padding: 0 6px 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--surface-2);
+  color: var(--text-3);
+  font-size: 13px;
+  text-align: left;
+  transition: border-color var(--duration) var(--ease), background-color var(--duration) var(--ease);
+}
+
+.search-trigger:hover {
+  border-color: var(--border-strong);
+}
+
+.search-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.search-trigger__text {
+  flex: 1;
+}
+
+.search-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  color: var(--text-2);
+  font-size: 15px;
+  text-align: left;
+  transition: background-color var(--duration) var(--ease);
+}
+
+.search-nav:hover {
+  background-color: var(--hover);
+}
+
+.search-nav:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.search-nav__icon {
+  color: inherit !important;
+}
+
+.search-nav__keys {
+  color: var(--text-3);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+.search-trigger__icon,
+.search-row__icon {
+  color: var(--text-3) !important;
+}
+
+.search-kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background-color: var(--surface);
+  box-shadow: none;
+  color: var(--text-3);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.search-head {
+  border-bottom: 1px solid var(--border);
+}
+
+.search-row__section {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background-color: var(--surface-2);
+  color: var(--text-3);
+  font-size: 12px;
 }
 
 /* Desktop palette: the list scrolls, the header stays */

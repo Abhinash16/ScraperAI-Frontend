@@ -126,9 +126,8 @@ export default {
   display: inline-block;
   padding: 0 5px;
   border-radius: 4px;
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .tag--new {

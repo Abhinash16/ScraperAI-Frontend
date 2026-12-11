@@ -1,6 +1,8 @@
 <template>
   <AppShell>
-    <router-view />
+    <transition name="page" mode="out-in">
+      <router-view />
+    </transition>
   </AppShell>
 </template>
 

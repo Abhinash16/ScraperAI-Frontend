@@ -1,8 +1,8 @@
 <template>
-  <div>
+  <div class="chat-view">
     <v-row justify="center">
       <v-col cols="12">
-        <v-card class="rounded-lg" outlined elevation="0">
+        <v-card class="chat-view__card rounded-lg" outlined elevation="0">
           <!-- HEADER -->
           <div class="px-4 pt-3 pb-2">
             <div class="d-flex align-center">
@@ -251,7 +251,7 @@
 
           <!-- MESSAGES AREA -->
           <v-card-text
-            class="blue-grey lighten-5"
+            class="chat-view__messages"
             style="height: 380px; overflow-y: auto"
             ref="chatMessages"
           >
@@ -1245,6 +1245,11 @@ export default {
 </script>
 
 <style scoped>
+/* Messages sit on a soft grey (was blue-grey lighten-5) */
+.chat-view__messages {
+  background-color: var(--surface-2);
+}
+
 .callback-strip {
   background: #f4f8ff;
 }

@@ -11,21 +11,15 @@
         v-on="on"
         @click="onClick"
       >
-        <v-badge
-          v-if="mini && count"
-          :content="badgeText"
-          color="error"
-          overlap
-          offset-x="8"
-          offset-y="8"
-        >
-          <v-icon size="20" class="nav-link__icon">{{ item.icon }}</v-icon>
-        </v-badge>
-        <v-icon v-else :size="mini ? 20 : 18" class="nav-link__icon">{{ item.icon }}</v-icon>
-
+        <v-icon size="18" class="nav-link__icon">{{ item.icon }}</v-icon>
+        <span v-if="mini && count" class="nav-link__dot" aria-hidden="true" />
         <template v-if="!mini">
           <span class="nav-link__label">{{ item.name }}</span>
-          <span v-if="count" class="nav-link__badge" :title="`${count} ${item.badgeHint || 'to review'}`">
+          <span
+            v-if="count"
+            class="nav-link__badge"
+            :title="`${count} ${item.badgeHint || 'to review'}`"
+          >
             {{ badgeText }}
           </span>
         </template>
@@ -40,7 +34,7 @@
 <script>
 // One sidebar row. A real link (opens in a new tab with ctrl/cmd-click);
 // a plain click is handed to the parent so it can also close the drawer.
-// In the collapsed sidebar (`mini`) only the icon shows, with the name in a tooltip.
+// `mini`: icon only, in a circle, with the name in a tooltip.
 export default {
   name: "NavLink",
 
@@ -76,45 +70,54 @@ export default {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 38px;
+  min-height: 40px;
   margin-bottom: 2px;
-  padding: 0 10px;
-  border-radius: 8px;
-  color: #3d4152;
-  font-size: 14px;
-  font-weight: 600;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 400;
   text-decoration: none;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color var(--duration) var(--ease);
 }
 
 .nav-link:hover {
-  background-color: #f4f5fa;
+  background-color: var(--hover);
 }
 
 .nav-link:focus-visible {
-  outline: 2px solid var(--v-primary-base);
+  outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
 
 .nav-link--active,
 .nav-link--active:hover {
-  background-color: #eef0fe;
-  color: var(--v-primary-base);
+  background-color: var(--surface-2);
+  font-weight: 500;
 }
 
-/* Collapsed sidebar: a centred square per item */
 .nav-link--mini {
+  position: relative;
   justify-content: center;
   width: 44px;
-  height: 44px;
   min-height: 44px;
+  margin: 0 auto 4px;
   padding: 0;
-  margin: 0 auto 6px;
+}
+
+.nav-link__dot {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--error);
+  box-shadow: 0 0 0 2px var(--surface);
 }
 
 .nav-link__icon {
   color: inherit !important;
-  opacity: 0.85;
 }
 
 .nav-link__label {
@@ -126,15 +129,16 @@ export default {
 }
 
 .nav-link__badge {
-  min-width: 20px;
+  min-width: 22px;
   height: 20px;
-  padding: 0 6px;
-  border-radius: 10px;
-  background-color: var(--v-error-base);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 700;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background-color: var(--error-soft);
+  color: var(--error-text);
+  font-size: 12px;
+  font-weight: 500;
   line-height: 20px;
   text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 </style>

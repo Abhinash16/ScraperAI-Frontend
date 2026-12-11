@@ -3,6 +3,9 @@
 // import it from "lucide" and add it to APP_ICONS. Vuetify's own icons
 // (checkboxes, dropdowns, alerts...) are remapped in VUETIFY_ICONS.
 import {
+  ChevronsDown,
+  Bell,
+  PanelLeft,
   MessageCircleReply,
   AlarmClock,
   Handshake,
@@ -372,6 +375,10 @@ const APP_ICONS = {
   "indian-rupee": IndianRupee,
   "shopping-bag": ShoppingBag,
   "message-circle-reply": MessageCircleReply,
+  "bell": Bell,
+  "panel-left": PanelLeft,
+  "chevrons-up-down": ChevronsUpDown,
+  "chevrons-down": ChevronsDown,
 };
 
 const VUETIFY_ICONS = {

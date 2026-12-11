@@ -295,8 +295,9 @@ export default {
 
 <style scoped>
 .nudge {
-  border-left: 3px solid #e3e8ef;
-  padding-left: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background-color: var(--surface-2);
   max-width: 560px;
 }
 .nudge-text {

@@ -452,9 +452,8 @@ export default {
   word-break: break-word;
 }
 .internal-tag {
-  font-weight: 700;
-  text-transform: uppercase;
-  font-size: 0.65rem;
+  font-weight: 600;
+  font-size: 0.7rem;
   color: #8d6e00;
   margin-right: 4px;
 }
