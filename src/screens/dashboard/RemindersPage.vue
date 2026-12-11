@@ -3,85 +3,61 @@
     <ThingsToKnow feature="reminders" />
 
     <!-- HEADER -->
-    <div class="d-flex flex-wrap align-center mb-4">
-      <div class="mr-4 mb-2">
-        <h1 class="text-h6 font-weight-bold grey--text text--darken-4">Reminders</h1>
-        <div class="text-body-2 grey--text text--darken-1">
-          Times WhatsApp customers asked to be contacted, like "message me tomorrow" or "I'll pay by
-          evening", and what the bot sent them.
-        </div>
-      </div>
-      <v-spacer />
-      <v-btn v-if="canManageSettings" text color="primary" class="mb-2" to="/dashboard/bot-profile?tab=advanced">
-        <v-icon left size="16">$settings</v-icon>
+    <PageHeader
+      title="Reminders"
+      subtitle="When WhatsApp customers ask to hear back later (“message me tomorrow”, “I'll pay by evening”) and what the bot sent them."
+    >
+      <v-btn v-if="canManageSettings" outlined small to="/dashboard/bot-profile?tab=advanced">
+        <v-icon left size="14">$settings</v-icon>
         Settings
       </v-btn>
-      <v-btn text color="primary" class="mb-2" :loading="loading" @click="load">
-        <v-icon left size="16">$refresh-cw</v-icon>
+      <v-btn outlined small :loading="loading" @click="load">
+        <v-icon left size="14">$refresh-cw</v-icon>
         Refresh
       </v-btn>
-    </div>
+    </PageHeader>
 
-    <!-- COUNTS (whole period; click to filter) -->
-    <div class="d-flex flex-wrap mb-3">
-      <v-chip
-        v-for="c in countChips"
-        :key="c.value"
-        small
-        label
-        :outlined="filters.status !== c.value"
-        :color="filters.status === c.value ? 'primary' : 'grey darken-1'"
-        :text-color="filters.status === c.value ? 'white' : undefined"
-        class="mr-2 mb-2 font-weight-medium"
-        @click="toggleStatus(c.value)"
-      >
-        {{ c.label }}: {{ c.count }}
-      </v-chip>
-      <v-chip
-        v-if="counts.replied"
-        small
-        label
-        outlined
-        color="success"
-        class="mr-2 mb-2 font-weight-medium"
-        title="Customers who replied after a reminder was sent"
-      >
-        Replied: {{ counts.replied }}
-      </v-chip>
-    </div>
+    <!-- FILTER BAR: status tabs with counts (whole period), period, replied -->
+    <div class="bar">
+      <div class="tabs" role="tablist" aria-label="Status">
+        <button
+          v-for="t in statusTabs"
+          :key="t.value || 'all'"
+          type="button"
+          role="tab"
+          :aria-selected="String(filters.status === t.value)"
+          class="tab"
+          :class="{ 'tab--on': filters.status === t.value }"
+          @click="setStatus(t.value)"
+        >
+          {{ t.label }}
+          <span class="tab__count tabular">{{ t.count }}</span>
+        </button>
+      </div>
 
-    <!-- FILTERS -->
-    <v-row dense class="mb-2">
-      <v-col cols="12" sm="6" md="4">
-        <v-select
-          v-model="filters.status"
-          :items="statusItems"
-          label="Status"
-          outlined
-          dense
-          clearable
-          hide-details
-          @change="applyFilters"
-        />
-      </v-col>
-      <v-col cols="12" sm="6" md="4">
+      <div class="bar__right">
+        <span v-if="counts.replied" class="replied" title="Customers who replied after a reminder was sent">
+          <v-icon size="14">$message-circle-reply</v-icon>
+          {{ counts.replied }} replied
+        </span>
         <v-select
           v-model="filters.days"
           :items="DAY_CHOICES"
-          label="Period"
+          aria-label="Period"
           outlined
           dense
           hide-details
+          class="period"
           @change="applyFilters"
         />
-      </v-col>
-    </v-row>
+      </div>
+    </div>
 
-    <v-alert v-if="error" type="error" text rounded="lg">{{ error }}</v-alert>
+    <v-alert v-if="error" type="error" text>{{ error }}</v-alert>
 
-    <v-card outlined rounded="lg">
-      <v-data-table
-        :headers="headers"
+    <!-- LIST -->
+    <v-card outlined class="list">
+      <v-data-iterator
         :items="items"
         :loading="loading"
         :server-items-length="total"
@@ -89,95 +65,106 @@
         :footer-props="{ 'items-per-page-options': [20, 50, 100] }"
         item-key="_id"
         disable-sort
-        class="reminder-table"
       >
+        <template #loading>
+          <div class="pa-4">
+            <v-skeleton-loader v-for="n in 4" :key="n" type="list-item-three-line" />
+          </div>
+        </template>
+
         <template #no-data>
-          <div class="py-8 text-body-2 grey--text text--darken-1">
-            No reminders in this period.
-            <template v-if="canManageSettings">
-              The bot sets reminders once they're switched on in
-              <router-link to="/dashboard/bot-profile?tab=advanced">Bot behaviour → Advanced</router-link>.
-            </template>
-          </div>
-        </template>
-
-        <template #[`item.due`]="{ item }">
-          <div class="text-body-2 text-no-wrap">{{ formatDue(item.dueAt) }}</div>
-          <div v-if="item.sentAt" class="text-caption grey--text text--darken-1 text-no-wrap">
-            Sent {{ formatDue(item.sentAt) }}
-          </div>
-          <v-chip
-            v-if="item.sentEarly"
-            x-small
-            label
-            color="amber lighten-5"
-            text-color="amber darken-4"
-            class="font-weight-bold mt-1"
-            title="The time they asked for was after WhatsApp's 24-hour window, so it went out before the window closed, as an early heads-up"
+          <EmptyState
+            icon="$alarm-clock"
+            :title="filters.status ? 'No reminders with this status' : 'No reminders in this period'"
+            :text="
+              canManageSettings
+                ? 'The bot sets reminders once they are switched on in Bot behaviour → Advanced.'
+                : 'Reminders the bot sets for WhatsApp customers show up here.'
+            "
           >
-            Sent early
-          </v-chip>
+            <v-btn v-if="filters.status" outlined small @click="setStatus(null)">Show all</v-btn>
+            <v-btn
+              v-else-if="canManageSettings"
+              outlined
+              small
+              to="/dashboard/bot-profile?tab=advanced"
+            >
+              Open settings
+            </v-btn>
+          </EmptyState>
         </template>
 
-        <template #[`item.customer`]="{ item }">
-          <div class="text-body-2 text-no-wrap">{{ item.phone ? formatPhone(item.phone) : "Not known" }}</div>
-          <v-btn
-            x-small
-            text
-            color="primary"
-            class="px-0"
-            :to="`/dashboard/chat/${encodeURIComponent(item.chatId)}`"
-          >
-            Open chat
-          </v-btn>
-        </template>
+        <template #default="{ items: rows }">
+          <div role="list">
+            <article v-for="item in rows" :key="item._id" class="rem" role="listitem">
+              <!-- When -->
+              <div class="rem__when">
+                <div class="rem__due tabular">{{ formatDue(item.dueAt) }}</div>
+                <div v-if="item.sentAt" class="muted text-no-wrap">Sent {{ formatDue(item.sentAt) }}</div>
+                <span
+                  v-if="item.sentEarly"
+                  class="pill pill--warn mt-1"
+                  title="The time they asked for was after WhatsApp's 24-hour window, so it went out before the window closed, as an early heads-up"
+                  >Sent early</span
+                >
+              </div>
 
-        <template #[`item.about`]="{ item }">
-          <div class="d-flex align-center flex-wrap">
-            <span class="text-body-2 font-weight-medium grey--text text--darken-4 mr-2">{{ item.about || "—" }}</span>
-            <v-chip v-if="item.kind" x-small label outlined class="mr-1">{{ kindLabel(item.kind) }}</v-chip>
-          </div>
-          <div v-if="item.customerText" class="text-caption grey--text text--darken-2 mt-1 quote">
-            “{{ item.customerText }}”
-          </div>
-          <div v-if="item.text" class="sent-text text-body-2 mt-2">
-            <div class="text-caption font-weight-bold grey--text text--darken-1">What the bot sent</div>
-            {{ item.text }}
-          </div>
-        </template>
+              <!-- What -->
+              <div class="rem__what">
+                <div class="rem__about">
+                  <span class="rem__title">{{ item.about || "Reminder" }}</span>
+                  <span v-if="item.kind" class="pill pill--muted">{{ kindLabel(item.kind) }}</span>
+                </div>
+                <div class="rem__customer muted">
+                  <v-icon size="13">$whatsapp</v-icon>
+                  {{ item.phone ? formatPhone(item.phone) : "Number not known" }}
+                </div>
+                <div v-if="item.customerText" class="quote">“{{ item.customerText }}”</div>
+                <div v-if="item.text" class="sent-text">
+                  <div class="sent-text__label">What the bot sent</div>
+                  {{ item.text }}
+                </div>
+              </div>
 
-        <template #[`item.status`]="{ item }">
-          <v-chip x-small label :color="reminderStatus(item.status).color" text-color="white" class="font-weight-bold">
-            {{ reminderStatus(item.status).label }}
-          </v-chip>
-          <div v-if="reasonLabel(item)" class="text-caption grey--text text--darken-1 mt-1 reason">
-            {{ reasonLabel(item) }}
-          </div>
-          <div v-if="item.repliedAt" class="text-caption success--text mt-1 text-no-wrap">
-            <v-icon size="12" color="success">$check</v-icon>
-            Replied {{ formatDue(item.repliedAt) }}
+              <!-- Status + actions -->
+              <div class="rem__side">
+                <span class="pill" :class="`pill--${statusTone(item.status)}`">
+                  {{ reminderStatus(item.status).label }}
+                </span>
+                <div v-if="reasonLabel(item)" class="reason muted">{{ reasonLabel(item) }}</div>
+                <div v-if="item.repliedAt" class="rem__replied">
+                  <v-icon size="12">$check</v-icon>
+                  Replied {{ formatDue(item.repliedAt) }}
+                </div>
+                <div class="rem__actions">
+                  <v-btn small text :to="`/dashboard/chat/${encodeURIComponent(item.chatId)}`">
+                    Open chat
+                    <v-icon right size="14">$arrow-right</v-icon>
+                  </v-btn>
+                  <v-btn
+                    v-if="item.status === 'scheduled' && canReply"
+                    small
+                    text
+                    color="error"
+                    :loading="cancelling === item._id"
+                    @click="cancel(item)"
+                  >
+                    Cancel
+                  </v-btn>
+                </div>
+              </div>
+            </article>
           </div>
         </template>
-
-        <template #[`item.actions`]="{ item }">
-          <v-btn
-            v-if="item.status === 'scheduled' && canReply"
-            small
-            text
-            color="error"
-            :loading="cancelling === item._id"
-            @click="cancel(item)"
-          >
-            Cancel
-          </v-btn>
-        </template>
-      </v-data-table>
+      </v-data-iterator>
     </v-card>
   </div>
 </template>
 
 <script>
 import ThingsToKnow from "@/components/ThingsToKnow.vue";
+import PageHeader from "@/components/ui/PageHeader.vue";
+import EmptyState from "@/components/ui/EmptyState.vue";
 import { apiError, can, loadMyPermissions } from "@/utils/knowledge";
 import { formatPhone } from "@/utils/identity";
 import {
@@ -197,6 +184,16 @@ const DAY_CHOICES = [
   { value: 90, text: "Last 90 days" },
 ];
 
+// Badge colour per status (pill classes in the styles below)
+const STATUS_TONE = {
+  scheduled: "info",
+  sent: "good",
+  skipped: "muted",
+  cancelled: "muted",
+  expired: "warn",
+  failed: "bad",
+};
+
 const fromQuery = (q) => ({
   status: REMINDER_STATUS[q.status] ? q.status : null,
   days: DAY_CHOICES.some((d) => d.value === Number(q.days)) ? Number(q.days) : 7,
@@ -205,7 +202,7 @@ const fromQuery = (q) => ({
 export default {
   name: "RemindersPage",
 
-  components: { ThingsToKnow },
+  components: { ThingsToKnow, PageHeader, EmptyState },
 
   data() {
     return {
@@ -219,26 +216,19 @@ export default {
       cancelling: null,
       filters: fromQuery(this.$route.query),
       options: { page: 1, itemsPerPage: 20 },
-      headers: [
-        { text: "Due", value: "due", width: 170 },
-        { text: "Customer", value: "customer", width: 170 },
-        { text: "About", value: "about" },
-        { text: "Status", value: "status", width: 230 },
-        { text: "", value: "actions", align: "end", width: 90 },
-      ],
     };
   },
 
   computed: {
-    statusItems() {
-      return Object.entries(REMINDER_STATUS).map(([value, s]) => ({ value, text: s.label }));
-    },
-    countChips() {
-      return Object.entries(REMINDER_STATUS).map(([value, s]) => ({
+    // "All" plus one tab per status, with its count for the whole period
+    statusTabs() {
+      const tabs = Object.entries(REMINDER_STATUS).map(([value, s]) => ({
         value,
-        label: value === "expired" ? "Couldn't send" : s.label,
+        label: value === "skipped" ? "Not needed" : s.label,
         count: this.counts[value] || 0,
       }));
+      const all = tabs.reduce((sum, t) => sum + t.count, 0);
+      return [{ value: null, label: "All", count: all }, ...tabs];
     },
     canManageSettings() {
       return can(this.perms || [], "settings:manage");
@@ -270,8 +260,13 @@ export default {
     reasonLabel,
     reminderStatus,
 
-    toggleStatus(value) {
-      this.filters.status = this.filters.status === value ? null : value;
+    statusTone(status) {
+      return STATUS_TONE[status] || "muted";
+    },
+
+    setStatus(value) {
+      if (this.filters.status === value) return;
+      this.filters.status = value;
       this.applyFilters();
     },
 
@@ -322,20 +317,269 @@ export default {
 </script>
 
 <style scoped>
-.quote,
-.sent-text,
+/* Filter bar */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  max-width: 100%;
+  padding: 4px;
+  overflow-x: auto;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-2);
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  color: var(--text-3);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab--on {
+  background-color: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.tab__count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background-color: var(--border);
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.tab--on .tab__count {
+  background-color: var(--accent-fill);
+  color: var(--accent-contrast);
+}
+
+.bar__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.replied {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--success-text);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.replied .v-icon {
+  color: inherit !important;
+}
+
+.period {
+  width: 170px;
+  flex: 0 0 170px;
+}
+
+/* List */
+.list {
+  overflow: hidden;
+}
+
+.rem {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 220px;
+  gap: 8px 24px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.rem:last-child {
+  border-bottom: 0;
+}
+
+.rem__due {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.rem__about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.rem__title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.rem__customer {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.rem__customer .v-icon {
+  color: var(--success) !important;
+}
+
+.quote {
+  margin-top: 8px;
+  color: var(--text-2);
+  font-size: 14px;
+  font-style: italic;
+  white-space: pre-wrap;
+}
+
+.sent-text {
+  max-width: 600px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background-color: var(--surface-2);
+  color: var(--text);
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+
+.sent-text__label {
+  margin-bottom: 2px;
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 500;
+  font-style: normal;
+}
+
+.rem__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
 .reason {
   white-space: pre-wrap;
-  max-width: 520px;
 }
-.sent-text {
-  padding: 8px 12px;
-  border-radius: var(--radius);
+
+.rem__replied {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--success-text);
+  font-size: 13px;
+}
+
+.rem__replied .v-icon {
+  color: inherit !important;
+}
+
+.rem__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0 0 -12px;
+}
+
+/* Pills */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.pill--good {
+  background-color: var(--success-soft);
+  color: var(--success-text);
+}
+
+.pill--warn {
+  background-color: var(--warning-soft);
+  color: var(--warning-text);
+}
+
+.pill--bad {
+  background-color: var(--error-soft);
+  color: var(--error-text);
+}
+
+.pill--info {
+  background-color: var(--info-soft);
+  color: var(--info-text);
+}
+
+.pill--muted {
   background-color: var(--surface-2);
+  color: var(--text-2);
 }
-.reminder-table >>> td {
-  vertical-align: top;
-  padding-top: 10px !important;
-  padding-bottom: 10px !important;
+
+/* Footer (paging) */
+.list ::v-deep .v-data-footer {
+  padding: 4px 12px;
+}
+
+@media (max-width: 959px) {
+  .rem {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 16px;
+  }
+  .rem__when {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+  }
+}
+
+@media (max-width: 599px) {
+  .bar__right {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .period {
+    width: 160px;
+    flex-basis: 160px;
+  }
 }
 </style>
