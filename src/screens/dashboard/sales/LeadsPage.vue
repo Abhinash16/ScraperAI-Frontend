@@ -453,8 +453,8 @@ export default {
 }
 
 .score--hot {
-  background-color: rgba(234, 88, 12, 0.12);
-  color: #c2410c;
+  background-color: var(--orange-soft);
+  color: var(--orange-text);
 }
 
 .score--warm {
@@ -467,10 +467,6 @@ export default {
   color: var(--text-3);
 }
 
-.theme--dark .score--hot {
-  background-color: rgba(251, 146, 60, 0.16);
-  color: #fdba74;
-}
 
 .score__flame {
   position: absolute;
@@ -479,7 +475,7 @@ export default {
   padding: 2px;
   border-radius: 50%;
   background-color: var(--surface);
-  color: #ea580c !important;
+  color: var(--orange) !important;
   box-shadow: 0 0 0 1px var(--border);
 }
 
@@ -612,14 +608,10 @@ export default {
 }
 
 .pill.tone--violet {
-  background-color: rgba(124, 58, 237, 0.1);
-  color: #6d28d9;
+  background-color: var(--violet-soft);
+  color: var(--violet-text);
 }
 
-.theme--dark .pill.tone--violet {
-  background-color: rgba(167, 139, 250, 0.16);
-  color: #c4b5fd;
-}
 
 .pill.tone--muted {
   background-color: var(--surface-2);
@@ -639,7 +631,7 @@ export default {
 }
 
 .stage__dot.tone--violet {
-  background-color: #7c3aed;
+  background-color: var(--violet);
 }
 
 .stage__dot.tone--muted {

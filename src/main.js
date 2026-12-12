@@ -5,7 +5,9 @@ import router from "./router";
 import VueMoment from "vue-moment";
 import { initializeAuth } from "./utils/initAuth";
 import { applyTheme } from "./utils/theme";
-import "@fontsource-variable/inter";
+// DESIGN.md fonts: DM Sans (interface), Montserrat 400 (display)
+import "@fontsource-variable/dm-sans";
+import "@fontsource/montserrat/400.css";
 import "./styles/tokens.css";
 import "./styles/app.css";
 import "./styles/dark.css";

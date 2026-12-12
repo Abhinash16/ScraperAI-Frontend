@@ -694,14 +694,10 @@ export default {
 }
 
 .tone--orange {
-  background-color: rgba(234, 88, 12, 0.1);
-  color: #c2410c;
+  background-color: var(--orange-soft);
+  color: var(--orange-text);
 }
 
-.theme--dark .tone--orange {
-  background-color: rgba(251, 146, 60, 0.16);
-  color: #fdba74;
-}
 
 .tone--muted {
   background-color: var(--surface-2);

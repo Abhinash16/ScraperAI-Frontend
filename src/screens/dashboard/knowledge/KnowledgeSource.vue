@@ -1424,8 +1424,8 @@ export default {
 }
 
 .note--orange {
-  background-color: rgba(234, 88, 12, 0.1);
-  color: #c2410c;
+  background-color: var(--orange-soft);
+  color: var(--orange-text);
 }
 
 .note--muted {
@@ -1565,8 +1565,8 @@ export default {
 }
 
 .tone--orange {
-  background-color: rgba(234, 88, 12, 0.1);
-  color: #c2410c;
+  background-color: var(--orange-soft);
+  color: var(--orange-text);
 }
 
 .tone--info {
@@ -1575,8 +1575,8 @@ export default {
 }
 
 .tone--violet {
-  background-color: rgba(124, 58, 237, 0.1);
-  color: #6d28d9;
+  background-color: var(--violet-soft);
+  color: var(--violet-text);
 }
 
 .tone--muted {
@@ -1584,16 +1584,7 @@ export default {
   color: var(--text-2);
 }
 
-.theme--dark .tone--orange,
-.theme--dark .note--orange {
-  background-color: rgba(251, 146, 60, 0.16);
-  color: #fdba74;
-}
 
-.theme--dark .tone--violet {
-  background-color: rgba(167, 139, 250, 0.16);
-  color: #c4b5fd;
-}
 
 /* Clickable rows */
 .items ::v-deep tbody tr {

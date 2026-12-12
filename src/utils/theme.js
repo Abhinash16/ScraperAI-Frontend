@@ -68,18 +68,18 @@ export function applyTheme(theme, path) {
       ...prev,
       theme: { mode: dark ? "dark" : "light" },
       colors: dark
-        ? ["#FAFAFA", "#A1A1AA", "#71717A", "#52525B", "#D4D4D8"]
-        : ["#18181B", "#A1A1AA", "#71717A", "#D4D4D8", "#52525B"],
+        ? ["#8FB0F5", "#858585", "#5C6370", "#B5B8BF", "#3A4250"]
+        : ["#3B6FDF", "#9AA3B2", "#6B7079", "#C3CCD9", "#152443"],
       chart: {
         ...(prev.chart || {}),
         background: "transparent",
-        fontFamily: "Inter Variable, Inter, system-ui, sans-serif",
-        foreColor: dark ? "#8F8F99" : "#71717A",
+        fontFamily: "DM Sans Variable, DM Sans, system-ui, sans-serif",
+        foreColor: dark ? "#8A8A8A" : "#6B7079",
         toolbar: { show: false },
       },
       stroke: { width: 2, curve: "smooth" },
       grid: {
-        borderColor: dark ? "#26262A" : "#E9E9EB",
+        borderColor: dark ? "#1F1F1F" : "#EAE9E9",
         strokeDashArray: 3,
         xaxis: { lines: { show: false } },
       },

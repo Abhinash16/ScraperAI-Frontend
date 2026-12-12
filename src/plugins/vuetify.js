@@ -4,9 +4,10 @@ import { iconValues } from "./icons";
 
 Vue.use(Vuetify);
 
-// Palette: monochrome zinc, near-black as the accent. Change the accent here
-// and in --accent (styles/tokens.css); everything else follows.
-export const ACCENT = "#18181B";
+// Palette from DESIGN.md: cobalt accent over neutral ink. Keep in sync with
+// --accent in styles/tokens.css. (#3B6FDF is DESIGN's #4176E6 deepened a
+// touch so white labels pass WCAG AA.)
+export const ACCENT = "#3B6FDF";
 
 export default new Vuetify({
   icons: {
@@ -19,23 +20,24 @@ export default new Vuetify({
     themes: {
       light: {
         primary: ACCENT,
-        secondary: "#52525B",
+        secondary: "#575757",
         accent: ACCENT,
         success: "#16A34A",
         error: "#DC2626",
         warning: "#D97706",
-        info: "#2563EB",
+        info: "#3B6FDF",
       },
-      // Inverted in dark: near-white accent (filled buttons get dark text)
+      // Dark ("Harness"): light cobalt for text and selection; main buttons
+      // are white pills (styles/app.css)
       dark: {
-        primary: "#FAFAFA",
+        primary: "#8FB0F5",
         // Brand name and other "secondary" text
-        secondary: "#E4E4E7",
-        accent: "#FAFAFA",
+        secondary: "#B5B8BF",
+        accent: "#8FB0F5",
         success: "#4ADE80",
         error: "#F87171",
         warning: "#FBBF24",
-        info: "#60A5FA",
+        info: "#8FB0F5",
       },
     },
   },

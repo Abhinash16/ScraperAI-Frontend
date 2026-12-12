@@ -555,14 +555,10 @@ export default {
 }
 
 .tone--violet {
-  background-color: rgba(124, 58, 237, 0.1);
-  color: #6d28d9;
+  background-color: var(--violet-soft);
+  color: var(--violet-text);
 }
 
-.theme--dark .tone--violet {
-  background-color: rgba(167, 139, 250, 0.16);
-  color: #c4b5fd;
-}
 
 .tone--muted {
   background-color: var(--surface-2);

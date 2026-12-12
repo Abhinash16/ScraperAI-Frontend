@@ -1,30 +1,63 @@
 /*
- * Design tokens. Monochrome: near-black is the accent (primary buttons,
- * active text, focus), everything else is zinc grey. 4px spacing.
- * Light is the default; the dark set applies under Vuetify's .theme--dark
- * (utils/theme.js toggles it). Components read these instead of fixed hex.
+ * Design tokens: the single source for colour, type, radius, spacing and
+ * depth, taken from DESIGN.md (quiet off-white canvas, white cards, DM Sans
+ * interface text, Montserrat display lines, pills, one cobalt accent).
+ *
+ * Cobalt fills only the main action of a screen; it also marks selected
+ * states (current nav item, active tab, focus). Everything else is neutral.
+ * Light is the default; the dark set (DESIGN.md's "Harness" palette) applies
+ * under Vuetify's .theme--dark (utils/theme.js toggles it).
+ *
+ * Component styles read the short names (--text, --surface, --accent…);
+ * the DESIGN.md names (--ds-*) are kept alongside for reference.
  */
 :root {
-  /* Accent: keep in sync with ACCENT in plugins/vuetify.js */
-  --accent: #18181b;
-  --accent-hover: #3f3f46;
-  --accent-fill: #18181b;
+  /* ---- DESIGN.md palette (reference names) ---- */
+  --ds-primary: #4176e6;
+  --ds-primary-tint: #c0d0ee;
+  --ds-headline-navy: #152443;
+  --ds-sky-haze: #becfea;
+  --ds-canvas: #f9f8f8;
+  --ds-surface: #ffffff;
+  --ds-glass: #ebf2f9;
+  --ds-pill-fill: #e9eef7;
+  --ds-ink: #1e232c;
+  --ds-ink-strong: #121c31;
+  --ds-ink-muted: #575757;
+  --ds-ink-soft: #81858c;
+  --ds-hairline: #eae9e9;
+  --ds-pill-border: #c3ccd9;
+  --ds-chip-border: #bac5d6;
+  --ds-button-dark: #17181c;
+
+  /* ---- Accent (cobalt). Keep in sync with plugins/vuetify.js ----
+     The fill is a touch deeper than #4176e6 so white labels pass AA (4.6:1). */
+  --accent: #3b6fdf; /* selected text, icons, links */
+  --accent-hover: #3462c8;
+  --accent-fill: #3b6fdf; /* main action button */
   --accent-contrast: #ffffff;
-  --accent-soft: #f4f4f5;
-  --accent-ring: rgba(24, 24, 27, 0.12);
+  --accent-soft: #eaf0fc; /* selected backgrounds (nav item, tab) */
+  --accent-tint: #c0d0ee; /* active toggle chip (DESIGN button-toggle-active) */
+  --accent-ring: rgba(65, 118, 230, 0.28);
 
-  /* Page behind the frame, the frame, and grey pills inside it */
-  --bg: #f2f2f3;
-  --surface: #ffffff;
-  --surface-2: #f4f4f5;
-  --hover: rgba(24, 24, 27, 0.045);
-  --border: #e9e9eb;
-  --border-strong: #d4d4d8;
+  /* ---- Surfaces ---- */
+  --bg: #f9f8f8; /* canvas: behind the cards */
+  --surface: #ffffff; /* cards, panels, inputs */
+  --surface-2: #edf1f8; /* glass / pill fill: tracks, soft pills, avatars */
+  --glass: rgba(235, 242, 249, 0.72); /* frosted, with backdrop blur */
+  --hover: rgba(21, 36, 67, 0.05);
+  --border: #eae9e9; /* hairline */
+  --border-strong: #c3ccd9; /* pill border, input border */
+  --border-chip: #bac5d6;
 
-  --text: #18181b;
-  --text-2: #52525b;
-  --text-3: #71717a;
+  /* ---- Text ---- */
+  --text: #1e232c; /* ink */
+  --text-strong: #121c31;
+  --text-2: #575757; /* ink muted: secondary text */
+  --text-3: #6b7079; /* hints and labels (ink soft, darkened for AA) */
+  --heading: #152443; /* headline navy: display headings */
 
+  /* ---- Status ---- */
   --success: #16a34a;
   --success-soft: rgba(22, 163, 74, 0.1);
   --success-text: #15803d;
@@ -34,27 +67,50 @@
   --warning: #d97706;
   --warning-soft: rgba(217, 119, 6, 0.1);
   --warning-text: #b45309;
-  --info: #2563eb;
-  --info-soft: rgba(37, 99, 235, 0.08);
-  --info-text: #1d4ed8;
+  --info: #3b6fdf;
+  --info-soft: rgba(65, 118, 230, 0.1);
+  --info-text: #2f5bc0;
+  --violet: #7c3aed;
+  --violet-soft: rgba(124, 58, 237, 0.1);
+  --violet-text: #6d28d9;
+  --orange: #ea580c;
+  --orange-soft: rgba(234, 88, 12, 0.1);
+  --orange-text: #c2410c;
 
-  --radius-sm: 6px;
-  --radius: 10px;
-  --radius-lg: 16px;
-  --radius-pill: 999px;
+  /* ---- Type ---- */
+  --font-sans: "DM Sans Variable", "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, sans-serif;
+  --font-display: Montserrat, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
 
-  --shadow-pop: 0 8px 24px rgba(24, 24, 27, 0.08), 0 1px 2px rgba(24, 24, 27, 0.04);
+  /* ---- Radius (DESIGN.md scale) ---- */
+  --radius-sm: 10px; /* code panels, small boxes */
+  --radius: 12px; /* inputs, menus, tags */
+  --radius-lg: 16px; /* cards */
+  --radius-chip: 18px; /* toggle chips */
+  --radius-xl: 24px; /* dialogs, glass panels */
+  --radius-pill: 100px; /* every button, tabs */
 
+  /* ---- Depth (DESIGN.md levels) ---- */
+  --shadow-1: 0 1px 3px rgba(0, 0, 0, 0.08); /* selected segment */
+  --shadow-3: 0 4px 12px rgba(0, 0, 0, 0.08); /* floating cards */
+  --shadow-pop: 0 12px 32px rgba(21, 36, 67, 0.1), 0 1px 3px rgba(0, 0, 0, 0.06); /* menus, dialogs */
+  --blur: 12px;
+
+  /* ---- Spacing (8px base, 4 and 12 steps) ---- */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-6: 24px;
   --space-8: 32px;
+  --space-12: 48px;
 
+  /* ---- Motion ---- */
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
   --duration: 160ms;
 
+  /* ---- Layout ---- */
   --rail-width: 56px;
   /* Thin gap between the rail card and the main card */
   --rail-gap: 2px;
@@ -64,25 +120,30 @@
   --content-max: 1440px;
 }
 
-/* Dark: true dark greys, not black */
+/* Dark: DESIGN.md's Harness palette (near-black canvas, white main pills) */
 .theme--dark {
-  --accent: #fafafa;
-  --accent-hover: #e4e4e7;
-  --accent-fill: #fafafa;
-  --accent-contrast: #18181b;
-  --accent-soft: #232326;
-  --accent-ring: rgba(255, 255, 255, 0.18);
+  --accent: #8fb0f5;
+  --accent-hover: #f0f0f0;
+  --accent-fill: #ffffff; /* main action: white pill, never a cobalt fill */
+  --accent-contrast: #0a0a0a;
+  --accent-soft: rgba(65, 118, 230, 0.18);
+  --accent-tint: rgba(65, 118, 230, 0.28);
+  --accent-ring: rgba(143, 176, 245, 0.45);
 
-  --bg: #0b0b0c;
-  --surface: #151517;
-  --surface-2: #1f1f22;
+  --bg: #0a0a0a;
+  --surface: #0f0f0f;
+  --surface-2: #1a1f28;
+  --glass: rgba(30, 41, 58, 0.6);
   --hover: rgba(255, 255, 255, 0.05);
-  --border: #26262a;
-  --border-strong: #3a3a40;
+  --border: #1f1f1f;
+  --border-strong: #2e3542;
+  --border-chip: #36404f;
 
-  --text: #fafafa;
-  --text-2: #b4b4bb;
-  --text-3: #8f8f99;
+  --text: #ffffff;
+  --text-strong: #ffffff;
+  --text-2: #b5b8bf;
+  --text-3: #8a8a8a;
+  --heading: #ffffff;
 
   --success-soft: rgba(74, 222, 128, 0.12);
   --success-text: #86efac;
@@ -90,8 +151,15 @@
   --error-text: #fca5a5;
   --warning-soft: rgba(251, 191, 36, 0.12);
   --warning-text: #fcd34d;
-  --info-soft: rgba(96, 165, 250, 0.12);
-  --info-text: #93c5fd;
+  --info: #8fb0f5;
+  --info-soft: rgba(65, 118, 230, 0.18);
+  --info-text: #a9c2f7;
+  --violet-soft: rgba(167, 139, 250, 0.16);
+  --violet-text: #c4b5fd;
+  --orange-soft: rgba(251, 146, 60, 0.16);
+  --orange-text: #fdba74;
 
-  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --shadow-1: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-3: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-pop: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 24px 72px rgba(0, 0, 0, 0.5);
 }
