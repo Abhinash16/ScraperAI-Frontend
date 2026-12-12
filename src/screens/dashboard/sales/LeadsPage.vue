@@ -138,6 +138,17 @@
               <div class="lead__main">
                 <div class="lead__top">
                   <span class="lead__name tabular">{{ item.phone || "Number not known" }}</span>
+                  <v-btn
+                    v-if="item.phone"
+                    icon
+                    x-small
+                    class="lead__copy"
+                    :aria-label="`Copy ${item.phone}`"
+                    :title="copiedId === item._id ? 'Copied' : 'Copy number'"
+                    @click="copyPhone(item)"
+                  >
+                    <v-icon size="14">{{ copiedId === item._id ? "$check" : "$copy" }}</v-icon>
+                  </v-btn>
                   <span class="pill" :class="`tone--${stageTone(item.lead && item.lead.stage)}`">
                     {{ stage(item).label }}
                   </span>
@@ -164,7 +175,7 @@
 
               <!-- When + open -->
               <div class="lead__side">
-                <div class="tabular text-no-wrap">{{ formatDate(item.lastActivityAt) }}</div>
+                <div class="lead__date tabular text-no-wrap">{{ activityDate(item.lastActivityAt) }}</div>
                 <div class="lead__state muted">
                   <span class="dot" :class="item.open ? 'dot--on' : ''" />
                   {{ item.open ? "Ongoing" : "Ended" }}
@@ -235,6 +246,8 @@ export default {
 
   data() {
     return {
+      // Lead whose number was just copied (shows a tick for a moment)
+      copiedId: null,
       DAY_CHOICES,
       SCORE_CHOICES,
       items: [],
@@ -279,6 +292,31 @@ export default {
   },
 
   methods: {
+    // Last activity as "12 Dec 2026, 1:42 PM"
+    activityDate(value) {
+      if (!value) return "—";
+      const d = new Date(value);
+      const date = d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+      const time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
+      return `${date}, ${time}`;
+    },
+
+    async copyPhone(item) {
+      try {
+        // Copy the local number: drop the India code (+91 / 91) in front
+        const digits = String(item.phone).replace(/[^\d]/g, "");
+        const local = digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits;
+        await navigator.clipboard.writeText(local || item.phone);
+        this.copiedId = item._id;
+        this.$toast.success("Number copied");
+        setTimeout(() => {
+          if (this.copiedId === item._id) this.copiedId = null;
+        }, 1500);
+      } catch (e) {
+        this.$toast.error("Couldn't copy the number");
+      }
+    },
+
     channelInfo,
     formatDate,
     formatMoney,
@@ -487,6 +525,11 @@ export default {
   gap: 8px;
 }
 
+.lead__copy {
+  margin-left: -4px;
+  color: var(--text-3) !important;
+}
+
 .lead__name {
   font-size: 15px;
   font-weight: 600;
@@ -550,6 +593,11 @@ export default {
 }
 
 /* When + open */
+.lead__date {
+  color: var(--text);
+  font-weight: 500;
+}
+
 .lead__side {
   display: flex;
   flex-direction: column;
