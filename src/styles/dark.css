@@ -531,8 +531,6 @@
 .theme--dark.v-application .sections,
 .theme--dark.v-application .section,
 .theme--dark.v-application .list-box,
-.theme--dark.v-application .import-tabs,
-.theme--dark.v-application .drawer-tabs,
 .theme--dark.v-application .conv-divider::after,
 .theme--dark.v-application .item-body .evidence-extra {
   border-color: rgba(255, 255, 255, 0.12) !important;

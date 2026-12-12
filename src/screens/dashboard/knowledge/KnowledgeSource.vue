@@ -1,15 +1,9 @@
 <template>
   <div>
-    <v-btn
-      text
-      small
-      color="grey darken-2"
-      class="mb-3 px-2"
-      to="/dashboard/knowledge"
-    >
-      <v-icon left size="16">$arrow-left</v-icon>
+    <router-link to="/dashboard/knowledge" class="back">
+      <v-icon size="16">$arrow-left</v-icon>
       All sources
-    </v-btn>
+    </router-link>
 
     <!-- LOADING / ERROR -->
     <v-alert
@@ -40,176 +34,110 @@
 
     <template v-else>
       <!-- HEADER -->
-      <v-card outlined rounded="lg" class="mb-4">
-        <div class="d-flex flex-wrap align-start pa-5">
-          <v-avatar
-            size="48"
-            tile
-            class="rounded-lg mr-4 mb-2 flex-shrink-0"
-            :color="`${type.color} lighten-5`"
-          >
-            <v-icon :color="type.color" size="24">{{ type.icon }}</v-icon>
-          </v-avatar>
-
-          <div class="flex-grow-1 mr-4 mb-2 overflow-hidden">
-            <div class="d-flex flex-wrap align-center">
-              <h1
-                class="text-h6 font-weight-bold grey--text text--darken-4 text-break mr-2"
-              >
-                {{ source.name }}
-              </h1>
-              <v-chip
-                v-for="chip in stateChips"
-                :key="chip.label"
-                x-small
-                label
-                :outlined="chip.outlined"
-                :color="chip.color"
-                :text-color="chip.outlined ? undefined : 'white'"
-                class="font-weight-bold mr-1 my-1"
-              >
-                {{ chip.label }}
-              </v-chip>
-            </div>
-            <div class="text-body-2 grey--text text--darken-1 text-break">
-              {{ type.label }}
-              <template v-if="source.config && source.config.rootUrl">
-                · {{ source.config.rootUrl }}
-              </template>
-            </div>
+      <header class="head">
+        <span class="head__icon">
+          <v-icon :color="type.color" size="24">{{ type.icon }}</v-icon>
+        </span>
+        <div class="head__text">
+          <div class="head__title-row">
+            <h1 class="head__title text-break">{{ source.name }}</h1>
+            <span
+              v-for="chip in stateChips"
+              :key="chip.label"
+              class="pill"
+              :class="`tone--${colorTone(chip.color)}`"
+            >
+              <span v-if="chip.label === 'Live'" class="pill__dot" />
+              {{ chip.label }}
+            </span>
           </div>
-
-          <div class="d-flex flex-wrap align-center mb-2">
-            <v-btn
-              v-if="can(perms, 'knowledge:publish')"
-              small
-              outlined
-              color="grey darken-2"
-              class="mr-2 my-1"
-              :loading="sourceBusy === 'pause'"
-              @click="togglePause"
-            >
-              <v-icon left size="14">{{ paused ? "$play" : "$pause" }}</v-icon>
-              {{ paused ? "Resume" : "Pause" }}
-            </v-btn>
-            <v-btn
-              v-if="can(perms, 'knowledge:write')"
-              small
-              outlined
-              color="grey darken-2"
-              class="mr-2 my-1"
-              @click="openSettings"
-            >
-              <v-icon left size="14">$pencil</v-icon>
-              Settings
-            </v-btn>
-            <v-btn
-              v-if="can(perms, 'knowledge:delete')"
-              small
-              outlined
-              color="error"
-              class="my-1"
-              @click="confirmDelete = true"
-            >
-              <v-icon left size="14">$trash-2</v-icon>
-              Delete
-            </v-btn>
+          <div class="head__meta text-break">
+            {{ type.label }}
+            <template v-if="source.config && source.config.rootUrl"> · {{ source.config.rootUrl }}</template>
           </div>
         </div>
-
-        <v-divider />
-
-        <v-row no-gutters>
-          <v-col v-for="(s, i) in headerStats" :key="s.label" cols="4">
-            <div class="d-flex">
-              <v-divider v-if="i > 0" vertical />
-              <div class="flex-grow-1 px-5 py-3">
-                <div class="text-h6 font-weight-bold grey--text text--darken-4">
-                  {{ s.value }}
-                </div>
-                <div class="text-caption grey--text text--darken-1">
-                  {{ s.label }}
-                </div>
-              </div>
-            </div>
-          </v-col>
-        </v-row>
-        <v-progress-linear
-          :value="publishedPercent"
-          color="success"
-          background-color="grey lighten-3"
-          height="4"
-          :aria-label="`${publishedPercent}% published`"
-        />
-      </v-card>
-
-      <!-- STATE NOTES -->
-      <v-alert
-        v-if="source.stage === 'staging'"
-        text
-        dense
-        color="deep-orange"
-        rounded="lg"
-        class="text-body-2 py-3"
-      >
-        <template #prepend>
-          <v-icon color="deep-orange" size="18" class="mr-3"
-            >$flask-conical</v-icon
-          >
-        </template>
-        <span class="grey--text text--darken-3">
-          Part of your new setup: built and tested, but customers can't see it
-          until you switch over in
-          <router-link to="/dashboard/setup">Setup</router-link>.
-        </span>
-      </v-alert>
-      <v-alert
-        v-else-if="source.retiring"
-        text
-        dense
-        color="blue-grey"
-        rounded="lg"
-        class="text-body-2 py-3"
-      >
-        <template #prepend>
-          <v-icon color="blue-grey" size="18" class="mr-3">$info</v-icon>
-        </template>
-        <span class="grey--text text--darken-3">
-          Still answering customers, but your new setup replaces it: switching
-          over deletes this source.
-        </span>
-      </v-alert>
-      <v-alert
-        v-if="paused"
-        text
-        dense
-        color="amber darken-3"
-        rounded="lg"
-        class="text-body-2 py-3"
-      >
-        <template #prepend>
-          <v-icon color="amber darken-3" size="18" class="mr-3">$pause</v-icon>
-        </template>
-        <div class="d-flex align-center flex-wrap">
-          <span class="grey--text text--darken-3 mr-4">
-            This source is paused, so the bot doesn't use any of it. Nothing has
-            been deleted.
-          </span>
-          <v-spacer />
+        <div class="head__actions">
           <v-btn
             v-if="can(perms, 'knowledge:publish')"
             small
-            depressed
-            color="amber darken-3"
-            class="white--text my-1"
+            outlined
             :loading="sourceBusy === 'pause'"
             @click="togglePause"
           >
-            <v-icon left size="14">$play</v-icon>
-            Resume
+            <v-icon left size="14">{{ paused ? "$play" : "$pause" }}</v-icon>
+            {{ paused ? "Resume" : "Pause" }}
+          </v-btn>
+          <v-btn v-if="can(perms, 'knowledge:write')" small outlined @click="openSettings">
+            <v-icon left size="14">$settings</v-icon>
+            Settings
+          </v-btn>
+          <v-btn
+            v-if="can(perms, 'knowledge:delete')"
+            small
+            text
+            class="head__delete"
+            @click="confirmDelete = true"
+          >
+            <v-icon left size="14">$trash-2</v-icon>
+            Delete
           </v-btn>
         </div>
-      </v-alert>
+      </header>
+
+      <!-- STATS: one line + published bar -->
+      <div class="stats">
+        <div class="stats__line tabular">
+          <template v-for="(s, i) in headerStats">
+            <span v-if="i > 0" :key="`sep-${s.label}`" class="stats__sep">·</span>
+            <span :key="s.label">
+              <strong>{{ s.value.toLocaleString() }}</strong> {{ s.label.toLowerCase() }}
+            </span>
+          </template>
+          <span class="muted ml-auto">{{ publishedPercent }}% published</span>
+        </div>
+        <div
+          class="bar"
+          role="progressbar"
+          :aria-valuenow="publishedPercent"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          :aria-label="`${publishedPercent}% published`"
+        >
+          <span :style="{ width: `${publishedPercent}%` }" />
+        </div>
+      </div>
+
+      <!-- STATE NOTES -->
+      <div v-if="source.stage === 'staging'" class="note note--orange">
+        <v-icon size="18" class="note__icon">$flask-conical</v-icon>
+        <span class="note__text">
+          Part of your new setup: built and tested, but customers can't see it until you switch over in
+          <router-link to="/dashboard/setup">Setup</router-link>.
+        </span>
+      </div>
+      <div v-else-if="source.retiring" class="note note--muted">
+        <v-icon size="18" class="note__icon">$info</v-icon>
+        <span class="note__text">
+          Still answering customers, but your new setup replaces it: switching over deletes this source.
+        </span>
+      </div>
+      <div v-if="paused" class="note note--warn">
+        <v-icon size="18" class="note__icon">$pause</v-icon>
+        <span class="note__text">
+          This source is paused, so the bot doesn't use any of it. Nothing has been deleted.
+        </span>
+        <v-btn
+          v-if="can(perms, 'knowledge:publish')"
+          small
+          outlined
+          class="note__btn"
+          :loading="sourceBusy === 'pause'"
+          @click="togglePause"
+        >
+          <v-icon left size="14">$play</v-icon>
+          Resume
+        </v-btn>
+      </div>
 
       <ThingsToKnow v-if="faqSource" feature="faqs" />
 
@@ -237,38 +165,20 @@
       />
 
       <!-- ITEMS -->
-      <v-card outlined rounded="lg">
-        <div class="d-flex flex-wrap align-center px-5 pt-4 pb-2">
+      <v-card outlined class="items">
+        <div class="items__head">
           <div class="mr-4 my-1">
-            <span
-              class="text-subtitle-1 font-weight-bold grey--text text--darken-4"
-            >
-              {{ itemNoun }}
-            </span>
-            <span class="text-body-2 grey--text text--darken-1 ml-1"
-              >({{ total }})</span
-            >
+            <h2 class="section-title d-inline">{{ itemNoun }}</h2>
+            <span class="count tabular">{{ total.toLocaleString() }}</span>
           </div>
           <v-spacer />
           <template v-if="can(perms, 'knowledge:write')">
             <template v-if="source.type === 'faq'">
-              <v-btn
-                small
-                text
-                color="grey darken-2"
-                class="my-1"
-                @click="extractOpen = true"
-              >
+              <v-btn small text class="my-1" @click="extractOpen = true">
                 <v-icon left size="14">$wand-sparkles</v-icon>
                 Suggest from website
               </v-btn>
-              <v-btn
-                small
-                text
-                color="grey darken-2"
-                class="my-1"
-                @click="faqImportOpen = true"
-              >
+              <v-btn small text class="my-1" @click="faqImportOpen = true">
                 <v-icon left size="14">$file-spreadsheet</v-icon>
                 Import CSV
               </v-btn>
@@ -300,17 +210,21 @@
 
         <!-- Filters -->
         <v-row dense align="center" class="px-4 pb-3">
-          <v-col cols="12" lg="auto" class="overflow-x-auto">
-            <v-btn-toggle
-              v-model="statusFilter"
-              mandatory
-              dense
-              color="primary"
-            >
-              <v-btn v-for="f in FILTERS" :key="f.value" :value="f.value" small>
+          <v-col cols="12" lg="auto">
+            <div class="tabs" role="tablist" aria-label="Status">
+              <button
+                v-for="f in FILTERS"
+                :key="f.value"
+                type="button"
+                role="tab"
+                :aria-selected="String(statusFilter === f.value)"
+                class="tab"
+                :class="{ 'tab--on': statusFilter === f.value }"
+                @click="statusFilter = f.value"
+              >
                 {{ f.label }}
-              </v-btn>
-            </v-btn-toggle>
+              </button>
+            </div>
           </v-col>
           <v-spacer />
           <v-col
@@ -323,6 +237,7 @@
               :placeholder="
                 faqSource ? 'Search questions and answers' : 'Search titles'
               "
+              prepend-inner-icon="$search"
               outlined
               dense
               hide-details
@@ -349,21 +264,13 @@
 
         <!-- Bulk actions -->
         <v-expand-transition>
-          <v-sheet
-            v-if="selected.length"
-            color="primary lighten-5"
-            rounded="lg"
-            class="d-flex align-center flex-wrap mx-4 mb-3 px-3 py-1"
-          >
-            <v-icon size="16" color="primary" class="mr-2">$check-check</v-icon>
-            <span class="text-body-2 font-weight-bold primary--text mr-3">
-              {{ selected.length }} selected
-            </span>
+          <div v-if="selected.length" class="bulk">
+            <v-icon size="16" class="mr-2">$check-check</v-icon>
+            <span class="bulk__count">{{ selected.length }} selected</span>
             <template v-if="can(perms, 'knowledge:publish')">
               <v-btn
                 small
                 text
-                color="primary"
                 :loading="bulkBusy === 'publish'"
                 @click="bulk('publish')"
               >
@@ -374,7 +281,6 @@
                 v-if="!allSuggested"
                 small
                 text
-                color="grey darken-2"
                 :loading="bulkBusy === 'unpublish'"
                 @click="bulk('unpublish')"
               >
@@ -385,7 +291,6 @@
                 v-if="!allSuggested"
                 small
                 text
-                color="grey darken-2"
                 :loading="bulkBusy === 'archive'"
                 @click="bulk('archive')"
               >
@@ -404,10 +309,8 @@
               {{ allSuggested ? "Reject" : "Delete" }}
             </v-btn>
             <v-spacer />
-            <v-btn small text color="grey darken-2" @click="selected = []"
-              >Clear</v-btn
-            >
-          </v-sheet>
+            <v-btn small text @click="selected = []">Clear</v-btn>
+          </div>
         </v-expand-transition>
 
         <v-divider />
@@ -459,99 +362,55 @@
             </div>
           </template>
           <template #[`item.category`]="{ item }">
-            <v-chip
-              v-if="item.data && item.data.category"
-              x-small
-              label
-              outlined
-            >
+            <span v-if="item.data && item.data.category" class="pill tone--muted">
               {{ item.data.category }}
-            </v-chip>
+            </span>
           </template>
           <template #[`item.status`]="{ item }">
-            <div class="d-flex flex-wrap py-1">
-              <v-chip
-                v-if="isSuggested(item)"
-                x-small
-                label
-                outlined
-                color="deep-purple"
-                class="font-weight-bold mr-1 my-1"
-              >
-                <v-icon size="10" left>$sparkles</v-icon>
+            <div class="pills">
+              <span v-if="isSuggested(item)" class="pill tone--violet">
+                <v-icon size="11">$sparkles</v-icon>
                 Suggested
-              </v-chip>
-              <v-chip
-                v-else
-                x-small
-                label
-                :color="statusOf(item).color"
-                text-color="white"
-                class="font-weight-bold mr-1 my-1"
-              >
+              </span>
+              <span v-else class="pill" :class="`tone--${colorTone(statusOf(item).color)}`">
                 {{ statusOf(item).label }}
-              </v-chip>
-              <v-chip
+              </span>
+              <span
                 v-if="healthOf(item)"
-                x-small
-                label
-                outlined
-                :color="healthOf(item).color"
-                class="font-weight-bold mr-1 my-1"
-                :title="
-                  item.openIssueCount
-                    ? `${item.openIssueCount} open issue(s)`
-                    : ''
-                "
+                class="pill"
+                :class="`tone--${colorTone(healthOf(item).color)}`"
+                :title="item.openIssueCount ? `${item.openIssueCount} open issue(s)` : ''"
               >
-                <v-icon size="10" left>{{ healthOf(item).icon }}</v-icon>
+                <v-icon size="11">{{ healthOf(item).icon }}</v-icon>
                 {{ healthOf(item).label }}
-              </v-chip>
-              <v-chip
+              </span>
+              <span
                 v-if="validityOf(item)"
-                x-small
-                label
-                outlined
-                :color="validityOf(item).color"
-                class="font-weight-bold mr-1 my-1"
+                class="pill"
+                :class="`tone--${colorTone(validityOf(item).color)}`"
                 :title="validityTitle(item)"
               >
-                <v-icon size="10" left>$calendar</v-icon>
+                <v-icon size="11">$calendar</v-icon>
                 {{ validityOf(item).label }}
-              </v-chip>
-              <v-tooltip
-                v-if="workOf(item)"
-                bottom
-                :disabled="!workOf(item).error"
-              >
+              </span>
+              <v-tooltip v-if="workOf(item)" bottom :disabled="!workOf(item).error">
                 <template #activator="{ on, attrs }">
-                  <v-chip
-                    x-small
-                    label
-                    outlined
-                    :color="workOf(item).color"
-                    class="font-weight-bold my-1"
+                  <span
+                    class="pill"
+                    :class="`tone--${colorTone(workOf(item).color)}`"
                     v-bind="attrs"
                     v-on="on"
                   >
-                    <v-icon
-                      v-if="workOf(item).busy"
-                      size="10"
-                      left
-                      class="icon-spin"
-                      >$loader-circle</v-icon
-                    >
+                    <v-icon v-if="workOf(item).busy" size="11" class="icon-spin">$loader-circle</v-icon>
                     {{ workOf(item).label }}
-                  </v-chip>
+                  </span>
                 </template>
                 {{ workOf(item).error }}
               </v-tooltip>
             </div>
           </template>
           <template #[`item.chunkCount`]="{ item }">
-            <span class="text-body-2 grey--text text--darken-2">{{
-              item.chunkCount || 0
-            }}</span>
+            <span class="muted tabular">{{ item.chunkCount || 0 }}</span>
           </template>
           <template #[`item.review`]="{ item }">
             <div
@@ -561,7 +420,7 @@
             >
               <v-btn
                 v-if="can(perms, 'knowledge:publish')"
-                x-small
+                small
                 depressed
                 color="primary"
                 class="mr-1"
@@ -572,7 +431,7 @@
               </v-btn>
               <v-btn
                 v-if="can(perms, 'knowledge:delete')"
-                x-small
+                small
                 text
                 color="error"
                 :loading="rowBusy === item._id + 'delete'"
@@ -583,23 +442,10 @@
             </div>
           </template>
           <template #[`item.updatedAt`]="{ item }">
-            <span class="text-caption grey--text text--darken-1 text-no-wrap">
-              {{ formatDate(item.updatedAt) }}
-            </span>
+            <span class="muted text-no-wrap">{{ formatDate(item.updatedAt) }}</span>
           </template>
           <template #no-data>
-            <div class="d-flex flex-column align-center text-center py-10">
-              <v-avatar color="grey lighten-4" size="56" class="mb-3">
-                <v-icon size="24" color="grey">{{
-                  filtering ? "$search" : type.icon
-                }}</v-icon>
-              </v-avatar>
-              <div
-                class="text-body-2 font-weight-bold grey--text text--darken-3"
-              >
-                {{ emptyText }}
-              </div>
-            </div>
+            <EmptyState compact :icon="filtering ? '$search' : type.icon" :title="emptyText" />
           </template>
         </v-data-table>
       </v-card>
@@ -854,6 +700,7 @@ import FaqImportDialog from "@/components/knowledge/FaqImportDialog.vue";
 import ImportPanel from "@/components/knowledge/ImportPanel.vue";
 import ThingsToKnow from "@/components/ThingsToKnow.vue";
 import ItemEditorDrawer from "@/components/knowledge/ItemEditorDrawer.vue";
+import EmptyState from "@/components/ui/EmptyState.vue";
 import DocumentStatusCard from "@/components/knowledge/DocumentStatusCard.vue";
 import {
   ITEM_STATUS,
@@ -905,6 +752,7 @@ export default {
     FaqImportDialog,
     ImportPanel,
     ItemEditorDrawer,
+    EmptyState,
     ThingsToKnow,
     DocumentStatusCard,
   },
@@ -1122,6 +970,18 @@ export default {
         ? "Hidden from the bot: its valid-until date has passed"
         : "",
     statusOf: (item) => ITEM_STATUS[item.status] || ITEM_STATUS.draft,
+
+    // Soft pill tone for a Vuetify colour name ("success", "amber darken-3"…)
+    colorTone(color) {
+      const name = String(color || "").split(" ")[0];
+      if (["success", "green", "teal"].includes(name)) return "good";
+      if (["error", "red", "pink"].includes(name)) return "bad";
+      if (["amber", "orange", "warning"].includes(name)) return "warn";
+      if (name === "deep-orange") return "orange";
+      if (["primary", "blue", "indigo", "info", "light-blue", "cyan"].includes(name)) return "info";
+      if (["deep-purple", "purple"].includes(name)) return "violet";
+      return "muted";
+    },
     workOf: (item) => workState(item),
 
     stat(key) {
@@ -1414,3 +1274,329 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+  color: var(--text-3) !important;
+  font-size: 14px;
+  text-decoration: none;
+  transition: color var(--duration) var(--ease);
+}
+
+.back:hover {
+  color: var(--text) !important;
+}
+
+.back .v-icon {
+  color: inherit !important;
+}
+
+/* Header */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.head__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background-color: var(--surface-2);
+}
+
+.head__text {
+  flex: 1;
+  min-width: 220px;
+}
+
+.head__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.head__title {
+  margin: 0 4px 0 0;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.head__meta {
+  margin-top: 2px;
+  color: var(--text-3);
+  font-size: 14px;
+}
+
+.head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.head ::v-deep .head__delete:hover {
+  color: var(--error) !important;
+}
+
+/* Stats line + bar */
+.stats {
+  margin-bottom: 20px;
+}
+
+.stats__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 8px;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.stats__line strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.stats__sep {
+  color: var(--border-strong);
+}
+
+.bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-2);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--success);
+  transition: width 300ms var(--ease);
+}
+
+/* State notes */
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-bottom: 16px;
+  padding: 12px 14px 12px 16px;
+  border-radius: var(--radius-lg);
+  font-size: 14px;
+}
+
+.note__icon {
+  color: inherit !important;
+}
+
+.note__text {
+  flex: 1;
+  min-width: 200px;
+  color: var(--text);
+}
+
+.note__btn {
+  background-color: var(--surface) !important;
+}
+
+.note--warn {
+  background-color: var(--warning-soft);
+  color: var(--warning-text);
+}
+
+.note--orange {
+  background-color: rgba(234, 88, 12, 0.1);
+  color: #c2410c;
+}
+
+.note--muted {
+  background-color: var(--surface-2);
+  color: var(--text-3);
+}
+
+/* Items card */
+.items__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 16px 20px 8px;
+}
+
+.count {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-2);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px;
+  overflow-x: auto;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-2);
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  color: var(--text-3);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab--on,
+.tab--on:hover {
+  background-color: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  margin: 0 16px 12px;
+  padding: 4px 8px 4px 14px;
+  border-radius: 12px;
+  background-color: var(--surface-2);
+}
+
+.bulk .v-icon {
+  color: var(--text) !important;
+}
+
+.bulk__count {
+  margin-right: 10px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Pills */
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px 0;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.pill .v-icon {
+  color: inherit !important;
+}
+
+.pill__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.tone--good {
+  background-color: var(--success-soft);
+  color: var(--success-text);
+}
+
+.tone--bad {
+  background-color: var(--error-soft);
+  color: var(--error-text);
+}
+
+.tone--warn {
+  background-color: var(--warning-soft);
+  color: var(--warning-text);
+}
+
+.tone--orange {
+  background-color: rgba(234, 88, 12, 0.1);
+  color: #c2410c;
+}
+
+.tone--info {
+  background-color: var(--info-soft);
+  color: var(--info-text);
+}
+
+.tone--violet {
+  background-color: rgba(124, 58, 237, 0.1);
+  color: #6d28d9;
+}
+
+.tone--muted {
+  background-color: var(--surface-2);
+  color: var(--text-2);
+}
+
+.theme--dark .tone--orange,
+.theme--dark .note--orange {
+  background-color: rgba(251, 146, 60, 0.16);
+  color: #fdba74;
+}
+
+.theme--dark .tone--violet {
+  background-color: rgba(167, 139, 250, 0.16);
+  color: #c4b5fd;
+}
+
+/* Clickable rows */
+.items ::v-deep tbody tr {
+  cursor: pointer;
+}
+</style>

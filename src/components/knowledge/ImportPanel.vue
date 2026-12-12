@@ -21,8 +21,7 @@
       v-model="urlText"
       label="Page URLs, one per line"
       placeholder="https://example.com/pricing"
-      :hint="`${urlCount} URL${urlCount === 1 ? '' : 's'} (up to ${MAX_URLS} at a time)`"
-      persistent-hint
+      hide-details
       outlined
       rows="4"
       auto-grow
@@ -33,8 +32,7 @@
       v-model.trim="sitemapUrl"
       label="Sitemap URL"
       placeholder="https://example.com/sitemap.xml"
-      hint="Use a sitemap that lists pages, not a sitemap index."
-      persistent-hint
+      hide-details
       outlined
       dense
     />
@@ -45,12 +43,31 @@
       label="CSV of URLs, or a JSON list of URLs"
       accept=".csv,.json,text/csv,application/json"
       prepend-icon=""
-      hint='JSON can be ["https://…"] or [{ "url": "https://…" }].'
-      persistent-hint
+      hide-details
       outlined
       dense
       show-size
     />
+
+    <!-- Hint on the left, Import on the right, right under the field -->
+    <div class="import-row">
+      <span class="import-hint">
+        <template v-if="mode === 'urls'">
+          {{ urlCount }} URL{{ urlCount === 1 ? "" : "s" }} (up to {{ MAX_URLS }} at a time)
+        </template>
+        <template v-else-if="mode === 'sitemap'">Use a sitemap that lists pages, not a sitemap index.</template>
+        <template v-else>JSON can be ["https://…"] or [{ "url": "https://…" }].</template>
+      </span>
+      <v-btn
+        color="primary"
+        depressed
+        :disabled="!ready"
+        :loading="importing"
+        @click="run"
+      >
+        Import
+      </v-btn>
+    </div>
 
     <v-alert
       v-if="invalid.length"
@@ -77,20 +94,6 @@
     >
       {{ error }}
     </v-alert>
-
-    <div class="d-flex justify-end mt-4">
-      <v-btn
-        color="primary"
-        depressed
-        rounded
-        class="text-none font-weight-bold"
-        :disabled="!ready"
-        :loading="importing"
-        @click="run"
-      >
-        Import
-      </v-btn>
-    </div>
   </v-card>
 </template>
 
@@ -184,8 +187,18 @@ export default {
 </script>
 
 <style scoped>
-.import-tabs {
-  border-bottom: 1px solid #e0e0e0;
+.import-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 10px;
+}
+
+.import-hint {
+  color: var(--text-3);
+  font-size: 13px;
 }
 .invalid-list {
   word-break: break-all;

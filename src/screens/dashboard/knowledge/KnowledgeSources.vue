@@ -1,378 +1,201 @@
 <template>
   <div>
     <!-- HEADER -->
-    <div class="d-flex flex-wrap align-center mb-4">
-      <div class="mr-4 mb-2">
-        <h1 class="text-h6 font-weight-bold grey--text text--darken-4">
-          Knowledge
-        </h1>
-        <div class="text-body-2 grey--text text--darken-1">
-          Everything your bot knows, grouped into sources.
-        </div>
-      </div>
-      <v-spacer />
-      <div class="d-flex flex-wrap align-center mb-2">
-        <v-btn
-          text
-          rounded
-          small
-          color="grey darken-2"
-          class="my-1"
-          to="/dashboard/knowledge-gap"
-        >
-          <v-icon left size="16">$message-circle-question-mark</v-icon>
-          Unanswered
-        </v-btn>
-        <v-btn
-          v-if="can(perms, 'knowledge:write')"
-          outlined
-          color="primary"
-          class="ml-2 my-1"
-          @click="uploadOpen = true"
-        >
-          <v-icon left size="16">$upload</v-icon>
-          Upload document
-        </v-btn>
-        <v-btn
-          v-if="can(perms, 'knowledge:write')"
-          color="primary"
-          depressed
-          rounded
-          class="font-weight-bold ml-2 my-1"
-          @click="openCreate"
-        >
-          <v-icon left size="16">$plus</v-icon>
-          New source
-        </v-btn>
-      </div>
-    </div>
-
-    <!-- SUMMARY -->
-    <v-row v-if="sources.length" dense class="mb-3">
-      <v-col v-for="tile in tiles" :key="tile.label" cols="6" md="3">
-        <v-card outlined rounded="lg" class="pa-4 fill-height">
-          <div class="d-flex align-center">
-            <v-avatar
-              :color="`${tile.color} lighten-5`"
-              size="36"
-              class="rounded-lg mr-3"
-            >
-              <v-icon :color="tile.color" size="18">{{ tile.icon }}</v-icon>
-            </v-avatar>
-            <div>
-              <div class="text-h6 font-weight-bold grey--text text--darken-4">
-                {{ tile.value }}
-              </div>
-              <div class="text-caption grey--text text--darken-1">
-                {{ tile.label }}
-              </div>
-            </div>
-          </div>
-        </v-card>
-      </v-col>
-    </v-row>
+    <PageHeader title="Knowledge" subtitle="Everything your bot knows, grouped into sources.">
+      <v-btn small text to="/dashboard/knowledge-gap">
+        <v-icon left size="14">$message-circle-question-mark</v-icon>
+        Unanswered
+      </v-btn>
+      <v-btn v-if="can(perms, 'knowledge:write')" small outlined @click="uploadOpen = true">
+        <v-icon left size="14">$upload</v-icon>
+        Upload document
+      </v-btn>
+      <v-btn v-if="can(perms, 'knowledge:write')" small depressed color="primary" @click="openCreate">
+        <v-icon left size="14">$plus</v-icon>
+        New source
+      </v-btn>
+    </PageHeader>
 
     <!-- PROBLEMS -->
-    <v-alert
-      v-if="problemCount"
-      :color="summary.blocker ? 'error' : 'amber darken-3'"
-      text
-      dense
-      rounded="lg"
-      class="text-body-2 py-3 mb-4"
-    >
-      <template #prepend>
-        <v-icon
-          :color="summary.blocker ? 'error' : 'amber darken-3'"
-          size="20"
-          class="mr-3"
-        >
-          $triangle-alert
-        </v-icon>
-      </template>
-      <div class="d-flex align-center flex-wrap">
-        <div class="mr-4 grey--text text--darken-3">
-          <strong>
-            {{ problemCount }} problem{{ problemCount === 1 ? "" : "s" }} need{{
-              problemCount === 1 ? "s" : ""
-            }}
-            attention.
-          </strong>
-          <template v-if="summary.blocker">
-            {{ summary.blocker }} item{{
-              summary.blocker === 1 ? " isn't" : "s aren't"
-            }}
-            live until
-            {{ summary.blocker === 1 ? "it's" : "they're" }} reviewed.
-          </template>
-        </div>
-        <v-spacer />
-        <v-btn
-          small
-          depressed
-          rounded
-          :color="summary.blocker ? 'error' : 'amber darken-3'"
-          class="white--text my-1"
-          to="/dashboard/knowledge/issues"
-        >
-          Review issues
-          <v-icon right size="14">$arrow-right</v-icon>
-        </v-btn>
+    <div v-if="problemCount" class="problems" :class="summary.blocker ? 'problems--bad' : 'problems--warn'">
+      <v-icon size="18" class="problems__icon">$triangle-alert</v-icon>
+      <div class="problems__text">
+        <strong>
+          {{ problemCount }} problem{{ problemCount === 1 ? "" : "s" }} need{{ problemCount === 1 ? "s" : "" }}
+          attention.
+        </strong>
+        <template v-if="summary.blocker">
+          {{ summary.blocker }} item{{ summary.blocker === 1 ? " isn't" : "s aren't" }}
+          live until {{ summary.blocker === 1 ? "it's" : "they're" }} reviewed.
+        </template>
       </div>
-    </v-alert>
+      <v-btn small outlined class="problems__btn" to="/dashboard/knowledge/issues">
+        Review issues
+        <v-icon right size="14">$arrow-right</v-icon>
+      </v-btn>
+    </div>
 
     <ActiveNoticeStrip />
 
-    <KnowledgeHealthCard
-      :permissions="perms"
-      class="mb-4"
-      @checked="loadSummary"
-    />
+    <KnowledgeHealthCard :permissions="perms" class="mb-8" @checked="loadSummary" />
 
     <ThingsToKnow feature="knowledge" />
 
+    <!-- SOURCES HEADING -->
+    <div v-if="sources.length" class="section-head">
+      <h2 class="section-title">Sources</h2>
+      <span class="muted tabular">
+        {{ sources.length }} source{{ sources.length === 1 ? "" : "s" }} ·
+        {{ totals.items.toLocaleString() }} items · {{ totals.published.toLocaleString() }} published
+      </span>
+    </div>
+
     <!-- LOADING -->
-    <v-row v-if="loading && !sources.length">
-      <v-col v-for="n in 3" :key="n" cols="12" sm="6" lg="4">
-        <v-card outlined rounded="lg" class="pa-4">
-          <v-skeleton-loader
-            type="list-item-avatar-two-line, list-item, actions"
-          />
-        </v-card>
-      </v-col>
-    </v-row>
+    <div v-if="loading && !sources.length" class="grid">
+      <v-card v-for="n in 3" :key="n" outlined class="pa-4">
+        <v-skeleton-loader type="list-item-avatar-two-line, list-item, actions" />
+      </v-card>
+    </div>
 
     <!-- ERROR -->
-    <v-alert
-      v-else-if="loadError"
-      type="error"
-      text
-      rounded="lg"
-      class="text-body-2"
-    >
-      <div class="d-flex align-center flex-wrap">
-        <span class="mr-4">{{ loadError }}</span>
-        <v-spacer />
-        <v-btn small outlined rounded color="error" @click="load">
-          <v-icon left size="14">$refresh-cw</v-icon>
-          Retry
-        </v-btn>
-      </div>
-    </v-alert>
+    <div v-else-if="loadError" class="problems problems--bad">
+      <v-icon size="18" class="problems__icon">$circle-alert</v-icon>
+      <div class="problems__text">{{ loadError }}</div>
+      <v-btn small outlined class="problems__btn" @click="load">
+        <v-icon left size="14">$refresh-cw</v-icon>
+        Retry
+      </v-btn>
+    </div>
 
     <!-- EMPTY -->
-    <v-card
-      v-else-if="!sources.length"
-      outlined
-      rounded="lg"
-      class="d-flex flex-column align-center text-center px-6 py-12"
-    >
-      <v-avatar color="primary lighten-5" size="72" class="mb-4">
-        <v-icon size="32" color="primary">$folder-open</v-icon>
-      </v-avatar>
-      <div
-        class="text-subtitle-1 font-weight-bold grey--text text--darken-3 mb-1"
+    <v-card v-else-if="!sources.length" outlined>
+      <EmptyState
+        icon="$folder-open"
+        title="No sources yet"
+        text="Import your website, upload a document, add FAQs, or write notes for facts that aren't online."
       >
-        No sources yet
-      </div>
-      <div class="text-body-2 grey--text text--darken-1 mb-6">
-        Import your website, upload a document, add FAQs, or write notes for
-        facts that aren't online.
-      </div>
-      <div class="d-flex flex-wrap justify-center mb-6">
-        <v-chip
-          v-for="(help, type) in TYPE_HELP"
-          :key="type"
-          outlined
-          :color="sourceType(type).color"
-          class="ma-1"
-        >
-          <v-icon left size="16">{{ sourceType(type).icon }}</v-icon>
-          {{ sourceType(type).label }}
-        </v-chip>
-      </div>
-      <v-btn
-        v-if="can(perms, 'knowledge:write')"
-        color="primary"
-        depressed
-        rounded
-        @click="openCreate"
-      >
-        <v-icon left size="16">$plus</v-icon>
-        Add your first source
-      </v-btn>
+        <v-btn v-if="can(perms, 'knowledge:write')" depressed color="primary" @click="openCreate">
+          <v-icon left size="16">$plus</v-icon>
+          Add your first source
+        </v-btn>
+        <v-btn v-if="can(perms, 'knowledge:write')" outlined @click="uploadOpen = true">
+          <v-icon left size="16">$upload</v-icon>
+          Upload document
+        </v-btn>
+      </EmptyState>
     </v-card>
 
     <!-- SOURCES -->
-    <v-row v-else>
-      <v-col
+    <div v-else class="grid">
+      <v-card
         v-for="source in sources"
         :key="source._id"
-        cols="12"
-        sm="6"
-        lg="4"
+        outlined
+        class="src"
+        :to="`/dashboard/knowledge/${source._id}`"
       >
-        <v-card
-          outlined
-          rounded="lg"
-          class="d-flex flex-column fill-height"
-          :to="`/dashboard/knowledge/${source._id}`"
-        >
-          <!-- Title -->
-          <v-list-item class="px-4 pt-2">
-            <v-avatar
-              size="40"
-              tile
-              class="rounded-lg mr-4 flex-shrink-0"
-              :color="`${typeOf(source).color} lighten-5`"
-            >
-              <v-icon :color="typeOf(source).color" size="20">{{
-                typeOf(source).icon
-              }}</v-icon>
-            </v-avatar>
-            <v-list-item-content>
-              <v-list-item-title
-                class="text-subtitle-1 font-weight-bold grey--text text--darken-4"
-              >
-                {{ source.name }}
-              </v-list-item-title>
-              <v-list-item-subtitle class="text-caption">
-                {{ typeOf(source).label }}
-                <template v-if="source.document">
-                  · {{ source.document.fileName }} · {{ kindOf(source) }} · v{{
-                    source.document.latestVersion
-                  }}
-                </template>
-                <template v-else-if="source.config && source.config.rootUrl">
-                  · {{ source.config.rootUrl }}
-                </template>
-              </v-list-item-subtitle>
-            </v-list-item-content>
-          </v-list-item>
-
-          <!-- State -->
-          <div class="d-flex flex-wrap px-4 mb-3">
-            <v-chip
-              v-for="chip in stateChips(source)"
-              :key="chip.label"
-              x-small
-              label
-              :outlined="chip.outlined"
-              :color="chip.color"
-              :text-color="chip.outlined ? undefined : 'white'"
-              class="font-weight-bold mr-1 mb-1"
-            >
-              {{ chip.label }}
-            </v-chip>
-            <v-chip
-              v-if="docStatus(source)"
-              x-small
-              label
-              outlined
-              :color="docStatus(source).color"
-              :title="source.document.error || ''"
-              class="font-weight-bold mr-1 mb-1"
-            >
-              <v-icon
-                v-if="docStatus(source).busy"
-                size="10"
-                left
-                class="icon-spin"
-                >$loader-circle</v-icon
-              >
-              {{ docStatus(source).label }}
-            </v-chip>
-          </div>
-
-          <!-- Stats -->
-          <div class="px-4">
-            <v-row dense no-gutters class="mb-2">
-              <v-col v-for="s in statsOf(source)" :key="s.label" cols="4">
-                <div
-                  class="text-subtitle-1 font-weight-bold grey--text text--darken-4"
-                >
-                  {{ s.value }}
-                </div>
-                <div class="text-caption grey--text text--darken-1">
-                  {{ s.label }}
-                </div>
-              </v-col>
-            </v-row>
-            <v-progress-linear
-              :value="publishedPercent(source)"
-              color="success"
-              background-color="grey lighten-3"
-              height="6"
-              rounded
-              :aria-label="`${publishedPercent(source)}% published`"
-            />
-            <div class="text-caption grey--text text--darken-1 mt-1">
-              {{ publishedPercent(source) }}% published
+        <!-- Title -->
+        <div class="src__head">
+          <span class="src__icon">
+            <v-icon :color="typeOf(source).color" size="20">{{ typeOf(source).icon }}</v-icon>
+          </span>
+          <div class="min-w-0">
+            <div class="src__name text-truncate" :title="source.name">{{ source.name }}</div>
+            <div class="src__meta text-truncate">
+              {{ typeOf(source).label }}
+              <template v-if="source.document">
+                · {{ source.document.fileName }} · {{ kindOf(source) }} · v{{ source.document.latestVersion }}
+              </template>
+              <template v-else-if="source.config && source.config.rootUrl">
+                · {{ source.config.rootUrl }}
+              </template>
             </div>
           </div>
+        </div>
 
-          <v-spacer />
-          <v-divider class="mt-3" />
+        <!-- State -->
+        <div class="src__pills">
+          <span
+            v-for="chip in stateChips(source)"
+            :key="chip.label"
+            class="pill"
+            :class="`tone--${chipTone(chip.label)}`"
+          >
+            <span v-if="chip.label === 'Live'" class="pill__dot" />
+            {{ chip.label }}
+          </span>
+          <span
+            v-if="docStatus(source)"
+            class="pill tone--muted"
+            :title="source.document.error || ''"
+          >
+            <v-icon v-if="docStatus(source).busy" size="11" class="icon-spin">$loader-circle</v-icon>
+            {{ docStatus(source).label }}
+          </span>
+        </div>
 
-          <!-- Footer -->
-          <div class="d-flex align-center px-4 py-2">
-            <v-icon size="14" color="grey" class="mr-1">$clock</v-icon>
-            <span class="text-caption grey--text text--darken-1 text-truncate">
-              Updated
-              {{
-                formatDate(
-                  (source.stats && source.stats.lastSyncedAt) ||
-                    source.updatedAt
-                )
-              }}
+        <!-- Published -->
+        <div class="src__progress">
+          <div class="src__progress-text">
+            <span class="tabular">
+              <strong>{{ stat(source, "publishedCount").toLocaleString() }}</strong>
+              of {{ stat(source, "itemCount").toLocaleString() }} published
             </span>
-            <v-spacer />
-            <v-tooltip v-if="can(perms, 'knowledge:publish')" bottom>
-              <template #activator="{ on, attrs }">
-                <v-btn
-                  icon
-                  small
-                  v-bind="attrs"
-                  :loading="busyId === source._id"
-                  :aria-label="
-                    source.status === 'paused'
-                      ? 'Resume source'
-                      : 'Pause source'
-                  "
-                  v-on="on"
-                  @click.prevent.stop="togglePause(source)"
-                >
-                  <v-icon size="16">{{
-                    source.status === "paused" ? "$play" : "$pause"
-                  }}</v-icon>
-                </v-btn>
-              </template>
-              {{
-                source.status === "paused"
-                  ? "Resume: the bot uses it again"
-                  : "Pause: hide it from the bot"
-              }}
-            </v-tooltip>
-            <v-tooltip v-if="can(perms, 'knowledge:delete')" bottom>
-              <template #activator="{ on, attrs }">
-                <v-btn
-                  icon
-                  small
-                  color="error"
-                  v-bind="attrs"
-                  aria-label="Delete source"
-                  v-on="on"
-                  @click.prevent.stop="deleting = source"
-                >
-                  <v-icon size="16">$trash-2</v-icon>
-                </v-btn>
-              </template>
-              Delete source
-            </v-tooltip>
+            <span class="muted tabular">{{ stat(source, "chunkCount").toLocaleString() }} chunks</span>
           </div>
-        </v-card>
-      </v-col>
-    </v-row>
+          <div
+            class="bar"
+            role="progressbar"
+            :aria-valuenow="publishedPercent(source)"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            :aria-label="`${publishedPercent(source)}% published`"
+          >
+            <span :style="{ width: `${publishedPercent(source)}%` }" />
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="src__foot">
+          <span class="muted text-truncate">
+            Updated {{ formatDate((source.stats && source.stats.lastSyncedAt) || source.updatedAt) }}
+          </span>
+          <v-spacer />
+          <v-tooltip v-if="can(perms, 'knowledge:publish')" bottom>
+            <template #activator="{ on, attrs }">
+              <v-btn
+                icon
+                small
+                v-bind="attrs"
+                :loading="busyId === source._id"
+                :aria-label="source.status === 'paused' ? 'Resume source' : 'Pause source'"
+                v-on="on"
+                @click.prevent.stop="togglePause(source)"
+              >
+                <v-icon size="16">{{ source.status === "paused" ? "$play" : "$pause" }}</v-icon>
+              </v-btn>
+            </template>
+            {{ source.status === "paused" ? "Resume: the bot uses it again" : "Pause: hide it from the bot" }}
+          </v-tooltip>
+          <v-tooltip v-if="can(perms, 'knowledge:delete')" bottom>
+            <template #activator="{ on, attrs }">
+              <v-btn
+                icon
+                small
+                class="src__delete"
+                v-bind="attrs"
+                aria-label="Delete source"
+                v-on="on"
+                @click.prevent.stop="deleting = source"
+              >
+                <v-icon size="16">$trash-2</v-icon>
+              </v-btn>
+            </template>
+            Delete source
+          </v-tooltip>
+        </div>
+      </v-card>
+    </div>
 
     <!-- NEW SOURCE -->
     <v-dialog v-model="createOpen" max-width="520">
@@ -386,41 +209,24 @@
             <v-row dense>
               <v-col v-for="(help, type) in TYPE_HELP" :key="type" cols="4">
                 <v-item v-slot="{ active, toggle }" :value="type">
-                  <v-card
-                    :outlined="!active"
-                    rounded="lg"
-                    :color="active ? 'primary lighten-5' : undefined"
-                    :elevation="0"
-                    class="d-flex flex-column align-center text-center pa-3 fill-height"
-                    :class="
-                      active ? 'primary--text' : 'grey--text text--darken-2'
-                    "
+                  <button
+                    type="button"
+                    class="type-tile"
+                    :class="{ 'type-tile--on': active }"
+                    :aria-pressed="String(active)"
                     @click="toggle"
                   >
-                    <v-icon
-                      :color="active ? 'primary' : sourceType(type).color"
-                      class="mb-1"
-                    >
+                    <v-icon :color="sourceType(type).color" size="22">
                       {{ sourceType(type).icon }}
                     </v-icon>
-                    <span class="text-body-2 font-weight-bold">
-                      {{ TYPE_LABEL[type] }}
-                    </span>
-                  </v-card>
+                    <span>{{ TYPE_LABEL[type] }}</span>
+                  </button>
                 </v-item>
               </v-col>
             </v-row>
           </v-item-group>
 
-          <v-alert
-            text
-            dense
-            color="primary"
-            rounded="lg"
-            class="text-body-2 mb-5"
-          >
-            {{ TYPE_HELP[draft.type] }}
-          </v-alert>
+          <p class="type-help">{{ TYPE_HELP[draft.type] }}</p>
 
           <v-text-field
             v-model="draft.name"
@@ -460,13 +266,12 @@
         <v-divider />
         <v-card-actions class="px-6 py-3">
           <v-spacer />
-          <v-btn text rounded :disabled="creating" @click="createOpen = false">
+          <v-btn outlined :disabled="creating" @click="createOpen = false">
             Cancel
           </v-btn>
           <v-btn
             color="primary"
             depressed
-            rounded
             :disabled="!draft.name.trim()"
             :loading="creating"
             @click="create"
@@ -480,13 +285,8 @@
     <!-- DELETE SOURCE -->
     <v-dialog :value="!!deleting" max-width="440" @input="deleting = null">
       <v-card v-if="deleting" rounded="lg">
-        <v-card-text class="pt-6 text-center">
-          <v-avatar color="error lighten-5" size="56" class="mb-4">
-            <v-icon color="error" size="26">$trash-2</v-icon>
-          </v-avatar>
-          <div class="text-h6 font-weight-bold grey--text text--darken-4 mb-2">
-            Delete "{{ deleting.name }}"?
-          </div>
+        <v-card-text class="pt-6">
+          <div class="section-title mb-2">Delete "{{ deleting.name }}"?</div>
           <div class="text-body-2 grey--text text--darken-1">
             <template v-if="deleting.type === 'document'">
               Deletes the document and its
@@ -501,19 +301,14 @@
             To hide it from the bot for now, pause it instead.
           </div>
         </v-card-text>
-        <v-card-actions class="justify-center pb-5">
-          <v-btn
-            text
-            rounded
-            :disabled="busyId === deleting._id"
-            @click="deleting = null"
-          >
+        <v-card-actions class="px-6 pb-5 pt-2">
+          <v-spacer />
+          <v-btn outlined :disabled="busyId === deleting._id" @click="deleting = null">
             Cancel
           </v-btn>
           <v-btn
             color="error"
             depressed
-            rounded
             :loading="busyId === deleting._id"
             @click="remove(deleting)"
           >
@@ -534,6 +329,8 @@
 <script>
 import apiClient from "@/service/axios";
 import ThingsToKnow from "@/components/ThingsToKnow.vue";
+import PageHeader from "@/components/ui/PageHeader.vue";
+import EmptyState from "@/components/ui/EmptyState.vue";
 import DocumentUploadDialog from "@/components/knowledge/DocumentUploadDialog.vue";
 import KnowledgeHealthCard from "@/components/knowledge/KnowledgeHealthCard.vue";
 import ActiveNoticeStrip from "@/components/knowledge/ActiveNoticeStrip.vue";
@@ -576,7 +373,14 @@ const emptyDraft = () => ({
 export default {
   name: "KnowledgeSources",
 
-  components: { ThingsToKnow, DocumentUploadDialog, KnowledgeHealthCard, ActiveNoticeStrip },
+  components: {
+    ThingsToKnow,
+    DocumentUploadDialog,
+    KnowledgeHealthCard,
+    ActiveNoticeStrip,
+    PageHeader,
+    EmptyState,
+  },
 
   data() {
     return {
@@ -602,35 +406,10 @@ export default {
   },
 
   computed: {
-    tiles() {
-      const sum = (key) =>
-        this.sources.reduce((n, s) => n + this.stat(s, key), 0);
-      return [
-        {
-          label: "Sources",
-          value: this.sources.length,
-          icon: "$folder-open",
-          color: "indigo",
-        },
-        {
-          label: "Items",
-          value: sum("itemCount"),
-          icon: "$files",
-          color: "blue",
-        },
-        {
-          label: "Published",
-          value: sum("publishedCount"),
-          icon: "$circle-check",
-          color: "green",
-        },
-        {
-          label: "Need attention",
-          value: this.problemCount,
-          icon: "$triangle-alert",
-          color: this.summary && this.summary.blocker ? "red" : "amber",
-        },
-      ];
+    // Totals for the "Sources" heading
+    totals() {
+      const sum = (key) => this.sources.reduce((n, src) => n + this.stat(src, key), 0);
+      return { items: sum("itemCount"), published: sum("publishedCount") };
     },
 
     problemCount() {
@@ -667,12 +446,9 @@ export default {
       this.summary = await loadIssueSummary();
     },
 
-    statsOf(source) {
-      return [
-        { label: "Items", value: this.stat(source, "itemCount") },
-        { label: "Published", value: this.stat(source, "publishedCount") },
-        { label: "Chunks", value: this.stat(source, "chunkCount") },
-      ];
+    // Pill colour for a state chip (see stateChips)
+    chipTone(label) {
+      return { Live: "good", Paused: "warn", Staging: "orange" }[label] || "muted";
     },
 
     publishedPercent(source) {
@@ -786,3 +562,242 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.min-w-0 {
+  min-width: 0;
+}
+
+/* Problems / error bar */
+.problems {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-bottom: 16px;
+  padding: 12px 14px 12px 16px;
+  border-radius: var(--radius-lg);
+  font-size: 14px;
+}
+
+.problems--warn {
+  background-color: var(--warning-soft);
+  color: var(--warning-text);
+}
+
+.problems--bad {
+  background-color: var(--error-soft);
+  color: var(--error-text);
+}
+
+.problems__icon {
+  color: inherit !important;
+}
+
+.problems__text {
+  flex: 1;
+  min-width: 200px;
+  color: var(--text);
+}
+
+.problems__btn {
+  background-color: var(--surface) !important;
+}
+
+/* Sources */
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 12px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.src {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 18px 10px;
+}
+
+.src__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.src__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background-color: var(--surface-2);
+}
+
+.src__name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.src__meta {
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.src__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.pill .v-icon {
+  color: inherit !important;
+}
+
+.pill__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.tone--good {
+  background-color: var(--success-soft);
+  color: var(--success-text);
+}
+
+.tone--warn {
+  background-color: var(--warning-soft);
+  color: var(--warning-text);
+}
+
+.tone--orange {
+  background-color: rgba(234, 88, 12, 0.1);
+  color: #c2410c;
+}
+
+.theme--dark .tone--orange {
+  background-color: rgba(251, 146, 60, 0.16);
+  color: #fdba74;
+}
+
+.tone--muted {
+  background-color: var(--surface-2);
+  color: var(--text-2);
+}
+
+.src__progress-text {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.src__progress-text strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-2);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--success);
+  transition: width 300ms var(--ease);
+}
+
+.src__foot {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.src ::v-deep .src__delete:hover {
+  color: var(--error) !important;
+}
+
+/* New source: type picker */
+.type-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  min-height: 84px;
+  padding: 12px 6px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 500;
+  transition: border-color var(--duration) var(--ease), background-color var(--duration) var(--ease);
+}
+
+.type-tile:hover {
+  border-color: var(--border-strong);
+}
+
+.type-tile--on,
+.type-tile--on:hover {
+  border-color: var(--accent);
+  background-color: var(--surface-2);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.type-tile:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.type-help {
+  margin: 0 0 20px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background-color: var(--surface-2);
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+@media (max-width: 599px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>

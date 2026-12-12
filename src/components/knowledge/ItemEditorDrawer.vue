@@ -817,9 +817,6 @@ export default {
 .valid-field {
   max-width: 280px;
 }
-.drawer-tabs {
-  border-bottom: 1px solid #e0e0e0;
-}
 .body-field >>> textarea {
   font-size: 14px;
   line-height: 1.5;
