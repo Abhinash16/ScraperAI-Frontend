@@ -89,10 +89,10 @@ export default {
   overflow-y: auto;
 }
 .conv-row {
-  border-bottom: 1px solid #eef1f7;
+  border-bottom: 1px solid var(--border);
 }
 .summary {
-  color: #374151;
+  color: var(--text);
   white-space: normal;
 }
 </style>

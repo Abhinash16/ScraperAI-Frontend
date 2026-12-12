@@ -23,6 +23,7 @@
       <v-text-field
         v-model.trim="draft"
         :placeholder="placeholder"
+        :aria-label="placeholder"
         outlined
         dense
         hide-details="auto"

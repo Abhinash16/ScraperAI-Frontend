@@ -26,7 +26,7 @@ export default {
 .secret-notice {
   display: flex;
   align-items: flex-start;
-  color: #616161;
+  color: var(--text-2);
 }
 
 .secret-notice .v-icon {

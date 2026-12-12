@@ -3,10 +3,10 @@
     <!-- HEADER -->
     <div class="d-flex flex-wrap align-center mb-4">
       <div class="mr-4 mb-2">
-        <h1 class="text-h6 font-weight-bold grey--text text--darken-4">
+        <h1 class="page-title">
           Conversations
         </h1>
-        <div class="text-body-2 grey--text text--darken-1">
+        <div class="page-subtitle">
           How many chats your bot handled, how they ended, and where they came
           from.
         </div>
@@ -39,8 +39,8 @@
           small
           depressed
           :outlined="activeRange !== r.value"
-          :color="activeRange === r.value ? 'success' : 'grey darken-1'"
-          class="mr-2 my-1"
+          :class="['mr-2 my-1', { 'range-on': activeRange === r.value }]"
+          :aria-pressed="String(activeRange === r.value)"
           @click="setRange(r.value)"
         >
           {{ r.label }}
@@ -274,7 +274,7 @@ export default {
           curve: "smooth",
           width: 3,
         },
-        colors: ["#1976D2"],
+        colors: ["#3B6FDF"],
         xaxis: {
           categories: [],
           type: "datetime",
@@ -286,7 +286,7 @@ export default {
         },
         grid: {
           show: true,
-          borderColor: "#E0E0E0",
+          borderColor: "#EAE9E9",
           strokeDashArray: 3,
         },
         tooltip: {
@@ -299,7 +299,7 @@ export default {
       pieOptions: {
         chart: { type: "pie" },
         labels: [],
-        colors: ["#1976D2", "#43A047", "#FB8C00"],
+        colors: ["#3B6FDF", "#16A34A", "#EA580C"],
         legend: {
           position: "bottom",
           offsetY: 10,
@@ -320,7 +320,7 @@ export default {
             borderRadius: 4,
           },
         },
-        colors: ["#1976D2"],
+        colors: ["#3B6FDF"],
         xaxis: {
           categories: [],
           axisBorder: { show: false },
@@ -331,7 +331,7 @@ export default {
         },
         grid: {
           show: true,
-          borderColor: "#E0E0E0",
+          borderColor: "#EAE9E9",
           strokeDashArray: 3,
         },
         tooltip: { theme: "light" },
@@ -532,3 +532,11 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+/* Selected range: cobalt tint, like other selected states */
+.v-btn.range-on {
+  background-color: var(--accent-soft) !important;
+  color: var(--accent) !important;
+}
+</style>

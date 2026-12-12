@@ -359,7 +359,7 @@ export default {
 
 <style scoped>
 .hero-card {
-  background: linear-gradient(135deg, #f5f7ff, #eef1ff);
+  background: linear-gradient(135deg, var(--surface-2), var(--surface-2));
 }
 
 .score-card {
@@ -367,11 +367,11 @@ export default {
 }
 
 .competitor-card {
-  background: #fafafa;
+  background: var(--surface-2);
 }
 
 .seo-card {
-  background: #fff7ec;
+  background: var(--warning-soft);
   border-radius: 12px;
 }
 </style>

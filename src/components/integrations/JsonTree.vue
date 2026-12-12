@@ -82,7 +82,7 @@ export default {
 
 <style scoped>
 .json-node {
-  font-family: monospace;
+  font-family: var(--font-mono);
   font-size: 12.5px;
   line-height: 1.6;
   white-space: pre-wrap;
@@ -91,7 +91,7 @@ export default {
 
 .json-children {
   padding-left: 16px;
-  border-left: 1px dashed rgba(148, 163, 184, 0.25);
+  border-left: 1px dashed var(--border-strong);
   margin-left: 5px;
 }
 
@@ -99,30 +99,59 @@ export default {
   cursor: pointer;
 }
 
+/* Syntax colours readable on light cards; pastels on dark panels below */
 .json-chevron {
-  color: #94a3b8 !important;
+  color: var(--text-3) !important;
   margin-left: -4px;
 }
 
 .json-key {
-  color: #93c5fd;
+  color: #2f5bc0;
 }
 
 .json-bracket,
 .json-summary {
-  color: #94a3b8;
+  color: var(--text-3);
 }
 
 .json-value.is-string {
-  color: #86efac;
+  color: #15803d;
 }
 
 .json-value.is-number {
-  color: #fcd34d;
+  color: #b45309;
 }
 
 .json-value.is-boolean,
 .json-value.is-null {
+  color: #be185d;
+}
+
+/* Inside a dark code panel or dark mode */
+.theme--dark .json-key {
+  color: #93c5fd;
+}
+
+.theme--dark .json-children {
+  border-left-color: rgba(148, 163, 184, 0.25);
+}
+
+.theme--dark .json-bracket,
+.theme--dark .json-summary,
+.theme--dark .json-chevron {
+  color: #94a3b8 !important;
+}
+
+.theme--dark .json-value.is-string {
+  color: #86efac;
+}
+
+.theme--dark .json-value.is-number {
+  color: #fcd34d;
+}
+
+.theme--dark .json-value.is-boolean,
+.theme--dark .json-value.is-null {
   color: #f9a8d4;
 }
 </style>

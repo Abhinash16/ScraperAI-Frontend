@@ -257,6 +257,7 @@
               <v-text-field
                 v-model.trim="whatsapp"
                 placeholder="919876543210"
+                aria-label="919876543210"
                 outlined
                 dense
                 hide-details="auto"

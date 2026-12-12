@@ -1,17 +1,17 @@
 <template>
   <div>
     <!-- ================= HEADER ================= -->
-    <v-card outlined rounded="lg" class="d-flex align-center flex-wrap pa-4 mb-4">
-      <v-avatar size="56" color="primary" class="mr-4 flex-shrink-0">
-        <span class="white--text text-h6 font-weight-bold">{{ initials }}</span>
+    <header class="profile-head mb-6">
+      <v-avatar size="48" color="primary" class="mr-4 flex-shrink-0">
+        <span class="white--text text-subtitle-1">{{ initials }}</span>
       </v-avatar>
       <div class="flex-grow-1 overflow-hidden mr-4">
         <v-skeleton-loader v-if="loading && !account" type="heading" width="240" />
         <template v-else>
-          <h1 class="text-h6 font-weight-bold grey--text text--darken-4 text-truncate">
+          <h1 class="page-title text-truncate">
             {{ user.name || "Your profile" }}
           </h1>
-          <div class="d-flex flex-wrap align-center text-body-2 grey--text text--darken-1">
+          <div class="d-flex flex-wrap align-center page-subtitle">
             <span class="d-inline-flex align-center mr-3">
               <v-icon size="14" class="mr-1">$message-square</v-icon>
               {{ user.email }}
@@ -23,57 +23,23 @@
           </div>
         </template>
       </div>
-      <v-chip
-        v-if="roleName"
-        small
-        label
-        color="green lighten-5"
-        text-color="green darken-2"
-        class="font-weight-bold my-1"
-      >
-        <v-icon left size="14">$shield-user</v-icon>
+      <span v-if="roleName" class="ui-pill tone-accent my-1">
+        <v-icon size="14">$shield-user</v-icon>
         {{ roleName }}
-      </v-chip>
-    </v-card>
+      </span>
+    </header>
 
-    <v-row>
+    <div class="settings-layout">
       <!-- ================= SECTION NAV ================= -->
-      <v-col cols="12" md="3">
-        <v-card outlined rounded="lg" class="pa-2 profile-nav">
-          <v-list dense nav class="py-0">
-            <v-list-item
-              v-for="item in sections"
-              :key="item.id"
-              :class="section === item.id ? 'green lighten-5' : ''"
-              class="rounded-lg mb-1"
-              @click="setSection(item.id)"
-            >
-              <v-icon
-                size="18"
-                class="mr-3 flex-grow-0"
-                :color="section === item.id ? 'green darken-1' : 'grey darken-1'"
-              >
-                {{ item.icon }}
-              </v-icon>
-              <v-list-item-content>
-                <v-list-item-title
-                  :class="
-                    section === item.id
-                      ? 'green--text text--darken-2 font-weight-bold'
-                      : 'grey--text text--darken-3 font-weight-medium'
-                  "
-                >
-                  {{ item.name }}
-                </v-list-item-title>
-              </v-list-item-content>
-            </v-list-item>
-          </v-list>
-        </v-card>
-      </v-col>
+      <SectionList
+        :groups="[{ items: sections }]"
+        :value="section"
+        label="Profile sections"
+        @select="setSection"
+      />
 
       <!-- ================= CONTENT ================= -->
-      <v-col cols="12" md="9">
-        <div class="profile-content">
+      <div class="settings-layout__main profile-content">
           <v-alert v-if="loadError" type="error" text rounded="lg" class="text-body-2">
             <div class="d-flex align-center flex-wrap">
               <span class="mr-4">{{ loadError }}</span>
@@ -283,9 +249,8 @@
               </div>
             </v-card>
           </template>
-        </div>
-      </v-col>
-    </v-row>
+      </div>
+    </div>
 
     <ResetPasswordDialog
       v-if="user._id"
@@ -301,6 +266,7 @@
 import apiClient, { setAuthToken } from "@/service/axios";
 import ResetPasswordDialog from "@/components/ResetPasswordDialog.vue";
 import IpAllowlist from "@/components/profile/IpAllowlist.vue";
+import SectionList from "@/components/ui/SectionList.vue";
 
 const SECTIONS = [
   { id: "account", name: "Your account", icon: "$user" },
@@ -321,7 +287,7 @@ const COMPANY_FIELDS = [
 ];
 
 export default {
-  components: { ResetPasswordDialog, IpAllowlist },
+  components: { ResetPasswordDialog, IpAllowlist, SectionList },
 
   data() {
     return {
@@ -504,12 +470,9 @@ export default {
 </script>
 
 <style scoped>
-.profile-nav {
-  position: sticky;
-  top: 88px;
-}
-
-.profile-content {
-  max-width: 900px;
+.profile-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
 }
 </style>

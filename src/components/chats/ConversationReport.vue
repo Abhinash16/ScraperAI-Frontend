@@ -132,7 +132,7 @@ import { OUTCOMES, formatDuration, formatStart } from "@/utils/conversations";
 
 const PAGE_SIZE = 20;
 const OUTCOME_ORDER = ["ai", "agent", "handed_off", "no_reply"];
-const OUTCOME_COLORS = { ai: "#3f51b5", agent: "#43a047", handed_off: "#fb8c00", no_reply: "#f9a825" };
+const OUTCOME_COLORS = { ai: "#3B6FDF", agent: "#16A34A", handed_off: "#EA580C", no_reply: "#D97706" };
 
 const FILTERS = [
   {
@@ -296,7 +296,7 @@ export default {
 
 <style scoped>
 .conv-item {
-  border-bottom: 1px solid #eef1f7;
+  border-bottom: 1px solid var(--border);
 }
 .conv-item:last-of-type {
   border-bottom: none;

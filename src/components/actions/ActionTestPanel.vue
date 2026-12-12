@@ -308,7 +308,7 @@ export default {
 
 <style scoped>
 .bubble {
-  background: #e7f6ec;
+  background: var(--success-soft);
   border-radius: 12px 12px 12px 4px;
   padding: 10px 12px;
   white-space: pre-wrap;

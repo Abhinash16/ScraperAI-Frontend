@@ -3,8 +3,8 @@
     <!-- HEADER -->
     <div class="d-flex flex-wrap align-center mb-4">
       <div class="mr-4 mb-2">
-        <h1 class="text-h6 font-weight-bold grey--text text--darken-4">Notices</h1>
-        <div class="text-body-2 grey--text text--darken-1">
+        <h1 class="page-title">Notices</h1>
+        <div class="page-subtitle">
           Temporary things the bot should tell customers: closures, special hours, maintenance,
           announcements and offers.
         </div>
@@ -20,7 +20,7 @@
 
     <!-- FILTER -->
     <v-card outlined rounded="lg" class="d-flex align-center flex-wrap px-3 py-2 mb-4">
-      <v-btn-toggle v-model="when" mandatory dense color="success" class="my-1">
+      <v-btn-toggle v-model="when" mandatory dense class="my-1" aria-label="Which notices">
         <v-btn value="current" small>Active &amp; upcoming</v-btn>
         <v-btn value="past" small>Past</v-btn>
       </v-btn-toggle>
@@ -71,6 +71,7 @@
 
     <!-- NOTICES -->
     <template v-else>
+      <div class="flat-list">
       <v-card v-for="n in notices" :key="n._id" outlined rounded="lg" class="d-flex align-start pa-4 mb-3">
         <v-avatar
           size="40"
@@ -146,6 +147,7 @@
           </v-btn>
         </div>
       </v-card>
+      </div>
     </template>
 
     <NoticeDialog
@@ -158,11 +160,13 @@
     <!-- DELETE -->
     <v-dialog :value="!!deleting" max-width="420" @input="deleting = null">
       <v-card v-if="deleting" rounded="lg">
-        <v-card-text class="pt-6 text-center">
-          <v-avatar color="error lighten-5" size="56" class="mb-4">
-            <v-icon color="error" size="26">$trash-2</v-icon>
-          </v-avatar>
-          <div class="text-h6 font-weight-bold grey--text text--darken-4 mb-2">
+        <v-card-text class="pt-6 pb-2">
+          <div class="d-flex align-start">
+            <v-avatar color="error lighten-5" size="40" class="mr-3 flex-shrink-0">
+              <v-icon color="error" size="20">$trash-2</v-icon>
+            </v-avatar>
+            <div class="flex-grow-1" style="min-width: 0">
+            <div class="section-title mb-1">
             Delete "{{ deleting.title }}"?
           </div>
           <div class="text-body-2 grey--text text--darken-1">
@@ -171,9 +175,12 @@
               It came from your system, which may send it again.
             </template>
           </div>
+                    </div>
+          </div>
         </v-card-text>
-        <v-card-actions class="justify-center pb-5">
-          <v-btn text :disabled="removing" @click="deleting = null">Cancel</v-btn>
+        <v-card-actions class="px-6 pb-5 pt-4">
+          <v-spacer />
+          <v-btn outlined :disabled="removing" @click="deleting = null">Cancel</v-btn>
           <v-btn color="error" depressed :loading="removing" @click="remove">Delete</v-btn>
         </v-card-actions>
       </v-card>

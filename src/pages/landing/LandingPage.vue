@@ -24,7 +24,7 @@
             v-for="l in topNav"
             :key="l.id"
             text
-            color="#3d4152"
+            color="#121C31"
             class="font-weight-bold nav-btn"
             @click="scrollTo(l.id)"
           >
@@ -35,14 +35,14 @@
         <v-btn
           v-if="isLoggedIn"
           text
-          color="#3d4152"
+          color="#121C31"
           class="font-weight-bold ml-2 hidden-xs-only"
           to="/dashboard"
         >
           <v-icon left size="16">$layout-dashboard</v-icon>
           Dashboard
         </v-btn>
-        <v-btn v-else text color="#3d4152" class="font-weight-bold ml-2 hidden-xs-only" to="/login">
+        <v-btn v-else text color="#121C31" class="font-weight-bold ml-2 hidden-xs-only" to="/login">
           Sign in
         </v-btn>
         <v-btn
@@ -649,10 +649,10 @@
             </a>
           </v-col>
           <v-col cols="12" md="7" class="d-flex flex-wrap justify-md-end">
-            <v-btn v-for="l in NAV" :key="l.id" text small color="#4b5163" @click="scrollTo(l.id)">
+            <v-btn v-for="l in NAV" :key="l.id" text small color="#575757" @click="scrollTo(l.id)">
               {{ l.label }}
             </v-btn>
-            <v-btn text small color="#4b5163" :to="isLoggedIn ? '/dashboard' : '/login'">
+            <v-btn text small color="#575757" :to="isLoggedIn ? '/dashboard' : '/login'">
               {{ isLoggedIn ? "Dashboard" : "Sign in" }}
             </v-btn>
           </v-col>
@@ -668,12 +668,12 @@
 <script>
 import AppLogo from "@/components/AppLogo.vue";
 
-// Colours from the logo (public/brand): sky → royal blue → violet, navy ink
+// Accent colours for icons, from DESIGN.md: sky → cobalt, headline navy
 const BRAND = {
-  sky: "#2188FA",
-  blue: "#1E38F4",
-  violet: "#5D24EB",
-  ink: "#0B1230",
+  sky: "#7EA2EC",
+  blue: "#3B6FDF",
+  violet: "#2F5BC0",
+  ink: "#152443",
 };
 
 const CONTACT_EMAIL = "info@on-track.in";
@@ -1378,15 +1378,15 @@ export default {
 </script>
 
 <style scoped>
-/* Logo colours: sky #2188FA → royal #1E38F4 → violet #5D24EB, ink #0B1230 */
+/* Logo colours: sky #7ea2ec → royal var(--ds-primary) → violet #3b6fdf, ink var(--ds-headline-navy) */
 .landing {
-  --sky: #2188fa;
-  --blue: #1e38f4;
-  --violet: #5d24eb;
-  --ink: #0b1230;
-  --muted: #4b5163;
-  --tint: #f4f6ff;
-  --line: rgba(11, 18, 48, 0.08);
+  --sky: #7ea2ec;
+  --blue: var(--ds-primary);
+  --violet: #3b6fdf;
+  --ink: var(--ds-headline-navy);
+  --muted: var(--ds-ink-muted);
+  --tint: #f4f7fc;
+  --line: rgba(21, 36, 67, 0.08);
   --brand-gradient: linear-gradient(100deg, var(--sky) 0%, var(--blue) 50%, var(--violet) 100%);
   color: var(--ink);
 }
@@ -1466,14 +1466,14 @@ export default {
 .hero {
   position: relative;
   overflow: hidden;
-  padding: 24px 0 48px;
-  background: radial-gradient(1200px 520px at 10% -10%, #e6f1ff 0%, rgba(230, 241, 255, 0) 60%),
-    radial-gradient(900px 520px at 100% 20%, #efe7ff 0%, rgba(239, 231, 255, 0) 55%), #ffffff;
+  padding: 16px 0 48px;
+  background: radial-gradient(1200px 520px at 10% -10%, var(--ds-glass) 0%, rgba(235, 242, 249, 0) 60%),
+    radial-gradient(900px 520px at 100% 20%, var(--ds-pill-fill) 0%, rgba(233, 238, 247, 0) 55%), #ffffff;
 }
 
 @media (min-width: 960px) {
   .hero {
-    padding: 64px 0 88px;
+    padding: 40px 0 88px;
   }
 }
 
@@ -1487,16 +1487,17 @@ export default {
   align-items: center;
   padding: 6px 12px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--blue);
   background: #fff;
-  border: 1px solid rgba(30, 56, 244, 0.18);
+  border: 1px solid rgba(65, 118, 230, 0.18);
   border-radius: 8px;
 }
 
 .hero__title {
   font-size: clamp(2rem, 4.6vw, 3.4rem);
-  font-weight: 900;
+  font-family: var(--font-display);
+  font-weight: 400;
   line-height: 1.12;
   letter-spacing: -0.02em;
   color: var(--ink);
@@ -1521,7 +1522,7 @@ export default {
   align-items: center;
   margin: 4px 20px 4px 0;
   font-size: 14px;
-  color: #3d4152;
+  color: var(--ds-ink);
 }
 
 .text-gradient {
@@ -1543,7 +1544,7 @@ export default {
 .blob--one {
   width: 380px;
   height: 380px;
-  background: #b9d6ff;
+  background: var(--ds-primary-tint);
   top: -120px;
   right: 8%;
 }
@@ -1551,7 +1552,7 @@ export default {
 .blob--two {
   width: 300px;
   height: 300px;
-  background: #d9c8ff;
+  background: var(--ds-primary-tint);
   bottom: -120px;
   left: 4%;
   animation-delay: -6s;
@@ -1568,7 +1569,7 @@ export default {
 }
 
 .cta-btn {
-  box-shadow: 0 10px 24px rgba(30, 56, 244, 0.3) !important;
+  box-shadow: 0 10px 24px rgba(65, 118, 230, 0.3) !important;
 }
 
 /* ---------- Chat card ---------- */
@@ -1581,7 +1582,7 @@ export default {
   border-radius: 16px;
   overflow: hidden;
   background: #fff;
-  box-shadow: 0 20px 40px rgba(11, 18, 48, 0.08);
+  box-shadow: 0 20px 40px rgba(21, 36, 67, 0.08);
 }
 
 .landing >>> .chat-card__head {
@@ -1601,13 +1602,13 @@ export default {
   align-items: center;
   justify-content: center;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 500;
   background: var(--brand-gradient);
 }
 
 .landing >>> .chat-card__title {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .landing >>> .chat-card__status {
@@ -1659,9 +1660,9 @@ export default {
   display: inline-flex;
   align-items: center;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--blue);
-  background: #eaf0ff;
+  background: var(--ds-glass);
   border-radius: 6px;
   padding: 2px 6px;
 }
@@ -1677,7 +1678,7 @@ export default {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #9e9e9e;
+  background: var(--ds-ink-soft);
   animation: blink 1.2s infinite ease-in-out;
 }
 
@@ -1720,7 +1721,7 @@ export default {
 /* ---------- Sections ---------- */
 .landing >>> .eyebrow {
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--blue);
@@ -1729,7 +1730,8 @@ export default {
 .landing >>> .section-title {
   font-size: clamp(1.6rem, 3vw, 2.4rem);
   line-height: 1.2;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-weight: 400;
   letter-spacing: -0.01em;
   color: var(--ink);
 }
@@ -1747,7 +1749,7 @@ export default {
 
 .card-title {
   font-size: 1.1rem;
-  font-weight: 800;
+  font-weight: 500;
   line-height: 1.3;
   color: var(--ink);
 }
@@ -1765,7 +1767,7 @@ export default {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #e6f1ff, #efe7ff);
+  background: linear-gradient(135deg, var(--ds-glass), var(--ds-pill-fill));
   flex-shrink: 0;
 }
 
@@ -1787,7 +1789,7 @@ export default {
   align-items: flex-start;
   font-size: 0.95rem;
   line-height: 1.5;
-  color: #2b3040;
+  color: var(--ds-ink-strong);
   margin-bottom: 8px;
 }
 
@@ -1798,7 +1800,7 @@ export default {
 .example-line {
   font-size: 0.9rem;
   line-height: 1.5;
-  color: #2b3040;
+  color: var(--ds-ink-strong);
   background: var(--tint);
   border-left: 3px solid var(--blue);
   border-radius: 8px;
@@ -1808,7 +1810,7 @@ export default {
 .example-line__label {
   display: block;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--blue);
@@ -1816,7 +1818,7 @@ export default {
 }
 
 .media-band {
-  background: linear-gradient(120deg, #f4f8ff, #f7f2ff);
+  background: linear-gradient(120deg, #f4f7fc, #f4f7fc);
 }
 
 /* Action flow: numbered steps */
@@ -1832,7 +1834,7 @@ export default {
   padding-left: 28px;
   font-size: 0.9rem;
   line-height: 1.4;
-  color: #2b3040;
+  color: var(--ds-ink-strong);
   margin-bottom: 8px;
 }
 
@@ -1845,7 +1847,7 @@ export default {
   height: 20px;
   border-radius: 50%;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 500;
   color: #fff;
   background: var(--brand-gradient);
   display: flex;
@@ -1872,12 +1874,12 @@ export default {
   padding: 8px 12px;
   margin-bottom: 6px;
   border-radius: 10px;
-  background: linear-gradient(90deg, rgba(33, 136, 250, 0.1), rgba(93, 36, 235, 0.14));
+  background: linear-gradient(90deg, rgba(65, 118, 230, 0.1), rgba(65, 118, 230, 0.14));
   width: calc(100% - var(--stage) * 6%);
 }
 
 .stages__name {
-  font-weight: 800;
+  font-weight: 500;
   color: var(--ink);
   margin-right: 8px;
 }
@@ -1890,7 +1892,7 @@ export default {
 .soon-chip,
 .live-chip {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   padding: 4px 8px;
@@ -1912,9 +1914,9 @@ export default {
   padding: 6px 12px;
   border-radius: 999px;
   font-size: 0.85rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--blue);
-  background: #eaf0ff;
+  background: var(--ds-glass);
 }
 
 /* Example tabs */
@@ -1935,7 +1937,7 @@ export default {
   margin: 2px;
   border-radius: 9px;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--ink);
   cursor: pointer;
 }
@@ -1957,7 +1959,7 @@ export default {
 .steps-list li {
   font-size: 0.95rem;
   line-height: 1.5;
-  color: #2b3040;
+  color: var(--ds-ink-strong);
   margin-bottom: 10px;
 }
 
@@ -1976,7 +1978,8 @@ export default {
 
 .kpi__value {
   font-size: 1.35rem;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-weight: 400;
   color: var(--ink);
 }
 
@@ -2023,7 +2026,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 800;
+  font-weight: 500;
   color: #fff;
   background: var(--brand-gradient);
 }
@@ -2034,7 +2037,7 @@ export default {
 
 .lift:hover {
   transform: translateY(-4px);
-  box-shadow: 0 16px 32px rgba(11, 18, 48, 0.08) !important;
+  box-shadow: 0 16px 32px rgba(21, 36, 67, 0.08) !important;
 }
 
 .faq-panel {
@@ -2052,7 +2055,7 @@ export default {
   background: linear-gradient(120deg, var(--sky) 0%, var(--blue) 45%, var(--violet) 100%);
   background-size: 200% 200%;
   animation: shimmer 10s ease infinite;
-  box-shadow: 0 24px 48px rgba(30, 56, 244, 0.28);
+  box-shadow: 0 24px 48px rgba(65, 118, 230, 0.28);
 }
 
 .cta-sub {
@@ -2064,7 +2067,7 @@ export default {
 
 .cta-mail {
   color: #fff;
-  font-weight: 800;
+  font-weight: 500;
   text-decoration: underline;
 }
 
@@ -2080,7 +2083,7 @@ export default {
 
 .footer-mail {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--blue);
   text-decoration: none;
 }

@@ -1,12 +1,12 @@
 <template>
-  <div>
+  <div class="settings-page">
     <ThingsToKnow feature="email" />
 
     <!-- HEADER -->
     <div class="d-flex flex-wrap align-center mb-4">
       <div class="mr-4 mb-2">
-        <h1 class="text-h6 font-weight-bold grey--text text--darken-4">Email</h1>
-        <div class="text-body-2 grey--text text--darken-1">
+        <h1 class="page-title">Email</h1>
+        <div class="page-subtitle">
           Forward your support inbox to us and the bot answers customers' emails in the same thread, with
           the same knowledge, account checks, requests and hand-overs as WhatsApp and your website.
         </div>
@@ -18,8 +18,14 @@
       </v-chip>
     </div>
 
-    <div v-if="loading" class="text-center py-12">
-      <v-progress-circular indeterminate color="primary" />
+    <!-- Loading: the page's shape, not a lone spinner -->
+    <div v-if="loading" aria-busy="true" aria-label="Loading">
+      <v-card outlined class="pa-4 mb-4">
+        <v-skeleton-loader type="list-item-avatar-two-line" />
+      </v-card>
+      <v-card outlined class="pa-4">
+        <v-skeleton-loader type="heading, list-item-two-line, list-item-two-line, actions" />
+      </v-card>
     </div>
 
     <!-- COULDN'T LOAD -->
@@ -510,12 +516,12 @@ export default {
 <style scoped>
 .forwarding-field {
   max-width: 520px;
-  font-family: monospace;
+  font-family: var(--font-mono);
 }
 
 .confirm-card {
   border-color: var(--v-primary-base) !important;
-  background: #f4f8ff;
+  background: var(--surface-2);
 }
 
 .confirm-link {
@@ -523,7 +529,7 @@ export default {
 }
 
 .confirm-code {
-  font-family: monospace;
+  font-family: var(--font-mono);
   font-size: 1.1rem;
   font-weight: 700;
   letter-spacing: 0.08em;

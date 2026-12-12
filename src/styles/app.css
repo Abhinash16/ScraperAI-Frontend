@@ -768,6 +768,19 @@ html {
   box-shadow: var(--shadow-pop) !important;
 }
 
+/* ---------- Code panels (DESIGN code-block) ----------
+   Screens draw code/secret boxes with <v-sheet color="grey darken-4" dark> */
+.v-application .v-sheet.grey.darken-4 {
+  background-color: #1d1d1d !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: var(--radius-sm) !important;
+  font-family: var(--font-mono);
+}
+.v-application .v-sheet.grey.darken-4 code,
+.v-application .v-sheet.grey.darken-4 pre {
+  font-family: var(--font-mono);
+}
+
 /* ---------- Alerts, progress, skeletons ---------- */
 .v-application .v-alert {
   border-radius: var(--radius-lg) !important;
@@ -867,15 +880,30 @@ html {
 
 /* ---------- Phones ---------- */
 @media (max-width: 599px) {
-  /* Touch targets: at least 40px */
+  /* Touch targets: at least 44px (thumb-friendly) */
   .v-application .v-btn.v-size--default:not(.v-btn--icon):not(.v-btn--fab),
   .v-application .v-btn.v-size--small:not(.v-btn--icon):not(.v-btn--fab) {
-    min-height: 40px;
+    min-height: 44px;
   }
   .v-application .v-btn--icon.v-size--default,
   .v-application .v-btn--icon.v-size--small {
-    min-width: 40px;
-    min-height: 40px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .v-application .v-list-item {
+    min-height: 44px;
+  }
+  .v-application .v-tabs:not(.v-tabs--vertical) .v-tab {
+    height: 40px;
+  }
+  .v-application .v-input--selection-controls__ripple {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* Page header actions wrap under the title and share the width */
+  .page-header__actions {
+    width: 100%;
   }
 
   /* Dialogs become sheets from the bottom */
@@ -906,5 +934,198 @@ html {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Remaining Vuetify parts (flat, hairline) ---------- */
+.v-application .v-expansion-panels:not(.v-expansion-panels--flat) > .v-expansion-panel::before {
+  box-shadow: none;
+}
+.v-application .v-expansion-panels > .v-expansion-panel {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.v-application .v-expansion-panels > .v-expansion-panel:not(:first-child)::after {
+  border-color: transparent;
+}
+.v-application .v-expansion-panels > .v-expansion-panel + .v-expansion-panel {
+  margin-top: -1px;
+}
+.v-application .v-expansion-panels > .v-expansion-panel:first-child {
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: var(--radius-lg);
+}
+.v-application .v-expansion-panels > .v-expansion-panel:last-child {
+  border-bottom-left-radius: var(--radius-lg);
+  border-bottom-right-radius: var(--radius-lg);
+}
+.v-application .v-expansion-panel-header {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+}
+.v-application .v-simple-table > .v-data-table__wrapper > table > thead > tr > th {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+.v-application .v-progress-linear {
+  border-radius: var(--radius-pill);
+}
+.v-application .v-stepper {
+  box-shadow: none !important;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg) !important;
+}
+.v-application .v-stepper__header {
+  box-shadow: none;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ---------- Settings pages (DeepSeek platform pattern) ----------
+   .settings-layout: section list on the left, one 720px column on the right.
+   .settings-block: a titled group of fields separated by hairlines.
+   .danger-zone: destructive actions, kept at the bottom. */
+.settings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.settings-layout__main {
+  min-width: 0;
+}
+@media (min-width: 960px) {
+  .settings-layout {
+    grid-template-columns: 208px minmax(0, 1fr);
+    gap: 40px;
+  }
+}
+.settings-heading {
+  margin-bottom: 20px;
+}
+.settings-heading__title {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.35;
+}
+.settings-heading__text {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+.settings-block {
+  padding: 20px 0;
+  border-top: 1px solid var(--border);
+}
+.settings-block:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.settings-block__title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+}
+.settings-block__text {
+  margin: 2px 0 12px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.stat-row__item {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.stat-row__label {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.stat-row__value {
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: var(--heading);
+}
+.danger-zone {
+  margin-top: 32px;
+  padding: 16px 20px;
+  border: 1px solid rgba(220, 38, 38, 0.28); /* --error at 28% */
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.danger-zone__title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--error-text);
+}
+.danger-zone__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+}
+.danger-zone__text {
+  font-size: 13px;
+  color: var(--text-2);
+  flex: 1 1 240px;
+}
+
+/* Icon tiles (avatar + "lighten-5") stay quiet: neutral glass, tinted icon */
+.v-application .v-avatar.rounded-lg.lighten-5 {
+  background-color: var(--surface-2) !important;
+  border-color: var(--surface-2) !important;
+}
+
+/* Vuetify greys → DESIGN surfaces (light; dark.css maps dark) */
+.theme--light.v-application .grey.lighten-5 {
+  background-color: var(--bg) !important;
+  border-color: var(--bg) !important;
+}
+.theme--light.v-application .grey.lighten-4,
+.theme--light.v-application .grey.lighten-3 {
+  background-color: var(--surface-2) !important;
+  border-color: var(--surface-2) !important;
+}
+
+/* Lists of rows: one hairline card, rows split by hairlines (no card stack) */
+.v-application .flat-list {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.v-application .flat-list > .v-card.v-card {
+  border: 0 !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+.v-application .flat-list > .v-card + .v-card {
+  border-top: 1px solid var(--border) !important;
+}
+.v-application .flat-list > .v-card--link:hover {
+  background: var(--hover);
+}
+
+/* Phones: a smaller display title so greetings fit on fewer lines */
+@media (max-width: 599px) {
+  .page-title {
+    font-size: 24px;
+    line-height: 1.25;
+  }
+  .page-subtitle {
+    font-size: 14px;
   }
 }

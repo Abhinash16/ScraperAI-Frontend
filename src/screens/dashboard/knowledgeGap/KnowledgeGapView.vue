@@ -46,39 +46,21 @@
 
     <template v-else>
       <!-- HEADER -->
-      <div class="d-flex flex-wrap align-center mb-4">
-        <div class="mr-4 mb-2">
-          <h1 class="text-h6 font-weight-bold grey--text text--darken-4">Unanswered question</h1>
-          <div class="text-body-2 grey--text text--darken-1">
-            Answer it once and the bot learns it as an FAQ.
-          </div>
-        </div>
-        <v-spacer />
-        <v-chip
-          small
-          label
-          :color="tone.chip"
-          text-color="white"
-          class="font-weight-bold text-capitalize mb-2"
-        >
-          <v-icon left size="14">{{ tone.icon }}</v-icon>
+      <PageHeader
+        title="Unanswered question"
+        subtitle="Answer it once and the bot learns it as an FAQ."
+      >
+        <span class="ui-pill text-capitalize" :class="pill">
+          <v-icon size="14">{{ tone.icon }}</v-icon>
           {{ gap.status }}
-        </v-chip>
-      </div>
+        </span>
+      </PageHeader>
 
       <v-row>
         <!-- LEFT: question + conversation -->
         <v-col cols="12" md="7">
           <v-card outlined rounded="lg" class="mb-4">
             <div class="d-flex align-start pa-5">
-              <v-avatar
-                size="40"
-                tile
-                class="rounded-lg mr-4 flex-shrink-0"
-                :color="`${tone.color} lighten-5`"
-              >
-                <v-icon :color="tone.color" size="20">$message-circle-question-mark</v-icon>
-              </v-avatar>
               <div class="overflow-hidden">
                 <div class="text-caption font-weight-bold text-uppercase grey--text mb-1">
                   Customer asked
@@ -159,7 +141,7 @@
         <v-col cols="12" md="5">
           <v-card outlined rounded="lg">
             <div class="d-flex align-center px-5 py-4">
-              <v-icon size="18" color="amber darken-2" class="mr-2">$lightbulb</v-icon>
+              <v-icon size="18" color="grey darken-1" class="mr-2">$lightbulb</v-icon>
               <span class="text-subtitle-2 font-weight-bold grey--text text--darken-4">
                 {{ answered ? "Your answer" : "Write the correct answer" }}
               </span>
@@ -183,6 +165,7 @@
                 rows="6"
                 hide-details
                 placeholder="Write the correct answer that the AI should learn…"
+                aria-label="Write the correct answer that the AI should learn…"
               />
 
               <v-btn
@@ -190,7 +173,7 @@
                 block
                 depressed
                 color="primary"
-                class="font-weight-bold mt-4"
+                class="mt-4"
                 :loading="saving"
                 @click="submitAnswer"
               >
@@ -207,6 +190,7 @@
 
 <script>
 import apiClient from "@/service/axios";
+import PageHeader from "@/components/ui/PageHeader.vue";
 
 const STATUS_TONE = {
   pending: { color: "amber", chip: "amber darken-3", icon: "$clock" },
@@ -216,6 +200,8 @@ const STATUS_TONE = {
 
 export default {
   name: "KnowledgeGapView",
+
+  components: { PageHeader },
 
   data() {
     return {
@@ -229,6 +215,9 @@ export default {
   computed: {
     tone() {
       return STATUS_TONE[this.gap.status] || STATUS_TONE.deferred;
+    },
+    pill() {
+      return { pending: "tone-warn", answered: "tone-good" }[this.gap.status] || "tone-muted";
     },
     answered() {
       return this.gap.status === "answered";

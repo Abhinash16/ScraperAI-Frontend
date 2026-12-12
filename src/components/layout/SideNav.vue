@@ -74,7 +74,6 @@
     <div class="side__head">
       <div class="min-w-0">
         <div class="side__title text-truncate">{{ title }}</div>
-        <span v-if="plan" class="side__plan">{{ plan }}</span>
       </div>
       <v-spacer />
       <v-tooltip v-if="collapsible" bottom open-delay="300">
@@ -328,12 +327,14 @@ export default {
   padding: 22px 6px 14px 14px;
 }
 
+/* Area name: a display line (Montserrat 400, navy) */
 .side__title {
+  font-family: var(--font-display);
   font-size: 26px;
-  line-height: 32px;
-  font-weight: 500;
-  letter-spacing: -0.025em;
-  color: var(--text);
+  line-height: 34px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--heading);
 }
 
 .side__plan {

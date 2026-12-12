@@ -173,11 +173,11 @@
                 type="button"
                 class="tb-pill tb-pill--soft"
                 :class="{ 'tb-pill--icon': !$vuetify.breakpoint.smAndUp }"
-                aria-label="Ask Ria"
+                aria-label="Ask AI"
                 @click="openAssistant()"
               >
                 <span class="tb-orb" aria-hidden="true" />
-                <span v-if="$vuetify.breakpoint.smAndUp">Ask Ria</span>
+                <span v-if="$vuetify.breakpoint.smAndUp">Ask AI</span>
               </button>
 
               <!-- About this page: tinted pill -->
@@ -213,7 +213,7 @@
       <!-- ASSISTANT (desktop): a card beside the page; kept mounted so the
            conversation survives closing and reopening -->
       <transition name="dock">
-        <aside v-if="isDesktop && canAsk" v-show="assistantOpen" class="dock" aria-label="Ria, your assistant">
+        <aside v-if="isDesktop && canAsk" v-show="assistantOpen" class="dock" aria-label="AI assistant">
           <AssistantPanel docked :perms="perms" />
         </aside>
       </transition>
@@ -709,8 +709,8 @@ export default {
 
 .rail__item--active,
 .rail__item--active:hover {
-  background-color: var(--surface-2) !important;
-  color: var(--text) !important;
+  background-color: var(--accent-soft) !important;
+  color: var(--accent) !important;
 }
 
 .rail ::v-deep .rail__icon {
@@ -934,7 +934,9 @@ export default {
 .shell--desktop .frame__main {
   height: 100%;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  /* Vertical only: "contain" on x too blocks Chrome's swipe back/forward */
+  overscroll-behavior-y: contain;
+  overscroll-behavior-x: auto;
 }
 
 /* Top bar */
@@ -977,7 +979,7 @@ export default {
   gap: 8px;
 }
 
-/* Top bar pills: "Ask Ria" (grey, gradient orb) and
+/* Top bar pills: "Ask AI" (grey, gradient orb) and
    "About this page" (soft rose tint) */
 .tb-pill {
   position: relative;
@@ -1008,28 +1010,23 @@ export default {
   background-color: var(--border);
 }
 
+/* "About this page": glass pill (DESIGN button-glass-pill) */
 .tb-pill--tint {
   padding-left: 16px;
-  background-color: rgba(190, 24, 93, 0.08);
-  color: #9d174d;
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface-2);
+  color: var(--text);
 }
 
 .tb-pill--tint:hover {
-  background-color: rgba(190, 24, 93, 0.13);
+  border-color: var(--border-chip);
+  background-color: var(--surface);
 }
 
 .tb-pill--tint .v-icon {
   color: inherit !important;
 }
 
-.theme--dark .tb-pill--tint {
-  background-color: rgba(244, 114, 182, 0.14);
-  color: #f9a8d4;
-}
-
-.theme--dark .tb-pill--tint:hover {
-  background-color: rgba(244, 114, 182, 0.2);
-}
 
 /* Phones: round icon-only pills */
 .tb-pill--icon {
@@ -1044,7 +1041,7 @@ export default {
   height: 26px;
   border: 2px solid var(--surface);
   border-radius: 50%;
-  background: linear-gradient(135deg, #7c74e8 0%, #c56b8a 50%, #ea7a3b 100%);
+  background: linear-gradient(135deg, var(--ds-primary) 0%, #7ea2ec 55%, var(--ds-sky-haze) 100%);
   box-shadow: 0 0 0 1px var(--border);
 }
 

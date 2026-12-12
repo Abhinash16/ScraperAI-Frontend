@@ -110,7 +110,7 @@
               color="error"
               aria-label="Remove"
               :loading="removingId === ip._id"
-              @click="removeIp(ip)"
+              @click="pendingRemove = ip"
             >
               <v-icon size="16">$trash-2</v-icon>
             </v-btn>
@@ -122,11 +122,22 @@
         You can view this list. Ask an admin to change it.
       </div>
     </div>
+
+    <ConfirmDialog
+      :value="!!pendingRemove"
+      title="Remove this IP address?"
+      :text="pendingRemove ? `${pendingRemove.ipAddress} won't be on the allowlist any more.` : ''"
+      confirm-label="Remove"
+      icon="$trash-2"
+      @input="pendingRemove = null"
+      @confirm="confirmRemove"
+    />
   </v-card>
 </template>
 
 <script>
 import apiClient from "@/service/axios";
+import ConfirmDialog from "@/components/team/ConfirmDialog.vue";
 
 const IPV4 = /^(25[0-5]|2[0-4]\d|1?\d{1,2})(\.(25[0-5]|2[0-4]\d|1?\d{1,2})){3}$/;
 const CIDR =
@@ -135,6 +146,8 @@ const CIDR =
 // Client IP allowlist (/api/clientIp). Viewing needs ip:read, changes ip:manage.
 export default {
   name: "IpAllowlist",
+
+  components: { ConfirmDialog },
 
   props: {
     canManage: { type: Boolean, default: false },
@@ -149,6 +162,8 @@ export default {
       newLabel: "",
       adding: false,
       removingId: null,
+      // Entry waiting for the remove confirmation
+      pendingRemove: null,
     };
   },
 
@@ -200,6 +215,12 @@ export default {
       } finally {
         this.adding = false;
       }
+    },
+
+    confirmRemove() {
+      const ip = this.pendingRemove;
+      this.pendingRemove = null;
+      if (ip) this.removeIp(ip);
     },
 
     async removeIp(ip) {

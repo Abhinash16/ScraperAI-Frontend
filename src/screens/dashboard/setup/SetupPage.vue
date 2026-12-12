@@ -3,8 +3,8 @@
     <!-- HEADER -->
     <div class="d-flex flex-wrap align-center mb-4">
       <div class="mr-4 mb-2">
-        <h1 class="text-h6 font-weight-bold grey--text text--darken-4">Setup</h1>
-        <div class="text-body-2 grey--text text--darken-1">
+        <h1 class="page-title">Setup</h1>
+        <div class="page-subtitle">
           Build your bot's knowledge, test it, then go live in one step.
         </div>
       </div>

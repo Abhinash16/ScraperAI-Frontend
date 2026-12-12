@@ -3,10 +3,10 @@
     <!-- HEADER -->
     <div class="d-flex flex-wrap align-center mb-4">
       <div class="mr-4 mb-2">
-        <h1 class="text-h6 font-weight-bold grey--text text--darken-4">
+        <h1 class="page-title">
           Test runs
         </h1>
-        <div class="text-body-2 grey--text text--darken-1">
+        <div class="page-subtitle">
           Test how well your bot answers, before your customers find out.
         </div>
       </div>
@@ -14,7 +14,6 @@
       <div class="d-flex flex-wrap align-center mb-2">
         <v-btn
           outlined
-          color="primary"
           class="my-1"
           :loading="generating"
           @click="generate"
@@ -23,7 +22,7 @@
           Generate from FAQs
         </v-btn>
         <v-btn
-          color="success"
+          color="primary"
           depressed
           class="font-weight-bold ml-2 my-1"
           :disabled="runActive"
@@ -280,6 +279,7 @@
         </template>
 
         <template #default="{ items }">
+          <div class="flat-list">
           <v-card
             v-for="run in items"
             :key="run._id"
@@ -402,6 +402,7 @@
               >
             </div>
           </v-card>
+          </div>
         </template>
       </v-data-iterator>
     </div>
@@ -421,6 +422,7 @@
             <v-text-field
               v-model="caseSearch"
               placeholder="Search questions"
+              aria-label="Search questions"
               outlined
               dense
               hide-details
@@ -498,6 +500,7 @@
         </template>
 
         <template #default="{ items }">
+          <div class="flat-list">
           <v-card
             v-for="item in items"
             :key="item._id"
@@ -571,6 +574,7 @@
               </v-btn>
             </div>
           </v-card>
+          </div>
         </template>
       </v-data-iterator>
     </div>
@@ -735,11 +739,13 @@
       @input="deletingCase = null"
     >
       <v-card v-if="deletingCase" rounded="lg">
-        <v-card-text class="pt-6 text-center">
-          <v-avatar color="error lighten-5" size="56" class="mb-4">
-            <v-icon color="error" size="26">$trash-2</v-icon>
-          </v-avatar>
-          <div class="text-h6 font-weight-bold grey--text text--darken-4 mb-2">
+        <v-card-text class="pt-6 pb-2">
+          <div class="d-flex align-start">
+            <v-avatar color="error lighten-5" size="40" class="mr-3 flex-shrink-0">
+              <v-icon color="error" size="20">$trash-2</v-icon>
+            </v-avatar>
+            <div class="flex-grow-1" style="min-width: 0">
+            <div class="section-title mb-1">
             Delete this test question?
           </div>
           <div
@@ -753,14 +759,17 @@
             dense
             color="amber darken-3"
             rounded="lg"
-            class="text-body-2 text-left mb-0"
+            class="text-body-2 mb-0"
           >
             It was made from your FAQs, so Generate from FAQs will add it back.
             To skip it for good, turn it off instead.
           </v-alert>
+                    </div>
+          </div>
         </v-card-text>
-        <v-card-actions class="justify-center pb-5">
-          <v-btn text @click="deletingCase = null">Cancel</v-btn>
+        <v-card-actions class="px-6 pb-5 pt-4">
+          <v-spacer />
+          <v-btn outlined @click="deletingCase = null">Cancel</v-btn>
           <v-btn
             color="error"
             depressed

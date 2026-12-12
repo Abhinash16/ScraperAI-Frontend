@@ -50,45 +50,6 @@
       class="mb-6"
     />
 
-    <!-- Needs you -->
-    <v-card v-if="showNeedsYou" outlined class="mb-8">
-      <div class="card-head">
-        <h2 class="section-title">Needs you</h2>
-        <span v-if="needsYou.length" class="count-pill tabular">{{ needsYou.length }}</span>
-      </div>
-
-      <div v-if="counts === null" class="px-5 pb-4">
-        <v-skeleton-loader v-for="n in 2" :key="n" type="list-item-two-line" />
-      </div>
-
-      <div v-else-if="needsYou.length" role="list">
-        <div
-          v-for="row in needsYou"
-          :key="row.id"
-          role="listitem"
-          class="needs-row needs-row--border"
-        >
-          <span class="needs-dot" :class="`needs-dot--${row.tone}`" aria-hidden="true" />
-          <div class="flex-grow-1 min-w-0 mr-3">
-            <div class="text-body-2 font-weight-bold grey--text text--darken-4">{{ row.title }}</div>
-            <div class="muted">{{ row.hint }}</div>
-          </div>
-          <v-btn small outlined class="flex-shrink-0" :to="row.to">
-            {{ row.action }}
-          </v-btn>
-        </div>
-      </div>
-
-      <EmptyState
-        v-else
-        compact
-        icon="$circle-check"
-        title="All clear"
-        text="The bot is handling everything. New problems will show up here."
-        class="needs-row--border"
-      />
-    </v-card>
-
     <!-- Everything else, grouped like the sidebar -->
     <div v-if="perms === null">
       <v-skeleton-loader type="heading" class="mb-4" />
@@ -140,7 +101,6 @@ import AccountHealthCard from "@/components/home/AccountHealthCard.vue";
 import ThingsToKnow from "@/components/ThingsToKnow.vue";
 import { HEALTH_PERMISSIONS } from "@/utils/accountHealth";
 import PageHeader from "@/components/ui/PageHeader.vue";
-import EmptyState from "@/components/ui/EmptyState.vue";
 
 const GROUP_STYLE = {
   operate: { label: "Operate" },
@@ -157,7 +117,6 @@ export default {
     AccountHealthCard,
     ThingsToKnow,
     PageHeader,
-    EmptyState,
   },
 
   data() {

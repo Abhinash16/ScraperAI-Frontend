@@ -2,8 +2,8 @@
   <div>
     <!-- HEADER (the section's tab strip above switches tabs) -->
     <div class="mb-4">
-      <h1 class="text-h6 font-weight-bold grey--text text--darken-4">{{ heading.title }}</h1>
-      <div class="text-body-2 grey--text text--darken-1">{{ heading.text }}</div>
+      <h1 class="page-title">{{ heading.title }}</h1>
+      <div class="page-subtitle">{{ heading.text }}</div>
     </div>
 
     <ThingsToKnow :feature="tab === 'api-keys' ? 'api-keys' : 'team'" />

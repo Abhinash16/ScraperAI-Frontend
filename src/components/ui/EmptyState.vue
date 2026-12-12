@@ -54,17 +54,21 @@ export default {
   color: var(--text-3) !important;
 }
 
+/* Display line (Montserrat 400, navy); small ones inside cards stay DM Sans */
 .empty-state__title {
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 400;
+  color: var(--heading);
 }
 
 .empty-state--compact .empty-state__title {
+  font-family: var(--font-sans);
   font-size: 15px;
   line-height: 22px;
+  font-weight: 500;
+  color: var(--text);
 }
 
 .empty-state__text {

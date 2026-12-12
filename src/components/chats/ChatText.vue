@@ -41,7 +41,7 @@ export default {
 }
 .chat-text code,
 .chat-text pre {
-  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.92em;
   background: rgba(127, 127, 127, 0.15);
   border-radius: 4px;

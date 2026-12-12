@@ -3,23 +3,16 @@
     <!-- HEADER -->
     <div class="d-flex flex-wrap align-center mb-4">
       <div class="mr-4 mb-2">
-        <h1 class="text-h6 font-weight-bold grey--text text--darken-4">Bot behaviour</h1>
-        <div class="text-body-2 grey--text text--darken-1">
+        <h1 class="page-title">Bot behaviour</h1>
+        <div class="page-subtitle">
           Your bot's name, tone, business facts and rules.
         </div>
       </div>
       <v-spacer />
-      <v-chip
-        v-if="loaded"
-        small
-        label
-        :color="`${statusChip.color} lighten-5`"
-        :text-color="statusTextColor"
-        class="font-weight-bold mb-2"
-      >
-        <v-icon left size="14">{{ statusChip.icon }}</v-icon>
+      <span v-if="loaded" class="ui-pill mb-2" :class="statusPill">
+        <v-icon size="14">{{ statusChip.icon }}</v-icon>
         {{ statusChip.text }}
-      </v-chip>
+      </span>
     </div>
 
     <ThingsToKnow feature="bot-profile" />
@@ -75,13 +68,15 @@
           </div>
           <v-spacer />
           <div class="d-flex flex-wrap align-center">
-            <v-btn v-if="dirty" small text color="grey darken-2" class="my-1" :disabled="saving" @click="discard">
-              Discard
+            <v-btn v-if="dirty" small text class="my-1" :disabled="saving" @click="discard">
+              Discard changes
             </v-btn>
+            <!-- The main action follows the state: Save while editing, then Publish -->
             <v-btn
               small
-              outlined
-              color="primary"
+              :depressed="dirty"
+              :outlined="!dirty"
+              :color="dirty ? 'primary' : undefined"
               class="ml-2 my-1"
               :disabled="!dirty"
               :loading="saving"
@@ -90,14 +85,15 @@
               <v-icon left size="14">$check</v-icon>
               Save draft
             </v-btn>
-            <v-btn small text color="primary" class="ml-2 my-1" to="/dashboard/sandbox">
+            <v-btn small outlined class="ml-2 my-1" to="/dashboard/sandbox">
               <v-icon left size="14">$flask-conical</v-icon>
               Test in sandbox
             </v-btn>
             <v-btn
               small
-              depressed
-              color="primary"
+              :depressed="!dirty && hasUnpublishedChanges"
+              :outlined="dirty || !hasUnpublishedChanges"
+              :color="!dirty && hasUnpublishedChanges ? 'primary' : undefined"
               class="font-weight-bold ml-2 my-1"
               :disabled="dirty || !hasUnpublishedChanges"
               :loading="publishing"
@@ -125,22 +121,16 @@
         </v-alert>
       </v-card>
 
-      <!-- ============ TABS ============ -->
-      <v-tabs
-        class="mb-4"
-        v-model="tab"
-        color="primary"
-        background-color="transparent"
-        show-arrows
-        slider-size="3"
-        height="44"
-      >
-        <v-tab v-for="t in TABS" :key="t.id" :tab-value="t.id" class="text-body-2 font-weight-bold">
-          <v-icon size="16" class="mr-2">{{ t.icon }}</v-icon>
-          {{ t.label }}
-        </v-tab>
-      </v-tabs>
+      <!-- ============ SECTIONS ============ -->
+      <div class="settings-layout">
+      <SectionList
+        :groups="sectionGroups"
+        :value="tab"
+        label="Bot behaviour sections"
+        @select="tab = $event"
+      />
 
+      <div class="settings-layout__main bot-main">
       <!-- ============ IDENTITY ============ -->
       <v-card v-show="tab === 'identity'" outlined rounded="lg">
         <div class="px-5 py-4">
@@ -1260,6 +1250,8 @@
           </template>
         </div>
       </v-card>
+      </div>
+      </div>
     </template>
 
     <!-- VIEW VERSION -->
@@ -1283,11 +1275,13 @@
     <!-- RESTORE -->
     <v-dialog :value="!!restoring" max-width="440" @input="restoring = null">
       <v-card v-if="restoring" rounded="lg">
-        <v-card-text class="pt-6 text-center">
-          <v-avatar color="primary lighten-5" size="56" class="mb-4">
-            <v-icon color="primary" size="26">$rotate-ccw</v-icon>
-          </v-avatar>
-          <div class="text-h6 font-weight-bold grey--text text--darken-4 mb-2">
+        <v-card-text class="pt-6 pb-2">
+          <div class="d-flex align-start">
+            <v-avatar color="primary lighten-5" size="40" class="mr-3 flex-shrink-0">
+              <v-icon color="primary" size="20">$rotate-ccw</v-icon>
+            </v-avatar>
+            <div class="flex-grow-1" style="min-width: 0">
+            <div class="section-title mb-1">
             Restore version {{ restoring.version }}?
           </div>
           <div class="text-body-2 grey--text text--darken-1">
@@ -1300,13 +1294,16 @@
             dense
             color="amber darken-3"
             rounded="lg"
-            class="text-body-2 text-left mt-4 mb-0"
+            class="text-body-2 mt-4 mb-0"
           >
             Your current draft, including changes you haven't published, will be replaced.
           </v-alert>
+                    </div>
+          </div>
         </v-card-text>
-        <v-card-actions class="justify-center pb-5">
-          <v-btn text :disabled="rollingBack" @click="restoring = null">Cancel</v-btn>
+        <v-card-actions class="px-6 pb-5 pt-4">
+          <v-spacer />
+          <v-btn outlined :disabled="rollingBack" @click="restoring = null">Cancel</v-btn>
           <v-btn color="primary" depressed :loading="rollingBack" @click="rollback">
             Restore and publish
           </v-btn>
@@ -1319,6 +1316,7 @@
 <script>
 import apiClient from "@/service/axios";
 import ThingsToKnow from "@/components/ThingsToKnow.vue";
+import SectionList from "@/components/ui/SectionList.vue";
 import { FOLLOW_UP_DEFAULTS, URGENCY_DEFAULTS } from "@/utils/leads";
 import ReplyModelCard from "@/components/bot/ReplyModelCard.vue";
 import RemindersCard from "@/components/bot/RemindersCard.vue";
@@ -1738,7 +1736,7 @@ function supportedTimezones() {
 export default {
   name: "BotProfile",
 
-  components: { RemindersCard, ReplyModelCard, ThingsToKnow },
+  components: { RemindersCard, ReplyModelCard, ThingsToKnow, SectionList },
 
   data() {
     return {
@@ -1820,6 +1818,14 @@ export default {
         return { text: `Live: version ${this.publishedVersion}`, color: "success", icon: "$circle-check" };
       }
       return { text: "Not published", color: "grey", icon: "$circle" };
+    },
+
+    statusPill() {
+      return { warning: "tone-warn", success: "tone-good" }[this.statusChip.color] || "tone-muted";
+    },
+
+    sectionGroups() {
+      return [{ items: TABS.map((t) => ({ id: t.id, name: t.label, icon: t.icon })) }];
     },
   },
 
@@ -2054,5 +2060,11 @@ export default {
   position: sticky;
   top: 72px;
   z-index: 3;
+}
+/* Section list sits below the sticky draft bar */
+@media (min-width: 960px) {
+  ::v-deep .section-list {
+    top: 152px;
+  }
 }
 </style>

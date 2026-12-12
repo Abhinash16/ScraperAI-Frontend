@@ -302,7 +302,7 @@ export default {
   word-break: break-word;
 }
 .list-box {
-  border: 1px solid #e4e8f2;
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 6px 12px;
   max-height: 300px;

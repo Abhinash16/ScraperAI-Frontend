@@ -5,14 +5,14 @@
     <!-- HEADER -->
     <div class="d-flex flex-wrap align-center mb-4">
       <div class="mr-4 mb-2">
-        <h1 class="text-h6 font-weight-bold grey--text text--darken-4">Agents</h1>
-        <div class="text-body-2 grey--text text--darken-1">
+        <h1 class="page-title">Agents</h1>
+        <div class="page-subtitle">
           What the bot achieved in each of its jobs: selling, and handling service requests. Chats
           customers started only.
         </div>
       </div>
       <v-spacer />
-      <v-btn-toggle v-model="days" mandatory dense color="primary" class="mb-2" @change="load">
+      <v-btn-toggle v-model="days" mandatory dense class="mb-2" aria-label="Period" @change="load">
         <v-btn v-for="d in DAY_CHOICES" :key="d" small :value="d">{{ d }} days</v-btn>
       </v-btn-toggle>
     </div>
@@ -149,7 +149,7 @@
             v-if="salesDays.length"
             type="bar"
             height="260"
-            :options="dayOptions(salesDays, ['#FF7043', '#7E57C2', '#43A047'])"
+            :options="dayOptions(salesDays, ['#EA580C', '#7C3AED', '#16A34A'])"
             :series="salesSeries"
           />
           <div v-else class="text-body-2 grey--text py-4">No activity in this period.</div>
@@ -331,7 +331,7 @@
             v-if="serviceDays.length"
             type="bar"
             height="260"
-            :options="dayOptions(serviceDays, ['#42A5F5', '#26A69A'])"
+            :options="dayOptions(serviceDays, ['#3B6FDF', '#0D9488'])"
             :series="serviceSeries"
           />
           <div v-else class="text-body-2 grey--text py-4">No activity in this period.</div>
@@ -642,7 +642,7 @@ export default {
           axisTicks: { show: false },
         },
         yaxis: { labels: { formatter: (v) => Math.round(v) } },
-        grid: { borderColor: "#E0E0E0", strokeDashArray: 3 },
+        grid: { borderColor: "#EAE9E9", strokeDashArray: 3 },
         legend: { position: "top", horizontalAlign: "left" },
         tooltip: { theme: "light", x: { format: "dd MMM" } },
       };
@@ -667,14 +667,14 @@ export default {
 .section-title {
   font-size: 0.875rem;
   font-weight: 700;
-  color: #212121;
+  color: var(--text);
 }
 .rate {
   min-width: 48px;
   text-align: right;
 }
 .row-line {
-  border-bottom: 1px solid #f1f3f6;
+  border-bottom: 1px solid var(--border);
 }
 .kv {
   width: 100%;
@@ -684,12 +684,12 @@ export default {
 .kv th {
   text-align: left;
   font-weight: 600;
-  color: #757575;
+  color: var(--text-3);
   padding: 2px 8px 4px 0;
 }
 .kv td {
   padding: 4px 8px 4px 0;
-  border-bottom: 1px solid #f1f3f6;
+  border-bottom: 1px solid var(--border);
 }
 .deals-split {
   max-width: 720px;
@@ -698,7 +698,7 @@ export default {
   vertical-align: top;
 }
 .kpi {
-  background: #f7f8fb;
+  background: var(--surface-2);
   height: 100%;
 }
 </style>

@@ -5,8 +5,8 @@
     <!-- HEADER -->
     <div class="d-flex flex-wrap align-center mb-4">
       <div class="mr-4 mb-2">
-        <h1 class="text-h6 font-weight-bold grey--text text--darken-4">Actions</h1>
-        <div class="text-body-2 grey--text text--darken-1">
+        <h1 class="page-title">Actions</h1>
+        <div class="page-subtitle">
           Let the bot send customers a payment link or raise a request for them, by calling your own API.
         </div>
       </div>
@@ -37,8 +37,11 @@
       </v-menu>
     </div>
 
-    <div v-if="loading" class="text-center py-12">
-      <v-progress-circular indeterminate color="primary" />
+    <!-- Loading: the list's shape, not a lone spinner -->
+    <div v-if="loading" aria-busy="true" aria-label="Loading">
+      <v-card v-for="n in 3" :key="n" outlined class="pa-4 mb-3">
+        <v-skeleton-loader type="list-item-avatar-two-line" />
+      </v-card>
     </div>
 
     <v-alert v-else-if="error" type="error" text rounded="lg">{{ error }}</v-alert>

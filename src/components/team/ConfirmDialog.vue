@@ -1,17 +1,22 @@
 <template>
   <v-dialog :value="value" max-width="420" @input="$emit('input', $event)">
-    <v-card rounded="lg">
-      <v-card-text class="pt-6 text-center">
-        <v-avatar size="56" :color="`${color} lighten-5`" class="mb-4">
-          <v-icon size="26" :color="color">{{ icon }}</v-icon>
-        </v-avatar>
-        <div class="text-h6 font-weight-bold grey--text text--darken-4 mb-2">{{ title }}</div>
-        <div class="text-body-2 grey--text text--darken-1">
-          <slot>{{ text }}</slot>
+    <v-card>
+      <v-card-text class="pt-6 pb-2">
+        <div class="d-flex align-start">
+          <v-avatar size="40" :color="`${color} lighten-5`" class="mr-3 flex-shrink-0">
+            <v-icon size="20" :color="color">{{ icon }}</v-icon>
+          </v-avatar>
+          <div class="min-w-0">
+            <div class="section-title mb-1">{{ title }}</div>
+            <div class="text-body-2 grey--text text--darken-1">
+              <slot>{{ text }}</slot>
+            </div>
+          </div>
         </div>
       </v-card-text>
-      <v-card-actions class="justify-center pb-5">
-        <v-btn text :disabled="loading" @click="$emit('input', false)">Cancel</v-btn>
+      <v-card-actions class="px-6 pb-5 pt-4">
+        <v-spacer />
+        <v-btn outlined :disabled="loading" @click="$emit('input', false)">Cancel</v-btn>
         <v-btn depressed :color="color" :loading="loading" @click="$emit('confirm')">
           {{ confirmLabel }}
         </v-btn>
@@ -36,3 +41,9 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.min-w-0 {
+  min-width: 0;
+}
+</style>

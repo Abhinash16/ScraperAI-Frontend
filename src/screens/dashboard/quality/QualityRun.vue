@@ -408,17 +408,17 @@ export default {
 }
 .answer {
   white-space: pre-wrap;
-  background: #f8fafc;
+  background: var(--surface-2);
   border-radius: 8px;
   padding: 10px 12px;
 }
 .answer >>> mark.hit {
-  background: #fecaca;
+  background: var(--error-soft);
   padding: 0 2px;
   border-radius: 3px;
 }
 .knew-toggle {
-  color: #6c6ef6;
+  color: var(--accent);
   background: none;
   border: none;
   padding: 0;
@@ -427,7 +427,7 @@ export default {
 .knew {
   white-space: pre-wrap;
   font-size: 12px;
-  background: #f1f5f9;
+  background: var(--surface-2);
   border-radius: 8px;
   padding: 10px 12px;
   max-height: 260px;

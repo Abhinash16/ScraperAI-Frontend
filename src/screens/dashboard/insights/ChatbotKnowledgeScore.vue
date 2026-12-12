@@ -3,13 +3,13 @@
     <!-- HEADER -->
     <div class="d-flex flex-wrap align-center mb-4">
       <div class="mr-4 mb-2">
-        <h1 class="text-h6 font-weight-bold grey--text text--darken-4">Knowledge score</h1>
-        <div class="text-body-2 grey--text text--darken-1">
+        <h1 class="page-title">Knowledge score</h1>
+        <div class="page-subtitle">
           How ready your bot is to answer questions about your business.
         </div>
       </div>
       <v-spacer />
-      <v-btn small outlined color="primary" class="mb-2" :loading="loading" @click="load">
+      <v-btn small outlined class="mb-2" :loading="loading" @click="load">
         <v-icon left size="14">$refresh-cw</v-icon>
         Refresh
       </v-btn>

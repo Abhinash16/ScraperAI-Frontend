@@ -1,124 +1,147 @@
 <template>
-  <v-sheet min-height="100vh" class="d-flex align-center justify-center px-4 py-10">
-    <v-row justify="center" no-gutters class="flex-grow-1">
-      <v-col cols="12" sm="10" md="7" lg="5" xl="4">
+  <div class="login">
+    <!-- Sky: soft blue cloud field over a faint grid -->
+    <div class="login__sky" aria-hidden="true">
+      <span class="cloud cloud--1" />
+      <span class="cloud cloud--2" />
+      <span class="cloud cloud--3" />
+      <span class="grid" />
+    </div>
 
-        <v-card outlined rounded="lg" class="pa-6 pa-sm-8">
-          <div class="d-flex align-center mb-6">
-            <AppLogo size="48" class="mr-4" />
-            <div>
-              <h1 class="text-h5 font-weight-bold grey--text text--darken-4">Create your account</h1>
-              <div class="text-body-2 grey--text text--darken-1">Set up your AI assistant in a few minutes.</div>
-            </div>
-          </div>
+    <!-- Top bar -->
+    <header class="login__bar">
+      <router-link to="/" class="login__brand" aria-label="scraperAI home">
+        <AppLogo variant="wordmark" size="26" />
+      </router-link>
+      <router-link to="/login" class="ghost">Sign in</router-link>
+    </header>
 
-          <v-alert
-            v-if="snackbar && snackbarColor === 'error'"
-            type="error"
-            text
-            dense
-            rounded="lg"
-            class="text-body-2 mb-5"
-          >
-            {{ snackbarText }}
-          </v-alert>
+    <!-- Hero -->
+    <main class="login__main">
+      <p class="announce">
+        <v-icon size="14" class="announce__spark">$sparkles</v-icon>
+        AI support for WhatsApp and your website, answering from your own knowledge
+      </p>
+      <h1 class="headline">Create your account</h1>
+      <p class="lede">Set up your AI assistant in a few minutes.</p>
 
-          <v-form ref="form" v-model="valid" lazy-validation @submit.prevent="submit">
-            <v-row dense>
-              <v-col cols="12" sm="6">
-                <v-text-field
-                  v-model="name"
-                  label="Full name"
-                  autocomplete="name"
-                  autofocus
-                  outlined
-                  :rules="[(v) => !!v || 'Enter your name']"
-                />
-              </v-col>
-              <v-col cols="12" sm="6">
-                <v-text-field
-                  v-model="company"
-                  label="Company"
-                  autocomplete="organization"
-                  outlined
-                  :rules="[(v) => !!v || 'Enter your company']"
-                />
-              </v-col>
-              <v-col cols="12">
-                <v-text-field
-                  v-model="email"
-                  label="Work email"
-                  type="email"
-                  autocomplete="email"
-                  outlined
-                  :rules="[(v) => /.+@.+\..+/.test(v) || 'Enter a valid email']"
-                />
-              </v-col>
-              <v-col cols="12">
-                <v-text-field
-                  v-model="password"
-                  label="Password"
-                  :type="showPassword ? 'text' : 'password'"
-                  autocomplete="new-password"
-                  hint="We recommend 8 or more characters with letters and numbers."
-                  outlined
-                  :append-icon="showPassword ? '$eye-off' : '$eye'"
-                  :rules="[(v) => !!v || 'Create a password']"
-                  @click:append="showPassword = !showPassword"
-                />
-              </v-col>
-              <v-col cols="4" sm="3">
-                <v-select
-                  v-model="countryCode"
-                  :items="countryCodes"
-                  label="Code"
-                  outlined
-                  aria-label="Country code"
-                />
-              </v-col>
-              <v-col cols="8" sm="9">
-                <v-text-field
-                  v-model="phone"
-                  label="Phone"
-                  type="tel"
-                  inputmode="numeric"
-                  autocomplete="tel-national"
-                  maxlength="10"
-                  outlined
-                  :rules="phoneRules"
-                  @input="phone = phone.replace(/\D/g, '')"
-                />
-              </v-col>
-            </v-row>
-
-            <v-btn
-              type="submit"
-              color="primary"
-              block
-              x-large
-              depressed
-              class="font-weight-bold mt-1"
-              :loading="loading"
-              :disabled="loading"
-            >
-              Create account
-            </v-btn>
-
-            <div class="text-center text-caption grey--text text--darken-1 mt-4">
-              By creating an account, you agree to our
-              <a href="#" class="primary--text text-decoration-none" @click.prevent>Privacy Policy</a>.
-            </div>
-          </v-form>
-        </v-card>
-
-        <div class="text-center text-body-2 mt-6">
-          <span class="grey--text text--darken-1">Already have an account?</span>
-          <router-link to="/login" class="font-weight-bold primary--text text-decoration-none ml-1">
-            Sign in
-          </router-link>
+      <!-- Glass card -->
+      <div class="glass glass--wide">
+        <div v-if="snackbar && snackbarColor === 'error'" class="error-box" role="alert">
+          <v-icon size="16" class="error-box__icon">$circle-alert</v-icon>
+          <span>{{ snackbarText }}</span>
         </div>
-      </v-col>
-    </v-row>
+
+        <v-form ref="form" v-model="valid" lazy-validation @submit.prevent="submit">
+          <v-row dense>
+            <v-col cols="12" sm="6">
+              <label class="field-label" for="signup-name">Full name</label>
+              <v-text-field
+                id="signup-name"
+                v-model="name"
+                autocomplete="name"
+                autofocus
+                placeholder="Your name"
+                outlined
+                class="field"
+                :rules="[(v) => !!v || 'Enter your name']"
+              />
+            </v-col>
+            <v-col cols="12" sm="6">
+              <label class="field-label" for="signup-company">Company</label>
+              <v-text-field
+                id="signup-company"
+                v-model="company"
+                autocomplete="organization"
+                placeholder="Company name"
+                outlined
+                class="field"
+                :rules="[(v) => !!v || 'Enter your company']"
+              />
+            </v-col>
+            <v-col cols="12">
+              <label class="field-label" for="signup-email">Work email</label>
+              <v-text-field
+                id="signup-email"
+                v-model="email"
+                type="email"
+                autocomplete="email"
+                placeholder="you@company.com"
+                outlined
+                class="field"
+                :rules="[(v) => /.+@.+\..+/.test(v) || 'Enter a valid email']"
+              />
+            </v-col>
+            <v-col cols="12">
+              <label class="field-label" for="signup-password">Password</label>
+              <v-text-field
+                id="signup-password"
+                v-model="password"
+                :type="showPassword ? 'text' : 'password'"
+                autocomplete="new-password"
+                placeholder="Create a password"
+                hint="We recommend 8 or more characters with letters and numbers."
+                outlined
+                class="field"
+                :append-icon="showPassword ? '$eye-off' : '$eye'"
+                :rules="[(v) => !!v || 'Create a password']"
+                @click:append="showPassword = !showPassword"
+              />
+            </v-col>
+            <v-col cols="4" sm="3">
+              <label class="field-label" for="signup-code">Code</label>
+              <v-select
+                id="signup-code"
+                v-model="countryCode"
+                :items="countryCodes"
+                outlined
+                class="field"
+                aria-label="Country code"
+              />
+            </v-col>
+            <v-col cols="8" sm="9">
+              <label class="field-label" for="signup-phone">Phone</label>
+              <v-text-field
+                id="signup-phone"
+                v-model="phone"
+                type="tel"
+                inputmode="numeric"
+                autocomplete="tel-national"
+                maxlength="10"
+                placeholder="10-digit number"
+                outlined
+                class="field"
+                :rules="phoneRules"
+                @input="phone = phone.replace(/\D/g, '')"
+              />
+            </v-col>
+          </v-row>
+
+          <button type="submit" class="send" :disabled="loading">
+            <v-progress-circular v-if="loading" indeterminate size="18" width="2" />
+            <template v-else>
+              Create account
+              <v-icon size="16">$arrow-right</v-icon>
+            </template>
+          </button>
+
+          <p class="terms">
+            By creating an account, you agree to our
+            <a href="#" @click.prevent>Privacy Policy</a>.
+          </p>
+        </v-form>
+      </div>
+
+      <!-- Glass pill under the card -->
+      <div class="pills">
+        <router-link to="/login" class="glass-pill">
+          <v-icon size="16">$circle-user</v-icon>
+          Already have an account? Sign in
+        </router-link>
+      </div>
+    </main>
+
+    <footer class="login__foot">© {{ new Date().getFullYear() }} scraperAI</footer>
 
     <v-snackbar
       :value="snackbar && snackbarColor === 'success'"
@@ -130,7 +153,7 @@
     >
       {{ snackbarText }}
     </v-snackbar>
-  </v-sheet>
+  </div>
 </template>
 
 <script>
@@ -199,3 +222,5 @@ export default {
   },
 };
 </script>
+
+<style scoped src="./auth.css"></style>

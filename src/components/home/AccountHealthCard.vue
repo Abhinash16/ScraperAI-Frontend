@@ -10,7 +10,7 @@
         @click="expanded = !expanded"
       >
         <v-icon size="18" :color="headerColor" class="mr-2">$activity</v-icon>
-        <span class="section-title mr-3">Account health</span>
+        <span class="section-title health-title mr-3">Account health</span>
         <span v-if="!expanded && health && !loading" class="health-status" :class="statusClass">
           {{ summary.title }}
         </span>
@@ -18,13 +18,15 @@
           $chevron-down
         </v-icon>
       </button>
-      <span v-if="health && health.lastCheckedAt" class="text-caption grey--text mx-2">
-        Last checked {{ timeAgo(health.lastCheckedAt) }}
-      </span>
-      <v-btn small text rounded color="primary" :loading="checking" :disabled="loading" @click="checkNow">
-        <v-icon left size="14">$refresh-cw</v-icon>
-        Check now
-      </v-btn>
+      <div class="health-meta">
+        <span v-if="health && health.lastCheckedAt" class="text-caption grey--text mr-2">
+          Last checked {{ timeAgo(health.lastCheckedAt) }}
+        </span>
+        <v-btn small text rounded color="primary" :loading="checking" :disabled="loading" @click="checkNow">
+          <v-icon left size="14">$refresh-cw</v-icon>
+          Check now
+        </v-btn>
+      </div>
     </div>
 
     <v-expand-transition>
@@ -53,7 +55,7 @@
       <div class="px-5 pb-3 mt-n2">
         <v-btn x-small text color="primary" class="px-0" @click="askAssistant">
           <v-icon left size="14">$sparkles</v-icon>
-          Ask Ria about this
+          Ask AI about this
         </v-btn>
       </div>
 
@@ -217,7 +219,7 @@ export default {
 <style scoped>
 .health-toggle {
   display: flex;
-  flex: 1;
+  flex: 1 1 280px;
   align-items: center;
   min-width: 0;
   min-height: 40px;
@@ -238,7 +240,28 @@ export default {
   outline-offset: 0;
 }
 
+.health-title {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.health-meta {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+/* Phones: title row on its own, "Last checked" and Check now below it */
+@media (max-width: 599px) {
+  .health-meta {
+    width: 100%;
+    justify-content: space-between;
+    margin-left: 0;
+  }
+}
+
 .health-status {
+  min-width: 0;
   overflow: hidden;
   font-size: 14px;
   font-weight: 500;

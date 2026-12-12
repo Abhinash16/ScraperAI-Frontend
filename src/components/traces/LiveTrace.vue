@@ -42,8 +42,8 @@ export default {
 }
 
 .trace-body {
-  background: #fff;
-  border: 1px solid #e4e8f2;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 12px 14px;
   font-size: 13px;

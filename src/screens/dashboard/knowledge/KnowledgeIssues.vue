@@ -2,13 +2,12 @@
   <div>
     <!-- HEADER -->
     <div class="mb-4">
-      <h1 class="text-h6 font-weight-bold grey--text text--darken-4">
+      <h1 class="page-title">
         Knowledge issues
       </h1>
-      <div class="text-body-2 grey--text text--darken-1">
-        Problems found when knowledge is published and by the daily and weekly checks:
-        contradictions, duplicates, private details, expired or out-of-date items, and pages
-        that disappeared.
+      <div class="page-subtitle">
+        Problems in your knowledge that can make the bot answer wrongly, such as
+        contradictions, duplicates or private details. Fix them to keep answers right.
       </div>
     </div>
 
@@ -71,6 +70,7 @@
             v-model="severityFilter"
             :items="SEVERITY_ITEMS"
             placeholder="Any severity"
+            aria-label="Any severity"
             outlined
             dense
             rounded
@@ -83,6 +83,7 @@
             v-model="typeFilter"
             :items="TYPE_ITEMS"
             placeholder="Any type"
+            aria-label="Any type"
             outlined
             dense
             rounded
@@ -145,6 +146,7 @@
       </template>
 
       <template #default="{ items }">
+        <div class="flat-list">
         <v-card
           v-for="issue in items"
           :key="issue._id"
@@ -233,6 +235,7 @@
             >
           </div>
         </v-card>
+        </div>
       </template>
     </v-data-iterator>
 

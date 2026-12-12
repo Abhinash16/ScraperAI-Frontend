@@ -11,15 +11,15 @@
       <div class="assistant__head">
         <v-icon size="18" class="assistant__spark">$sparkles</v-icon>
         <div class="assistant__title text-truncate" :title="headerTitle">
-          {{ view === "chat" && !title ? "Ria" : headerTitle }}
+          {{ view === "chat" && !title ? "AI" : headerTitle }}
         </div>
         <v-tooltip v-if="canSeeChanges" bottom>
           <template #activator="{ on, attrs }">
-            <v-btn icon small v-bind="attrs" aria-label="Changes made by Ria" v-on="on" @click="toggleChanges">
+            <v-btn icon small v-bind="attrs" aria-label="Changes made by AI" v-on="on" @click="toggleChanges">
               <v-icon size="18">$list-checks</v-icon>
             </v-btn>
           </template>
-          <span>Changes made by Ria</span>
+          <span>Changes made by AI</span>
         </v-tooltip>
         <v-tooltip bottom>
           <template #activator="{ on, attrs }">
@@ -37,7 +37,7 @@
           </template>
           <span>New conversation</span>
         </v-tooltip>
-        <v-btn icon small aria-label="Close Ria" @click="panel.open = false">
+        <v-btn icon small aria-label="Close AI" @click="panel.open = false">
           <v-icon size="18">$x</v-icon>
         </v-btn>
       </div>
@@ -45,14 +45,14 @@
       <!-- Changes log (settings:manage), everyone's -->
       <div v-if="view === 'changes'" class="assistant__body pa-4">
         <div class="text-caption grey--text mb-3">
-          Everything applied from Ria in your account, newest first, by anyone on your team.
+          Everything applied from AI in your account, newest first, by anyone on your team.
         </div>
         <div v-if="changesLoading">
           <v-skeleton-loader v-for="n in 3" :key="n" type="list-item-two-line" />
         </div>
         <v-alert v-else-if="changesError" type="error" text dense rounded="lg">{{ changesError }}</v-alert>
         <div v-else-if="!changes.length" class="text-center text-body-2 grey--text py-6">
-          Ria hasn't changed anything yet.
+          The AI hasn't changed anything yet.
         </div>
         <ProposalCard
           v-for="p in changes"
@@ -86,7 +86,7 @@
                 small
                 aria-label="Delete conversation"
                 :loading="deleting === c.id"
-                @click.stop="remove(c)"
+                @click.stop="pendingDelete = c"
               >
                 <v-icon size="16" color="grey">$x</v-icon>
               </v-btn>
@@ -175,7 +175,8 @@
             rows="2"
             row-height="20"
             maxlength="2000"
-            placeholder="Ask Ria about your account…"
+            placeholder="Ask AI about your account…"
+            aria-label="Ask AI about your account…"
             :disabled="chatLoading"
             class="composer__input"
             @keydown.enter.exact.prevent="send()"
@@ -191,6 +192,15 @@
         </form>
       </template>
     </div>
+    <ConfirmDialog
+      :value="!!pendingDelete"
+      title="Delete this conversation?"
+      text="It's removed from your past conversations. This can't be undone."
+      confirm-label="Delete"
+      icon="$trash-2"
+      @input="pendingDelete = null"
+      @confirm="confirmDelete"
+    />
   </component>
 </template>
 
@@ -198,6 +208,7 @@
 import { VNavigationDrawer } from "vuetify/lib";
 import { apiError, can, formatDate } from "@/utils/knowledge";
 import ProposalCard from "./ProposalCard.vue";
+import ConfirmDialog from "@/components/team/ConfirmDialog.vue";
 import {
   STARTERS,
   ask,
@@ -214,7 +225,7 @@ import {
 export default {
   name: "AssistantPanel",
 
-  components: { ProposalCard, VNavigationDrawer },
+  components: { ProposalCard, VNavigationDrawer, ConfirmDialog },
 
   props: {
     perms: { type: Array, default: () => [] },
@@ -238,6 +249,8 @@ export default {
     listLoading: false,
     listError: "",
     deleting: null,
+    // Conversation waiting for the delete confirmation
+    pendingDelete: null,
     changes: [],
     changesLoading: false,
     changesError: "",
@@ -356,6 +369,12 @@ export default {
       }
     },
 
+    confirmDelete() {
+      const c = this.pendingDelete;
+      this.pendingDelete = null;
+      if (c) this.remove(c);
+    },
+
     async remove(c) {
       this.deleting = c.id;
       try {
@@ -402,7 +421,7 @@ export default {
         const fallback =
           err?.code === "ECONNABORTED"
             ? "No answer within a minute. Try again, or ask a shorter question."
-            : "Ria couldn't answer. Try again.";
+            : "The AI couldn't answer. Try again.";
         this.messages.push({ role: "error", text: apiError(err, fallback) });
       } finally {
         this.sending = false;
@@ -482,17 +501,18 @@ export default {
   height: 56px;
   margin-bottom: 20px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #7c74e8 0%, #c56b8a 50%, #ea7a3b 100%);
-  box-shadow: 0 8px 24px rgba(197, 107, 138, 0.25);
+  background: linear-gradient(135deg, var(--ds-primary) 0%, #7ea2ec 55%, var(--ds-sky-haze) 100%);
+  box-shadow: 0 8px 24px rgba(65, 118, 230, 0.25);
 }
 
 .assistant__hello {
   margin: 0 0 8px;
+  font-family: var(--font-display);
   font-size: 26px;
-  line-height: 32px;
+  line-height: 34px;
   font-weight: 400;
-  letter-spacing: -0.02em;
-  color: var(--text);
+  letter-spacing: -0.01em;
+  color: var(--heading);
 }
 
 .assistant__intro {

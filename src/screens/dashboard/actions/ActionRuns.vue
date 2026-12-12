@@ -5,13 +5,13 @@
     <!-- HEADER -->
     <div class="d-flex flex-wrap align-center mb-4">
       <div class="mr-4 mb-2">
-        <h1 class="text-h6 font-weight-bold grey--text text--darken-4">What the bot did</h1>
-        <div class="text-body-2 grey--text text--darken-1">
+        <h1 class="page-title">What the bot did</h1>
+        <div class="page-subtitle">
           Every time the bot started an action: the price it showed, the link it sent, the request it raised, or why not.
         </div>
       </div>
       <v-spacer />
-      <v-btn text color="primary" class="mb-2" :loading="loading" @click="load">
+      <v-btn outlined small class="mb-2" :loading="loading" @click="load">
         <v-icon left size="16">$refresh-cw</v-icon>
         Refresh
       </v-btn>

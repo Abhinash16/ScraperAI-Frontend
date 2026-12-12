@@ -3,10 +3,10 @@
     <!-- HEADER -->
     <div class="d-flex flex-wrap align-center mb-4">
       <div class="mr-4 mb-2">
-        <h1 class="text-h6 font-weight-bold grey--text text--darken-4">
+        <h1 class="page-title">
           Try it
         </h1>
-        <div class="text-body-2 grey--text text--darken-1">
+        <div class="page-subtitle">
           Chat with your bot exactly as a customer would. Nothing here reaches
           real customers.
         </div>
@@ -584,6 +584,7 @@
                 ref="input"
                 v-model="newMessage"
                 placeholder="Type a message as the customer and press Enter"
+                aria-label="Type a message as the customer and press Enter"
                 outlined
                 dense
                 hide-details
@@ -853,7 +854,7 @@ export default {
           : {
               header: "white",
               avatar: "primary lighten-5",
-              window: "#17181d",
+              window: "#0F0F0F",
               userBubble: "primary",
               userText: "white--text",
               userTime: "primary--text text--lighten-4",
@@ -875,7 +876,7 @@ export default {
         : {
             header: "white",
             avatar: "primary lighten-5",
-            window: "#f6f8fd",
+            window: "#F9F8F8",
             userBubble: "primary",
             userText: "white--text",
             userTime: "primary--text text--lighten-4",

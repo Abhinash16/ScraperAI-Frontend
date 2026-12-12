@@ -7,6 +7,7 @@
           <v-text-field
             v-model="search"
             placeholder="Search name or email"
+            aria-label="Search name or email"
             outlined
             dense
             hide-details

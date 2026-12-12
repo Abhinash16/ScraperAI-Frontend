@@ -1,34 +1,20 @@
 <template>
   <div>
     <!-- HEADER -->
-    <div class="d-flex flex-wrap align-center mb-4">
-      <div class="mr-4 mb-2">
-        <h1 class="text-h6 font-weight-bold grey--text text--darken-4">
-          Unanswered questions
-        </h1>
-        <div class="text-body-2 grey--text text--darken-1">
-          Questions the bot couldn't answer. Answer once and it learns it as an
-          FAQ.
-        </div>
-      </div>
-      <v-spacer />
-      <v-btn
-        outlined
-        small
-        color="primary"
-        class="mb-2"
-        :loading="loading"
-        @click="loadGaps"
-      >
+    <PageHeader
+      title="Unanswered questions"
+      subtitle="Questions the bot couldn't answer. Answer once and it learns it as an FAQ."
+    >
+      <v-btn outlined :loading="loading" @click="loadGaps">
         <v-icon left size="16">$refresh-cw</v-icon>
         Refresh
       </v-btn>
-    </div>
+    </PageHeader>
 
     <ThingsToKnow feature="knowledge-gap" />
 
     <!-- FILTERS -->
-    <v-card outlined rounded="lg" class="px-3 py-2 mb-4">
+    <div class="mb-3">
       <v-row dense align="center">
         <v-col cols="12" md="auto" class="overflow-x-auto">
           <v-btn-toggle
@@ -53,6 +39,7 @@
           <v-text-field
             v-model="search"
             placeholder="Search questions, press Enter"
+            aria-label="Search questions, press Enter"
             outlined
             dense
             clearable
@@ -62,7 +49,7 @@
           />
         </v-col>
       </v-row>
-    </v-card>
+    </div>
 
     <div class="d-flex align-center mb-2 px-1">
       <span class="text-caption font-weight-bold text-uppercase grey--text">
@@ -92,94 +79,49 @@
       item-key="_id"
     >
       <template #loading>
-        <v-card v-for="n in 4" :key="n" outlined rounded="lg" class="pa-2 mb-3">
-          <v-skeleton-loader type="list-item-avatar-two-line" />
+        <v-card outlined rounded="lg" class="pa-2 mb-3">
+          <v-skeleton-loader v-for="n in 4" :key="n" type="list-item-two-line" />
         </v-card>
       </template>
 
       <template #no-data>
-        <v-card
-          outlined
-          rounded="lg"
-          class="d-flex flex-column align-center text-center px-6 py-12 mb-3"
-        >
-          <v-avatar
-            :color="filtersActive ? 'grey lighten-4' : 'green lighten-5'"
-            size="64"
-            class="mb-4"
+        <v-card outlined rounded="lg" class="mb-3">
+          <EmptyState
+            :icon="filtersActive ? '$search' : '$circle-check'"
+            :title="filtersActive ? 'No questions match' : 'No unanswered questions'"
+            :text="
+              filtersActive
+                ? 'Try a different status or search.'
+                : 'When the bot can\'t answer something, it shows up here for you to answer once.'
+            "
           >
-            <v-icon size="28" :color="filtersActive ? 'grey' : 'success'">
-              {{ filtersActive ? "$search" : "$circle-check" }}
-            </v-icon>
-          </v-avatar>
-          <div
-            class="text-subtitle-1 font-weight-bold grey--text text--darken-3 mb-1"
-          >
-            {{
-              filtersActive ? "No questions match" : "No unanswered questions"
-            }}
-          </div>
-          <div class="text-body-2 grey--text text--darken-1 mb-4">
-            <template v-if="filtersActive"
-              >Try a different status or search.</template
-            >
-            <template v-else>
-              When the bot can't answer something, it shows up here for you to
-              answer once.
-            </template>
-          </div>
-          <v-btn
-            v-if="filtersActive"
-            small
-            outlined
-            color="primary"
-            @click="resetFilters"
-          >
-            Reset filters
-          </v-btn>
+            <v-btn v-if="filtersActive" small outlined @click="resetFilters">
+              Reset filters
+            </v-btn>
+          </EmptyState>
         </v-card>
       </template>
 
       <template #default="{ items }">
-        <v-card
-          v-for="item in items"
-          :key="item._id"
-          outlined
-          rounded="lg"
-          class="d-flex flex-wrap align-center pa-4 mb-3"
-          @click="openGap(item)"
-        >
-          <div class="d-flex align-start flex-grow-1 mr-4 overflow-hidden">
-            <v-avatar
-              size="40"
-              tile
-              class="rounded-lg mr-4 flex-shrink-0"
-              :color="`${statusTone(item.status).color} lighten-5`"
-            >
-              <v-icon :color="statusTone(item.status).color" size="20">
-                {{ statusTone(item.status).icon }}
-              </v-icon>
-            </v-avatar>
-
-            <div class="overflow-hidden">
-              <div
-                class="text-body-2 font-weight-bold grey--text text--darken-4 text-break mb-1"
-              >
+        <v-card outlined rounded="lg" class="mb-3 gap-list">
+          <div
+            v-for="item in items"
+            :key="item._id"
+            class="gap-row"
+            role="button"
+            tabindex="0"
+            @click="openGap(item)"
+            @keyup.enter="openGap(item)"
+          >
+            <div class="gap-row__main">
+              <div class="gap-row__question text-break">
                 {{ item.question }}
               </div>
-              <div
-                class="d-flex flex-wrap align-center text-caption grey--text text--darken-1"
-              >
-                <v-chip
-                  x-small
-                  label
-                  :color="statusTone(item.status).chip"
-                  text-color="white"
-                  class="font-weight-bold text-capitalize mr-3"
-                >
+              <div class="gap-row__meta">
+                <span class="ui-pill text-capitalize" :class="statusPill(item.status)">
                   {{ item.status }}
-                </v-chip>
-                <span v-if="item.phone" class="d-inline-flex align-center mr-3">
+                </span>
+                <span v-if="item.phone" class="d-inline-flex align-center">
                   <v-icon size="12" class="mr-1">$phone</v-icon>
                   {{ item.phone }}
                 </span>
@@ -189,23 +131,27 @@
                 </span>
               </div>
             </div>
-          </div>
 
-          <div class="d-flex align-center ml-auto mt-3 mt-sm-0" @click.stop>
-            <v-btn
-              small
-              text
-              color="grey darken-1"
-              class="mr-2"
-              :disabled="item.status === 'deferred'"
-              @click="openDeferDialog(item)"
-            >
-              Defer
-            </v-btn>
-            <v-btn small depressed color="primary" @click="openGap(item)">
-              {{ item.status === "pending" ? "Answer" : "View" }}
-              <v-icon right size="14">$arrow-right</v-icon>
-            </v-btn>
+            <div class="gap-row__actions" @click.stop>
+              <v-btn
+                small
+                text
+                :disabled="item.status === 'deferred'"
+                @click="openDeferDialog(item)"
+              >
+                Defer
+              </v-btn>
+              <v-btn
+                small
+                :outlined="item.status !== 'pending'"
+                :depressed="item.status === 'pending'"
+                :color="item.status === 'pending' ? 'primary' : undefined"
+                @click="openGap(item)"
+              >
+                {{ item.status === "pending" ? "Answer" : "View" }}
+                <v-icon right size="14">$arrow-right</v-icon>
+              </v-btn>
+            </div>
           </div>
         </v-card>
       </template>
@@ -218,42 +164,20 @@
     </v-data-iterator>
 
     <!-- DEFER -->
-    <v-dialog v-model="deferDialog" max-width="420" persistent>
-      <v-card rounded="lg">
-        <v-card-text class="pt-6 text-center">
-          <v-avatar color="amber lighten-5" size="56" class="mb-4">
-            <v-icon color="amber darken-3" size="26">$clock</v-icon>
-          </v-avatar>
-          <div class="text-h6 font-weight-bold grey--text text--darken-4 mb-2">
-            Defer this question?
-          </div>
-          <div
-            v-if="selectedGap"
-            class="text-body-2 grey--text text--darken-3 font-italic mb-2 text-break"
-          >
-            "{{ selectedGap.question }}"
-          </div>
-          <div class="text-body-2 grey--text text--darken-1">
-            It's marked as <strong>Deferred</strong> and leaves the pending
-            list.
-          </div>
-        </v-card-text>
-        <v-card-actions class="justify-center pb-5">
-          <v-btn text :disabled="deferLoading" @click="deferDialog = false"
-            >Cancel</v-btn
-          >
-          <v-btn
-            color="amber darken-3"
-            depressed
-            class="white--text"
-            :loading="deferLoading"
-            @click="confirmDefer"
-          >
-            Yes, defer
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+    <ConfirmDialog
+      v-model="deferDialog"
+      title="Defer this question?"
+      confirm-label="Yes, defer"
+      color="warning"
+      icon="$clock"
+      :loading="deferLoading"
+      @confirm="confirmDefer"
+    >
+      <span v-if="selectedGap" class="d-block font-italic text-break mb-2">
+        "{{ selectedGap.question }}"
+      </span>
+      It's marked as <strong>Deferred</strong> and leaves the pending list.
+    </ConfirmDialog>
 
     <v-snackbar
       v-model="snackbar.show"
@@ -272,6 +196,9 @@
 
 <script>
 import ThingsToKnow from "@/components/ThingsToKnow.vue";
+import ConfirmDialog from "@/components/team/ConfirmDialog.vue";
+import PageHeader from "@/components/ui/PageHeader.vue";
+import EmptyState from "@/components/ui/EmptyState.vue";
 import apiClient from "@/service/axios";
 
 // "" asks the server for every status (the param is left out)
@@ -293,7 +220,7 @@ const STATUS_TONE = {
 };
 
 export default {
-  components: { ThingsToKnow },
+  components: { ThingsToKnow, ConfirmDialog, PageHeader, EmptyState },
 
   name: "KnowledgeGapList",
 
@@ -438,6 +365,10 @@ export default {
       this.applyFilters();
     },
 
+    statusPill(status) {
+      return { pending: "tone-warn", answered: "tone-good" }[status] || "tone-muted";
+    },
+
     statusTone(status) {
       return STATUS_TONE[status] || STATUS_TONE.deferred;
     },
@@ -452,3 +383,50 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.gap-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+  cursor: pointer;
+  transition: background var(--duration) var(--ease);
+}
+.gap-row:first-child {
+  border-top: 0;
+}
+.gap-row:hover {
+  background: var(--hover);
+}
+.gap-row:focus-visible {
+  outline: 2px solid var(--accent-ring);
+  outline-offset: -2px;
+}
+.gap-row__main {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.gap-row__question {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.gap-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.gap-row__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+</style>

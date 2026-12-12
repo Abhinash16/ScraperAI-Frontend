@@ -237,6 +237,9 @@
               :placeholder="
                 faqSource ? 'Search questions and answers' : 'Search titles'
               "
+              :aria-label="
+                faqSource ? 'Search questions and answers' : 'Search titles'
+              "
               prepend-inner-icon="$search"
               outlined
               dense
@@ -254,6 +257,7 @@
               v-model="categoryFilter"
               :items="knownCategories"
               placeholder="All categories"
+              aria-label="All categories"
               outlined
               dense
               hide-details
@@ -616,11 +620,13 @@
     <!-- DELETE SOURCE -->
     <v-dialog v-model="confirmDelete" max-width="440">
       <v-card v-if="source" rounded="lg">
-        <v-card-text class="pt-6 text-center">
-          <v-avatar color="error lighten-5" size="56" class="mb-4">
-            <v-icon color="error" size="26">$trash-2</v-icon>
-          </v-avatar>
-          <div class="text-h6 font-weight-bold grey--text text--darken-4 mb-2">
+        <v-card-text class="pt-6 pb-2">
+          <div class="d-flex align-start">
+            <v-avatar color="error lighten-5" size="40" class="mr-3 flex-shrink-0">
+              <v-icon color="error" size="20">$trash-2</v-icon>
+            </v-avatar>
+            <div class="flex-grow-1" style="min-width: 0">
+            <div class="section-title mb-1">
             Delete "{{ source.name }}"?
           </div>
           <div class="text-body-2 grey--text text--darken-1">
@@ -637,10 +643,13 @@
             </template>
             To hide it from the bot for now, pause it instead.
           </div>
+                    </div>
+          </div>
         </v-card-text>
-        <v-card-actions class="justify-center pb-5">
+        <v-card-actions class="px-6 pb-5 pt-4">
+          <v-spacer />
           <v-btn
-            text
+            outlined
             :disabled="sourceBusy === 'delete'"
             @click="confirmDelete = false"
             >Cancel</v-btn
@@ -660,20 +669,25 @@
     <!-- BULK DELETE -->
     <v-dialog v-model="confirmBulkDelete" max-width="440">
       <v-card rounded="lg">
-        <v-card-text class="pt-6 text-center">
-          <v-avatar color="error lighten-5" size="56" class="mb-4">
-            <v-icon color="error" size="26">$trash-2</v-icon>
-          </v-avatar>
-          <div class="text-h6 font-weight-bold grey--text text--darken-4 mb-2">
+        <v-card-text class="pt-6 pb-2">
+          <div class="d-flex align-start">
+            <v-avatar color="error lighten-5" size="40" class="mr-3 flex-shrink-0">
+              <v-icon color="error" size="20">$trash-2</v-icon>
+            </v-avatar>
+            <div class="flex-grow-1" style="min-width: 0">
+            <div class="section-title mb-1">
             {{ bulkDeleteTitle }}
           </div>
           <div class="text-body-2 grey--text text--darken-1">
             {{ bulkDeleteText }}
           </div>
+                    </div>
+          </div>
         </v-card-text>
-        <v-card-actions class="justify-center pb-5">
+        <v-card-actions class="px-6 pb-5 pt-4">
+          <v-spacer />
           <v-btn
-            text
+            outlined
             :disabled="bulkBusy === 'delete'"
             @click="confirmBulkDelete = false"
             >Cancel</v-btn
@@ -1330,11 +1344,12 @@ export default {
 
 .head__title {
   margin: 0 4px 0 0;
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--heading);
 }
 
 .head__meta {

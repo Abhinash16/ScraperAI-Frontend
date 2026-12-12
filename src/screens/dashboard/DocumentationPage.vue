@@ -3,13 +3,13 @@
     <!-- HEADER -->
     <div class="d-flex flex-wrap align-center mb-4">
       <div class="mr-4 mb-2">
-        <h1 class="text-h6 font-weight-bold grey--text text--darken-4">Guide</h1>
-        <div class="text-body-2 grey--text text--darken-1">
+        <h1 class="page-title">Guide</h1>
+        <div class="page-subtitle">
           What each feature does, what to know before going live, and what's coming next.
         </div>
       </div>
       <v-spacer />
-      <v-btn outlined color="primary" class="mb-2" @click="downloadDocs">
+      <v-btn outlined small class="mb-2" @click="downloadDocs">
         <v-icon left size="16">$download</v-icon>
         Download
       </v-btn>

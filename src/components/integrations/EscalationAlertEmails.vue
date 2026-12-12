@@ -64,6 +64,7 @@
           <v-text-field
             v-model.trim="draft"
             placeholder="support@example.com"
+            aria-label="support@example.com"
             type="email"
             outlined
             dense

@@ -35,12 +35,7 @@
                   : "It works on any website until you add your domains in Widget settings."
               }}
             </div>
-            <div class="d-flex align-center">
-              <code class="key-text text-caption text-truncate grey--text text--darken-2">{{ legacyKey.key }}</code>
-              <v-btn icon x-small class="ml-1" aria-label="Copy widget key" @click="copy(legacyKey.key)">
-                <v-icon size="14">$copy</v-icon>
-              </v-btn>
-            </div>
+            <MaskedKey :value="legacyKey.key" class="mt-2" style="max-width: 420px" />
           </div>
           <v-btn small outlined color="primary" class="my-1" :to="WIDGET_ROUTE">
             Widget settings
@@ -242,6 +237,7 @@ import SecretKeyDialog from "@/components/team/SecretKeyDialog.vue";
 import ConfirmDialog from "@/components/team/ConfirmDialog.vue";
 import ApiKeyModeChip from "@/components/team/ApiKeyModeChip.vue";
 import ApiKeysExplainer from "@/components/team/ApiKeysExplainer.vue";
+import MaskedKey from "@/components/ui/MaskedKey.vue";
 import { apiError } from "@/utils/team";
 import { API_KEYS_ENDPOINT, MAX_ACTIVE_KEYS, OPEN_KEY_HINT } from "@/utils/apiKeys";
 
@@ -262,7 +258,7 @@ const HEADERS = [
 export default {
   name: "ApiKeysTab",
 
-  components: { ApiKeyDialog, SecretKeyDialog, ConfirmDialog, ApiKeyModeChip, ApiKeysExplainer },
+  components: { ApiKeyDialog, SecretKeyDialog, ConfirmDialog, ApiKeyModeChip, ApiKeysExplainer, MaskedKey },
 
   data() {
     return {

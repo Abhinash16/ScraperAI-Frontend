@@ -57,6 +57,7 @@
             @keydown.up.prevent="move(-1)"
             @keydown.enter.prevent="choose(results[cursor])"
             @keydown.esc.prevent="close"
+            @keydown="slashClose"
           />
           <v-btn
             v-if="query"
@@ -71,7 +72,7 @@
           <v-btn v-if="fullscreen" text small class="ml-1" @click="close"
             >Cancel</v-btn
           >
-          <kbd v-else class="search-kbd ml-2">Esc</kbd>
+          <kbd v-else class="search-kbd ml-2" title="Press / or Esc to close">/</kbd>
         </div>
 
         <!-- Section filter -->
@@ -161,7 +162,7 @@
           >
             <span class="mr-4"><kbd class="search-kbd">↑</kbd> <kbd class="search-kbd">↓</kbd> to move</span>
             <span class="mr-4"><kbd class="search-kbd">Enter</kbd> to open</span>
-            <span><kbd class="search-kbd">Esc</kbd> to close</span>
+            <span><kbd class="search-kbd">/</kbd> to close</span>
           </div>
         </template>
       </v-card>
@@ -179,7 +180,7 @@ const isTyping = (el) =>
     ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));
 
 // Command palette over the pages this user can open (from the sidebar config).
-// Opens with a click, "/" or Cmd/Ctrl+K. Full screen on phones.
+// Opens with a click or "/". Full screen on phones.
 export default {
   name: "GlobalSearch",
 
@@ -196,12 +197,11 @@ export default {
   computed: {
     // Highlight for the selected row and filter
     tint() {
-      return this.$vuetify.theme.dark ? "rgba(255, 255, 255, 0.06)" : "#F4F4F5";
+      return "var(--accent-soft)";
     },
 
     shortcut() {
-      const mac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || "");
-      return mac ? "⌘ K" : "Ctrl K";
+      return "/";
     },
 
     fullscreen() {
@@ -252,11 +252,16 @@ export default {
   methods: {
     onKey(e) {
       if (this.dialog) return;
-      const slash = e.key === "/" && !isTyping(e.target);
-      const cmdK = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k";
-      if (!slash && !cmdK) return;
+      if (e.key !== "/" || isTyping(e.target)) return;
       e.preventDefault();
       this.open();
+    },
+
+    // "/" closes the palette too, while nothing has been typed yet
+    slashClose(e) {
+      if (e.key !== "/" || this.query) return;
+      e.preventDefault();
+      this.close();
     },
 
     open() {
@@ -337,9 +342,11 @@ input {
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 40px;
-  padding: 0 14px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
   border-radius: var(--radius-pill);
+  background-color: var(--hover);
   color: var(--text-2);
   font-size: 15px;
   text-align: left;
@@ -347,12 +354,17 @@ input {
 }
 
 .search-nav:hover {
-  background-color: var(--hover);
+  background-color: rgba(21, 36, 67, 0.08);
+}
+.theme--dark .search-nav:hover {
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
+.search-nav:focus {
+  outline: none;
+}
 .search-nav:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
+  box-shadow: 0 0 0 2px var(--accent-ring);
 }
 
 .search-nav__icon {
@@ -361,8 +373,7 @@ input {
 
 .search-nav__keys {
   color: var(--text-3);
-  font-size: 13px;
-  letter-spacing: 0.04em;
+  font-size: 15px;
 }
 
 .search-trigger__icon,

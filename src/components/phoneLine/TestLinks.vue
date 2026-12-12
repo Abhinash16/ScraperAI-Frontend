@@ -148,7 +148,7 @@
                 small
                 color="error"
                 :loading="revoking === l.id"
-                @click="revoke(l)"
+                @click="pendingRevoke = l"
               >
                 Turn off
               </v-btn>
@@ -157,11 +157,22 @@
         </tr>
       </tbody>
     </v-simple-table>
+
+    <ConfirmDialog
+      :value="!!pendingRevoke"
+      title="Turn off this test link?"
+      text="Anyone who has the link won't be able to call the bot with it any more."
+      confirm-label="Turn off"
+      icon="$ban"
+      @input="pendingRevoke = null"
+      @confirm="confirmRevoke"
+    />
   </v-card>
 </template>
 
 <script>
 import { apiError, formatDate } from "@/utils/knowledge";
+import ConfirmDialog from "@/components/team/ConfirmDialog.vue";
 import {
   TEST_LINK_STATUS,
   createTestLink,
@@ -174,6 +185,8 @@ const blankForm = () => ({ label: "", phone: "", language: null, days: 7, minute
 
 export default {
   name: "TestLinks",
+
+  components: { ConfirmDialog },
 
   props: {
     canEdit: { type: Boolean, default: false },
@@ -191,6 +204,8 @@ export default {
     createError: "",
     created: null,
     revoking: null,
+    // Link waiting for the turn-off confirmation
+    pendingRevoke: null,
   }),
 
   computed: {
@@ -272,6 +287,12 @@ export default {
       } catch {
         this.$toast.error("Couldn't copy. Select the link and copy it yourself.");
       }
+    },
+
+    confirmRevoke() {
+      const link = this.pendingRevoke;
+      this.pendingRevoke = null;
+      if (link) this.revoke(link);
     },
 
     async revoke(link) {

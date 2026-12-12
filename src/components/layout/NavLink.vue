@@ -90,9 +90,11 @@ export default {
   outline-offset: -2px;
 }
 
+/* Current page: cobalt tint (a selected state, per DESIGN.md) */
 .nav-link--active,
 .nav-link--active:hover {
-  background-color: var(--surface-2);
+  background-color: var(--accent-soft);
+  color: var(--accent);
   font-weight: 500;
 }
 

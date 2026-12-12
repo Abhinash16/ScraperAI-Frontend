@@ -251,16 +251,16 @@
   border-color: rgba(96, 125, 139, 0.26) !important;
 }
 .theme--dark.v-application .primary.lighten-5 {
-  background-color: rgba(139, 141, 248, 0.14) !important;
-  border-color: rgba(139, 141, 248, 0.14) !important;
+  background-color: rgba(65, 118, 230, 0.14) !important;
+  border-color: rgba(65, 118, 230, 0.14) !important;
 }
 .theme--dark.v-application .primary.lighten-4 {
-  background-color: rgba(139, 141, 248, 0.2) !important;
-  border-color: rgba(139, 141, 248, 0.2) !important;
+  background-color: rgba(65, 118, 230, 0.2) !important;
+  border-color: rgba(65, 118, 230, 0.2) !important;
 }
 .theme--dark.v-application .primary.lighten-3 {
-  background-color: rgba(139, 141, 248, 0.26) !important;
-  border-color: rgba(139, 141, 248, 0.26) !important;
+  background-color: rgba(65, 118, 230, 0.26) !important;
+  border-color: rgba(65, 118, 230, 0.26) !important;
 }
 .theme--dark.v-application .success.lighten-5 {
   background-color: rgba(76, 175, 80, 0.14) !important;
@@ -464,8 +464,8 @@
 .theme--dark.v-application .primary--text.text--darken-2,
 .theme--dark.v-application .primary--text.text--darken-3,
 .theme--dark.v-application .primary--text.text--darken-4 {
-  color: #b4b5fb !important;
-  caret-color: #b4b5fb !important;
+  color: #a9c2f7 !important;
+  caret-color: #a9c2f7 !important;
 }
 .theme--dark.v-application .success--text.text--darken-1,
 .theme--dark.v-application .success--text.text--darken-2,
@@ -518,7 +518,7 @@
   border-color: rgba(255, 255, 255, 0.12) !important;
 }
 .theme--dark.v-application .hero-card {
-  background: linear-gradient(135deg, rgba(139, 141, 248, 0.14), rgba(139, 141, 248, 0.06)) !important;
+  background: linear-gradient(135deg, rgba(65, 118, 230, 0.14), rgba(65, 118, 230, 0.06)) !important;
 }
 .theme--dark.v-application .seo-card {
   background: rgba(255, 152, 0, 0.12) !important;

@@ -1,102 +1,38 @@
 <template>
   <div>
-    <!-- Page header -->
-    <div class="mb-4">
-      <h1 class="text-h6 font-weight-bold grey--text text--darken-4">
-        Integrations
-      </h1>
-      <div class="text-body-2 grey--text text--darken-1">
-        Connect scraperAI to your website, AI provider and business systems.
-      </div>
-    </div>
+    <PageHeader
+      title="Integrations"
+      subtitle="Connect scraperAI to your website, AI provider and business systems."
+    />
 
-    <v-row>
+    <div class="settings-layout">
       <!-- ================= SECTION NAV ================= -->
-      <v-col cols="12" md="3">
-        <v-card outlined rounded="lg" class="pa-2 integration-nav">
-          <template v-for="group in navGroups">
-            <div
-              :key="group.title + '-title'"
-              class="text-caption font-weight-bold text-uppercase grey--text px-3 pt-3 pb-1"
-            >
-              {{ group.title }}
-            </div>
-            <v-list :key="group.title" dense nav class="py-0">
-              <v-list-item
-                v-for="item in group.items"
-                :key="item.id"
-                :disabled="item.disabled"
-                :class="section === item.id ? 'green lighten-5' : ''"
-                class="rounded-lg mb-1"
-                @click="setSection(item.id)"
-              >
-                <v-icon
-                  size="18"
-                  class="mr-3 flex-grow-0"
-                  :color="
-                    section === item.id ? 'green darken-1' : 'grey darken-1'
-                  "
-                >
-                  {{ item.icon }}
-                </v-icon>
-                <v-list-item-content>
-                  <v-list-item-title
-                    :class="
-                      section === item.id
-                        ? 'green--text text--darken-2 font-weight-bold'
-                        : 'grey--text text--darken-3 font-weight-medium'
-                    "
-                  >
-                    {{ item.name }}
-                  </v-list-item-title>
-                </v-list-item-content>
-                <v-list-item-action v-if="item.badge" class="my-0">
-                  <v-chip
-                    x-small
-                    label
-                    outlined
-                    :color="item.badge.color"
-                    class="font-weight-bold px-2"
-                  >
-                    {{ item.badge.text }}
-                  </v-chip>
-                </v-list-item-action>
-              </v-list-item>
-            </v-list>
-          </template>
-        </v-card>
-      </v-col>
+      <SectionList
+        :groups="navGroups"
+        :value="section"
+        label="Integration sections"
+        @select="setSection"
+      />
 
       <!-- ================= CONTENT ================= -->
-      <v-col cols="12" md="9">
-        <div class="integration-content">
+      <div class="settings-layout__main integration-content">
           <!-- Section header -->
-          <div class="d-flex align-center mb-4">
-            <v-avatar
-              size="44"
-              tile
-              color="green lighten-5"
-              class="rounded-lg mr-4 flex-shrink-0"
-            >
-              <v-img
-                v-if="activeItem.image"
-                :src="activeItem.image"
-                max-width="24"
-                contain
-              />
-              <v-icon v-else size="22" color="green darken-1">{{
-                activeItem.icon
-              }}</v-icon>
-            </v-avatar>
+          <div class="settings-heading d-flex align-start">
+            <v-img
+              v-if="activeItem.image"
+              :src="activeItem.image"
+              max-width="24"
+              height="24"
+              contain
+              class="mr-3 mt-1 flex-grow-0"
+            />
             <div>
-              <div
-                class="text-subtitle-1 font-weight-bold grey--text text--darken-4"
-              >
+              <h2 class="settings-heading__title">
                 {{ activeItem.title || activeItem.name }}
-              </div>
-              <div class="text-body-2 grey--text text--darken-1">
+              </h2>
+              <p class="settings-heading__text mb-0">
                 {{ activeItem.description }}
-              </div>
+              </p>
             </div>
           </div>
 
@@ -441,9 +377,8 @@
 
             <EscalationAlertEmails v-if="webhookTab === 'escalate' && canManageSettings" />
           </div>
-        </div>
-      </v-col>
-    </v-row>
+      </div>
+    </div>
 
     <!-- ================= OPENAI DIALOG ================= -->
     <v-dialog v-model="connectChatGptDialog" max-width="520" persistent>
@@ -479,6 +414,7 @@
           <v-text-field
             v-model.trim="chatgptApiKey"
             :placeholder="openaiConfigured ? '•••••••• (saved)' : 'sk-...'"
+            :aria-label="openaiConfigured ? '•••••••• (saved)' : 'sk-...'"
             type="password"
             autocomplete="new-password"
             outlined
@@ -535,6 +471,8 @@ import TellephantSettings from "@/components/integrations/TellephantSettings.vue
 import WidgetSettings from "@/components/integrations/WidgetSettings.vue";
 import EscalationAlertEmails from "@/components/integrations/EscalationAlertEmails.vue";
 import ThingsToKnow from "@/components/ThingsToKnow.vue";
+import PageHeader from "@/components/ui/PageHeader.vue";
+import SectionList from "@/components/ui/SectionList.vue";
 import SecretNotice from "@/components/SecretNotice.vue";
 import { rowsFromHeaders, headersFromRows } from "@/utils/apiHeaders";
 import chatgptIcon from "@/assets/images/chatgpt-icon.png";
@@ -585,6 +523,8 @@ const API_CONFIG_TABS = [
 
 export default {
   components: {
+    PageHeader,
+    SectionList,
     CustomerApiSettings,
     ProductApiSettings,
     HeadersEditor,
@@ -903,14 +843,3 @@ export default {
   },
 };
 </script>
-
-<style scoped>
-.integration-nav {
-  position: sticky;
-  top: 88px;
-}
-
-.integration-content {
-  max-width: 900px;
-}
-</style>

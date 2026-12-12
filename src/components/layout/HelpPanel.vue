@@ -2,6 +2,7 @@
   <v-dialog
     :value="value"
     max-width="840"
+    :transition="$vuetify.breakpoint.xsOnly ? 'dialog-bottom-transition' : 'dialog-transition'"
     scrollable
     @input="$emit('input', $event)"
   >

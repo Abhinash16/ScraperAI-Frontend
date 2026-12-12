@@ -1,12 +1,12 @@
 <template>
-  <div>
+  <div class="settings-page">
     <ThingsToKnow feature="scraperdesk" />
 
     <!-- HEADER -->
     <div class="d-flex flex-wrap align-center mb-4">
       <div class="mr-4 mb-2">
-        <h1 class="text-h6 font-weight-bold grey--text text--darken-4">scraperDesk</h1>
-        <div class="text-body-2 grey--text text--darken-1">
+        <h1 class="page-title">scraperDesk</h1>
+        <div class="page-subtitle">
           Connect your scraperDesk so the bot can raise service requests (SRs) there, and every hand-over
           to your team becomes an SR.
         </div>
@@ -18,8 +18,14 @@
       </v-chip>
     </div>
 
-    <div v-if="loading" class="text-center py-12">
-      <v-progress-circular indeterminate color="primary" />
+    <!-- Loading: the page's shape, not a lone spinner -->
+    <div v-if="loading" aria-busy="true" aria-label="Loading">
+      <v-card outlined class="pa-4 mb-4">
+        <v-skeleton-loader type="list-item-avatar-two-line" />
+      </v-card>
+      <v-card outlined class="pa-4">
+        <v-skeleton-loader type="heading, list-item-two-line, list-item-two-line, actions" />
+      </v-card>
     </div>
 
     <!-- NOT AVAILABLE / COULDN'T LOAD: still say what scraperDesk is -->
@@ -284,19 +290,25 @@
             Save
           </v-btn>
           <v-btn v-if="dirty && !saving" text class="mr-2 mb-2" @click="reset">Discard changes</v-btn>
-          <v-spacer />
-          <v-btn
-            v-if="settings.apiKeyConfigured"
-            text
-            color="error"
-            class="mb-2"
-            :disabled="formDisabled"
-            @click="disconnectOpen = true"
-          >
-            <v-icon left size="16">$unlink</v-icon>
-            Disconnect
-          </v-btn>
         </div>
+
+        <section v-if="canEdit && settings.apiKeyConfigured" class="danger-zone" aria-label="Danger zone">
+          <div class="danger-zone__title">Danger zone</div>
+          <div class="danger-zone__row">
+            <div class="danger-zone__text">
+              Remove the saved key. The bot stops raising SRs and sending hand-overs to scraperDesk.
+            </div>
+            <v-btn
+              outlined
+              color="error"
+              :disabled="formDisabled"
+              @click="disconnectOpen = true"
+            >
+              <v-icon left size="16">$unlink</v-icon>
+              Disconnect
+            </v-btn>
+          </div>
+        </section>
       </v-form>
     </template>
 
@@ -537,7 +549,7 @@ export default {
 
 <style scoped>
 .intro-card {
-  background: linear-gradient(120deg, #f4f8ff, #f7f2ff);
+  background: linear-gradient(120deg, var(--surface-2), var(--surface-2));
 }
 
 .intro-text {

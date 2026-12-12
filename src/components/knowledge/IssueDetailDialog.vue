@@ -360,18 +360,18 @@ export default {
   white-space: pre-wrap;
   max-height: 360px;
   overflow-y: auto;
-  background: #f8fafc;
+  background: var(--surface-2);
   border-radius: 8px;
   padding: 10px 12px;
 }
 .item-body >>> mark {
-  background: #fde68a;
+  background: rgba(217, 119, 6, 0.22);
   padding: 0 2px;
   border-radius: 3px;
 }
 .item-body >>> .evidence-extra {
   margin-top: 10px;
   padding-top: 8px;
-  border-top: 1px dashed #cbd5e1;
+  border-top: 1px dashed var(--border-strong);
 }
 </style>

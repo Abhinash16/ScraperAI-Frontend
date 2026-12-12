@@ -250,6 +250,7 @@
             <v-text-field
               v-model.trim="number"
               placeholder="919876543210"
+              aria-label="919876543210"
               hint="With the country code, e.g. 919876543210. Leave empty to turn verification off."
               persistent-hint
               outlined
@@ -382,15 +383,20 @@
     <!-- ============ CONFIRM DIALOG ============ -->
     <v-dialog v-model="confirm.open" max-width="420">
       <v-card rounded="lg">
-        <v-card-text class="pt-6 text-center">
-          <v-avatar :color="`${confirm.color} lighten-5`" size="56" class="mb-4">
-            <v-icon :color="confirm.color" size="26">$triangle-alert</v-icon>
-          </v-avatar>
-          <div class="text-h6 font-weight-bold grey--text text--darken-4 mb-2">{{ confirm.title }}</div>
+        <v-card-text class="pt-6 pb-2">
+          <div class="d-flex align-start">
+            <v-avatar :color="`${confirm.color} lighten-5`" size="40" class="mr-3 flex-shrink-0">
+              <v-icon :color="confirm.color" size="20">$triangle-alert</v-icon>
+            </v-avatar>
+            <div class="flex-grow-1" style="min-width: 0">
+            <div class="section-title mb-1">{{ confirm.title }}</div>
           <div class="text-body-2 grey--text text--darken-1">{{ confirm.text }}</div>
+                    </div>
+          </div>
         </v-card-text>
-        <v-card-actions class="justify-center pb-5">
-          <v-btn text @click="confirm.open = false">Cancel</v-btn>
+        <v-card-actions class="px-6 pb-5 pt-4">
+          <v-spacer />
+          <v-btn outlined @click="confirm.open = false">Cancel</v-btn>
           <v-btn depressed :color="confirm.color" @click="runConfirm">{{ confirm.action }}</v-btn>
         </v-card-actions>
       </v-card>

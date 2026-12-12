@@ -96,6 +96,25 @@
                 <template v-if="!$vuetify.breakpoint.xsOnly">Customer</template>
               </v-btn>
 
+              <!-- The main action, visible: resolve an open chat or reopen it -->
+              <v-btn
+                v-if="!loading && ticketStatus"
+                small
+                outlined
+                class="flex-shrink-0 ml-1"
+                :icon="$vuetify.breakpoint.xsOnly"
+                :aria-label="ticketStatus === 'resolved' ? 'Reopen chat' : 'Mark resolved'"
+                :loading="statusUpdating"
+                @click="updateTicketStatus(ticketStatus === 'resolved' ? 'open' : 'resolved')"
+              >
+                <v-icon size="16" :left="!$vuetify.breakpoint.xsOnly">
+                  {{ ticketStatus === "resolved" ? "$rotate-ccw" : "$circle-check" }}
+                </v-icon>
+                <template v-if="!$vuetify.breakpoint.xsOnly">
+                  {{ ticketStatus === "resolved" ? "Reopen" : "Mark resolved" }}
+                </template>
+              </v-btn>
+
               <!-- Status Update Menu -->
               <v-menu offset-y left :disabled="statusUpdating">
                 <template v-slot:activator="{ on, attrs }">
@@ -106,7 +125,7 @@
 
                 <v-list dense>
                   <v-list-item @click="updateTicketStatus('open')" :disabled="statusUpdating">
-                    <v-list-item-title>Reopen Ticket</v-list-item-title>
+                    <v-list-item-title>Reopen chat</v-list-item-title>
                   </v-list-item>
 
                   <v-list-item @click="updateTicketStatus('resolved')" :disabled="statusUpdating">
@@ -118,7 +137,7 @@
                         width="2"
                         class="mr-2"
                       />
-                      Mark as Resolved
+                      Mark resolved
                     </v-list-item-title>
                   </v-list-item>
                 </v-list>
@@ -135,7 +154,7 @@
               <span class="d-inline-flex align-center mr-3 my-1">
                 <v-icon size="14" color="primary" class="mr-1">$bot</v-icon>
                 <span class="grey--text text--darken-2 mr-2 text-no-wrap">
-                  {{ aiEnabledLocal ? "AI on" : "AI off" }}
+                  {{ aiEnabledLocal ? "AI replies on" : "AI replies off" }}
                 </span>
                 <v-switch
                   v-model="aiEnabledLocal"
@@ -537,6 +556,7 @@
               @keyup.enter="sendMessage"
               @input="handleTyping"
               :placeholder="composerPlaceholder"
+              aria-label="Type a reply"
               outlined
               dense
               hide-details
@@ -550,11 +570,12 @@
               large
               depressed
               rounded
+              aria-label="Send"
               @click="sendMessage"
               :disabled="!newMessage.trim() || ticketStatus === 'resolved' || isCall"
             >
-              <v-icon left>$send</v-icon>
-              Send
+              <v-icon :left="!$vuetify.breakpoint.xsOnly">$send</v-icon>
+              <span v-if="!$vuetify.breakpoint.xsOnly">Send</span>
             </v-btn>
           </v-card-actions>
         </v-card>
@@ -1298,7 +1319,7 @@ export default {
 }
 
 .callback-strip {
-  background: #f4f8ff;
+  background: var(--surface-2);
 }
 
 .lead-in-header {
@@ -1320,33 +1341,33 @@ export default {
 .conv-divider {
   display: flex;
   align-items: center;
-  color: #6b7280;
+  color: var(--text-3);
   margin: 12px 0;
 }
 .conv-divider::before,
 .conv-divider::after {
   content: "";
   flex: 1;
-  border-top: 1px solid #d5dbea;
+  border-top: 1px solid var(--border);
 }
 .conv-divider span {
   padding: 0 10px;
   white-space: nowrap;
 }
 .email-subject {
-  color: #616161;
+  color: var(--text-2);
   font-weight: 600;
 }
 .conv-system {
   text-align: center;
-  color: #6b7280;
+  color: var(--text-3);
 }
 .conv-footer {
   text-align: center;
-  color: #9ca3af;
+  color: var(--text-3);
 }
 .conv-summary {
-  color: #4b5563;
+  color: var(--text-2);
   max-width: 520px;
   margin: 0 auto;
 }

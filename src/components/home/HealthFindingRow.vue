@@ -55,7 +55,7 @@ export default {
 .finding {
   display: flex;
   align-items: center;
-  border-top: 1px solid #f0f1f6;
+  border-top: 1px solid var(--border);
 }
 
 .min-w-0 {

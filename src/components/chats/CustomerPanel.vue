@@ -433,7 +433,7 @@ export default {
 .customer-panel {
   max-height: 360px;
   overflow-y: auto;
-  background: #fff;
+  background: var(--surface);
 }
 .row-line {
   padding: 4px 0;
@@ -445,7 +445,7 @@ export default {
   opacity: 0.7;
 }
 .internal {
-  background: #fff8e1;
+  background: var(--warning-soft);
   border-radius: 6px;
   padding: 4px 6px;
   white-space: pre-wrap;
@@ -454,7 +454,7 @@ export default {
 .internal-tag {
   font-weight: 600;
   font-size: 0.7rem;
-  color: #8d6e00;
+  color: var(--warning-text);
   margin-right: 4px;
 }
 </style>

@@ -246,7 +246,7 @@ export default {
 
 <style scoped>
 .sections {
-  border: 1px solid #e4e8f2;
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 6px 12px;
   max-height: 420px;
@@ -254,13 +254,13 @@ export default {
 }
 .section {
   padding: 6px 0;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--border);
 }
 .section:last-child {
   border-bottom: none;
 }
 .urls {
   padding: 4px 0 4px 32px;
-  color: #64748b;
+  color: var(--text-3);
 }
 </style>

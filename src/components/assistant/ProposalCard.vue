@@ -115,7 +115,7 @@ export default {
 
 .before {
   text-decoration: line-through;
-  color: #8a8fa3;
+  color: var(--text-3);
 }
 
 .after {
@@ -132,11 +132,11 @@ export default {
 
 .tag--new {
   background-color: rgba(76, 175, 80, 0.15);
-  color: #2e7d32;
+  color: var(--success-text);
 }
 
 .tag--removed {
   background-color: rgba(244, 67, 54, 0.12);
-  color: #c62828;
+  color: var(--error-text);
 }
 </style>

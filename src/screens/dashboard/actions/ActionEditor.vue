@@ -9,10 +9,10 @@
           <v-icon size="14" color="primary">$arrow-left</v-icon>
           All actions
         </router-link>
-        <h1 class="text-h6 font-weight-bold grey--text text--darken-4">
+        <h1 class="page-title">
           {{ isNew ? "New action" : form.name || "Action" }}
         </h1>
-        <div class="text-body-2 grey--text text--darken-1">
+        <div class="page-subtitle">
           {{ request ? "The bot raises a request in your system by calling your API." : "The bot sends a payment link by calling your API." }}
         </div>
       </div>
@@ -35,8 +35,14 @@
       </div>
     </div>
 
-    <div v-if="loading" class="text-center py-12">
-      <v-progress-circular indeterminate color="primary" />
+    <!-- Loading: the page's shape, not a lone spinner -->
+    <div v-if="loading" aria-busy="true" aria-label="Loading">
+      <v-card outlined class="pa-4 mb-4">
+        <v-skeleton-loader type="list-item-avatar-two-line" />
+      </v-card>
+      <v-card outlined class="pa-4">
+        <v-skeleton-loader type="heading, list-item-two-line, list-item-two-line, actions" />
+      </v-card>
     </div>
 
     <v-alert v-else-if="loadError" type="error" text rounded="lg">{{ loadError }}</v-alert>

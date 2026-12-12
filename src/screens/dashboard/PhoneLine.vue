@@ -1,21 +1,27 @@
 <template>
-  <div>
+  <div class="settings-page">
     <ThingsToKnow feature="phone-line" />
 
     <!-- HEADER -->
     <div class="d-flex flex-wrap align-center mb-4">
       <div class="mr-4 mb-2">
-        <h1 class="text-h6 font-weight-bold grey--text text--darken-4">
+        <h1 class="page-title">
           Phone line
         </h1>
-        <div class="text-body-2 grey--text text--darken-1">
+        <div class="page-subtitle">
           Choose how the AI sounds on calls, and try it from any phone with a test link.
         </div>
       </div>
     </div>
 
-    <div v-if="loading" class="text-center py-12">
-      <v-progress-circular indeterminate color="primary" />
+    <!-- Loading: the page's shape, not a lone spinner -->
+    <div v-if="loading" aria-busy="true" aria-label="Loading">
+      <v-card outlined class="pa-4 mb-4">
+        <v-skeleton-loader type="list-item-avatar-two-line" />
+      </v-card>
+      <v-card outlined class="pa-4">
+        <v-skeleton-loader type="heading, list-item-two-line, list-item-two-line, actions" />
+      </v-card>
     </div>
 
     <v-alert v-else-if="loadError" type="error" text rounded="lg">{{ loadError }}</v-alert>

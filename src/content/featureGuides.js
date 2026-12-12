@@ -542,13 +542,13 @@ export const FEATURE_GUIDES = [
   },
   {
     id: "assistant",
-    name: "Ria, your dashboard assistant",
+    name: "AI, your dashboard assistant",
     icon: "$sparkles",
     route: "/dashboard",
     summary:
       "Ask about your account in your own words and get answers from the account itself.",
     steps: [
-      "Click Ask Ria at the top of any dashboard page.",
+      "Click Ask AI at the top of any dashboard page.",
       "Type a question, or pick one of the suggestions, like \"Is anything wrong with my account?\"",
       "Under each answer you see what it looked up. When it suggests a change, check it and click Apply. Open past conversations from the clock button.",
     ],
@@ -560,7 +560,7 @@ export const FEATURE_GUIDES = [
       "It can suggest changes to the Bot Profile draft (and publishing it), new FAQs, notes and notices, answers to unanswered questions, phone line settings, alert contacts and the weekly digest, WhatsApp reminders and the reply model. Bot Profile changes go to the draft: publish it to make them live.",
       "It never changes secrets (API keys, tokens, passwords), webhook URLs or phone numbers: it tells you which page to use instead.",
       "A suggestion is valid for 24 hours. If the setting was changed in the meantime, applying it fails: ask again for a fresh one.",
-      "People who manage settings can see everything Ria changed in the account, and who applied it, from the list button in Ria's panel.",
+      "People who manage settings can see everything the AI changed in the account, and who applied it, from the list button in the AI panel.",
       "Each person sees only their own conversations. Other people on your team, admins included, can't open them.",
       "Conversations are deleted 30 days after their last message. You can delete one sooner from the list.",
       "One question at a time per conversation. Answers usually take a few seconds and at most a minute. Your account can ask up to 30 questions in 10 minutes.",

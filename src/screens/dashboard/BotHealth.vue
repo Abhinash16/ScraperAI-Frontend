@@ -3,15 +3,15 @@
     <!-- HEADER -->
     <div class="d-flex flex-wrap align-center mb-4">
       <div class="mr-4 mb-2">
-        <h1 class="text-h6 font-weight-bold grey--text text--darken-4">
+        <h1 class="page-title">
           Bot health
         </h1>
-        <div class="text-body-2 grey--text text--darken-1">
+        <div class="page-subtitle">
           How your bot's live replies went: errors, speed and AI cost.
         </div>
       </div>
       <v-spacer />
-      <v-btn-toggle v-model="days" mandatory dense color="success" class="mb-2">
+      <v-btn-toggle v-model="days" mandatory dense class="mb-2" aria-label="Period">
         <v-btn v-for="d in RANGES" :key="d" :value="d" small>
           {{ d === 1 ? "24 hours" : `${d} days` }}
         </v-btn>
@@ -559,7 +559,7 @@ export default {
     perDayOptions() {
       return {
         chart: { toolbar: { show: false }, fontFamily: "inherit" },
-        colors: ["#3f51b5", "#e53935"],
+        colors: ["#3B6FDF", "#DC2626"],
         dataLabels: { enabled: false },
         legend: { position: "top" },
         plotOptions: { bar: { columnWidth: "60%", borderRadius: 3 } },
@@ -578,7 +578,7 @@ export default {
     channelOptions() {
       return {
         labels: [PLATFORMS.web, PLATFORMS.whatsapp, PLATFORMS.email],
-        colors: ["#3f51b5", "#25d366", "#f57c00"],
+        colors: ["#3B6FDF", "#25D366", "#EA580C"],
         legend: { position: "bottom" },
         chart: { fontFamily: "inherit" },
       };
@@ -597,7 +597,7 @@ export default {
     lookupOptions() {
       return {
         chart: { toolbar: { show: false }, fontFamily: "inherit" },
-        colors: ["#009688"],
+        colors: ["#3B6FDF"],
         dataLabels: { enabled: false },
         plotOptions: { bar: { horizontal: true, borderRadius: 3 } },
         xaxis: {
