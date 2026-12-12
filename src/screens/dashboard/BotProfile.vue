@@ -325,6 +325,36 @@
                 dense
               />
             </v-col>
+            <v-col cols="12">
+              <div class="text-body-2 font-weight-bold grey--text text--darken-3">Support hours</div>
+              <div class="text-caption grey--text mb-2">
+                When your team takes calls and calls customers back. The bot tells customers these hours, and
+                outside them says when the team will call (e.g. "tomorrow between 10 AM and 7 PM") instead of
+                "shortly". Times are in the time zone above. Leave both empty to use the phone line's team hours.
+              </div>
+              <div class="d-flex flex-wrap align-center">
+                <v-text-field
+                  v-model="form.facts.contact.hours.from"
+                  type="time"
+                  label="From"
+                  outlined
+                  dense
+                  clearable
+                  hide-details
+                  class="time-field mr-3 mb-2"
+                />
+                <v-text-field
+                  v-model="form.facts.contact.hours.to"
+                  type="time"
+                  label="To"
+                  outlined
+                  dense
+                  clearable
+                  hide-details
+                  class="time-field mb-2"
+                />
+              </div>
+            </v-col>
           </v-row>
         </v-card>
 
@@ -1528,6 +1558,7 @@ function toForm(profile = {}, defaults = CONVERSATION_DEFAULTS) {
         phone: str(facts.contact?.phone),
         email: str(facts.contact?.email),
         website: str(facts.contact?.website),
+        hours: { from: str(facts.contact?.hours?.from), to: str(facts.contact?.hours?.to) },
       },
       links: rows(facts.links, ["label", "url"]),
       policies: rows(facts.policies, ["title", "text"]),
@@ -1581,6 +1612,12 @@ function toProfile(form) {
     Object.fromEntries(Object.entries(row).map(([k, v]) => [k, v.trim()]));
   const rows = (list) =>
     list.map(trimRow).filter((r) => Object.values(r).some(Boolean));
+  // Support hours: both times or neither (null clears it)
+  const contactOf = ({ hours, ...rest }) => {
+    const from = (hours.from || "").trim();
+    const to = (hours.to || "").trim();
+    return { ...trimRow(rest), hours: from || to ? { from, to } : null };
+  };
 
   return {
     identity: {
@@ -1600,7 +1637,7 @@ function toProfile(form) {
           : { day: id, open: h.open, close: h.close, closed: false };
       }),
       locations: rows(form.facts.locations),
-      contact: trimRow(form.facts.contact),
+      contact: contactOf(form.facts.contact),
       links: rows(form.facts.links),
       policies: rows(form.facts.policies),
     },
@@ -1957,6 +1994,16 @@ export default {
       this.actionError = "";
     },
 
+    // Same rules and messages as the backend
+    contactHoursError() {
+      const { from, to } = this.form.facts.contact.hours;
+      const ok = (v) => /^([01]\d|2[0-3]):[0-5]\d$|^24:00$/.test(v || "");
+      if (!from && !to) return "";
+      if (!ok(from) || !ok(to)) return "facts.contact.hours needs from and to as HH:MM";
+      if (from === to) return "facts.contact.hours: from and to can't be the same";
+      return "";
+    },
+
     addRow(list) {
       this.form.facts[list.key].push(
         Object.fromEntries(list.fields.map((f) => [f.key, ""]))
@@ -1964,8 +2011,9 @@ export default {
     },
 
     async save() {
+      this.actionError = this.contactHoursError();
+      if (this.actionError) return;
       this.saving = true;
-      this.actionError = "";
       try {
         const { data } = await apiClient.put(ENDPOINT, {
           profile: toProfile(this.form),

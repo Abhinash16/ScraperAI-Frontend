@@ -114,6 +114,8 @@
               <template v-else>
                 Outside these hours, a caller who asks for a person hears your team's hours and stays with the AI.
               </template>
+              Support hours in Bot Profile → Business facts → Contact, if set, are used instead when the bot tells
+              customers when your team will call back.
             </div>
 
             <v-switch

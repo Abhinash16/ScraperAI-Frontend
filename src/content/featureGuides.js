@@ -19,6 +19,7 @@ export const FEATURE_GUIDES = [
       "Changes do nothing for customers until you publish them. Saving only updates your draft.",
       "The sandbox tests your saved draft, so you can try changes before they go live.",
       "Business facts win over your website. If they disagree, the bot uses the facts on this page.",
+      "Support hours (Business facts → Contact) are when your team takes calls and calls customers back. The bot tells customers these hours, and outside them says when the team will call (like \"tomorrow between 10 AM and 7 PM\") instead of \"shortly\". Left empty, it uses your phone line's team hours.",
       "Messages with an escalation keyword always go to a person.",
       "Serious complaints (legal action, police, consumer forum, social media) are detected in English, Hinglish, Hindi and Kannada. It's on for every account; change it under Escalation. The bot apologises and says your team will contact the customer personally. It never helps file a case or gives legal advice. The conversation shows as escalated in the Inbox, and your alert addresses get an \"Urgent: a customer mentioned legal action\" email.",
       "Make sure your alert addresses (Escalation settings) reach someone who will call the customer the same day.",
@@ -326,6 +327,7 @@ export const FEATURE_GUIDES = [
       "Turn on Send links on WhatsApp during calls and the AI can send the caller one of your pages on WhatsApp with your approved template. It only sends pages listed in Bot Profile → Business facts: your links, your website and each location's map link, never a link it made up. Off, it tells the caller where to find the page.",
       "Both WhatsApp templates must be approved in your WhatsApp account first: the links one with one variable (the link), the call back one with none.",
       "Hours are in your business's time zone (Bot Profile → Business facts) and can run past midnight, like 20:00 to 06:00.",
+      "If you set Support hours in Bot Profile → Business facts → Contact, the bot uses those to tell customers when your team will call back. Team hours here are used only when Support hours are empty.",
       "Your numbers are connected by Scraper AI and can't be changed here, so no one else can take your calls.",
       "Changes apply from the next call.",
     ],
@@ -542,6 +544,7 @@ export const FEATURE_GUIDES = [
       "Tips can be dismissed. A dismissed tip shows again only if it clears and later comes back.",
       "Check now runs the checks straight away, at most once a minute. It sends no email.",
       "You only see the findings your role lets you act on.",
+      "If emails to your email channel's reply-copy address or to an alert address are refused by the mail service, you'll see a problem like \"Emails to <address> aren't being delivered\". Go there opens the page to change the address.",
     ],
   },
   {
