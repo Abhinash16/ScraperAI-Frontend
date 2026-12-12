@@ -159,21 +159,23 @@
           address. Use <em>Redirect</em>, not <em>Forward</em>: a forward makes the email look like it came from
           you.
         </div>
-        <div class="d-flex align-start text-body-2 grey--text text--darken-2 mt-3">
-          <v-icon size="16" color="primary" class="mr-2 mt-1">$info</v-icon>
-          <span>
-            Answer email customers from the ScraperAI Inbox, not from Gmail: the bot doesn't see replies sent
-            from Gmail.
-          </span>
-        </div>
-        <div class="d-flex align-start text-body-2 grey--text text--darken-2 mt-2">
-          <v-icon size="16" color="primary" class="mr-2 mt-1">$info</v-icon>
-          <span>
-            The bot doesn't reply to emails that aren't from customers (job applications, vendor or partnership
-            pitches, marketing, automated notifications): the chat says why, so you can reply yourself. Sign-in
-            and verification-code emails (like "Your one-time password") are never answered or stored. An
-            emergency email (a breakdown, an accident) gets your helpline number first.
-          </span>
+        <div class="email-notes mt-4">
+          <div class="email-notes__title">
+            <v-icon size="16" class="mr-2">$info</v-icon>
+            Good to know
+          </div>
+          <ul class="email-notes__list">
+            <li>
+              Answer email customers from the ScraperAI Inbox, not from Gmail: the bot doesn't see replies sent
+              from Gmail.
+            </li>
+            <li>
+              The bot doesn't reply to emails that aren't from customers (job applications, vendor or partnership
+              pitches, marketing, automated notifications): the chat says why, so you can reply yourself.
+            </li>
+            <li>Sign-in and verification-code emails (like "Your one-time password") are never answered or stored.</li>
+            <li>An emergency email (a breakdown, an accident) gets your helpline number first.</li>
+          </ul>
         </div>
       </v-card>
 
@@ -552,6 +554,33 @@ export default {
 </script>
 
 <style scoped>
+.email-notes {
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.email-notes__title {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+}
+.email-notes__title .v-icon {
+  color: var(--accent) !important;
+}
+.email-notes__list {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+.email-notes__list li + li {
+  margin-top: 4px;
+}
+
 .forwarding-field {
   max-width: 520px;
   font-family: var(--font-mono);
