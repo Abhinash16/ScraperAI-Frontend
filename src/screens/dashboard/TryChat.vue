@@ -706,6 +706,7 @@ const SOURCES = {
   greeting: { label: "Greeting", color: "blue-grey" },
   quick_reply: { label: "Quick reply", color: "teal" },
   small_talk: { label: "Small talk", color: "blue-grey" },
+  not_customer: { label: "Not a customer", color: "grey" },
   cache: { label: "Cache", color: "orange darken-2" },
   ai: { label: "AI", color: "primary" },
   ai_error: { label: "AI error", color: "error" },

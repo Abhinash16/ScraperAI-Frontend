@@ -166,6 +166,15 @@
             from Gmail.
           </span>
         </div>
+        <div class="d-flex align-start text-body-2 grey--text text--darken-2 mt-2">
+          <v-icon size="16" color="primary" class="mr-2 mt-1">$info</v-icon>
+          <span>
+            The bot doesn't reply to emails that aren't from customers (job applications, vendor or partnership
+            pitches, marketing, automated notifications): the chat says why, so you can reply yourself. Sign-in
+            and verification-code emails (like "Your one-time password") are never answered or stored. An
+            emergency email (a breakdown, an accident) gets your helpline number first.
+          </span>
+        </div>
       </v-card>
 
       <v-form ref="form" :disabled="formDisabled" @submit.prevent="save">
@@ -224,6 +233,23 @@
                 <v-icon left size="14">$copy</v-icon>
                 Use my support address
               </v-btn>
+            </v-col>
+            <v-col cols="12" class="mt-2">
+              <v-combobox
+                v-model="form.ignoreSenders"
+                label="Never answer these senders"
+                hint="Domains or addresses, e.g. your own company's domain, so staff emails aren't answered. Their emails aren't stored either. Type one and press Enter."
+                persistent-hint
+                placeholder="yourcompany.com"
+                multiple
+                small-chips
+                deletable-chips
+                append-icon=""
+                outlined
+                dense
+                :rules="[ignoreSendersRule]"
+                :delimiters="[',', ' ']"
+              />
             </v-col>
           </v-row>
         </v-card>
@@ -325,6 +351,9 @@ import {
   DEFAULT_ACCOUNT_DETAILS,
   PROOF_FIELDS_MAX,
   PROOF_FIELD_PATTERN,
+  IGNORE_SENDERS_MAX,
+  SENDER_PATTERN,
+  normalizeSender,
   getEmailChannel,
   safeLink,
   timeAgo,
@@ -340,6 +369,7 @@ function toForm(s) {
     supportAddress: s.supportAddress || "",
     fromName: s.fromName || "",
     copyRepliesTo: s.copyRepliesTo || "",
+    ignoreSenders: [...(s.ignoreSenders || [])],
     accountDetails: [...(s.accountDetails || DEFAULT_ACCOUNT_DETAILS)],
     proofFields: [...(s.proofFields || [])],
   };
@@ -353,6 +383,7 @@ function toBody(form) {
     supportAddress: form.supportAddress || null,
     fromName: form.fromName || null,
     copyRepliesTo: form.copyRepliesTo || null,
+    ignoreSenders: [...new Set((form.ignoreSenders || []).map(normalizeSender).filter(Boolean))],
     accountDetails: clean(form.accountDetails),
     proofFields: proof.length ? proof : null,
   };
@@ -475,6 +506,13 @@ export default {
       if (items.some((d) => d.length > ACCOUNT_DETAIL_MAX))
         return `Each detail up to ${ACCOUNT_DETAIL_MAX} characters`;
       return true;
+    },
+
+    ignoreSendersRule(list) {
+      const items = (list || []).map(normalizeSender).filter(Boolean);
+      if (items.length > IGNORE_SENDERS_MAX) return `Up to ${IGNORE_SENDERS_MAX} senders`;
+      const bad = items.find((v) => !SENDER_PATTERN.test(v));
+      return !bad || `"${bad}" isn't an email address or a domain`;
     },
 
     proofFieldsRule(list) {

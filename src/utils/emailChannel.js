@@ -9,6 +9,10 @@ export const ACCOUNT_DETAILS_MAX = 5;
 export const ACCOUNT_DETAIL_MAX = 40;
 export const PROOF_FIELDS_MAX = 10;
 export const PROOF_FIELD_PATTERN = /^[A-Za-z0-9_]+$/;
+export const IGNORE_SENDERS_MAX = 20;
+// A whole address, or a domain (subdomains included; a leading @ is dropped)
+export const SENDER_PATTERN = /^([^\s@]+@)?[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/;
+export const normalizeSender = (v) => String(v || "").trim().replace(/^@/, "").toLowerCase();
 export const DEFAULT_ACCOUNT_DETAILS = ["booking ID"];
 
 // The first read creates the forwarding address
@@ -17,8 +21,8 @@ export async function getEmailChannel() {
   return data.data;
 }
 
-// Any of { enabled, supportAddress, fromName, copyRepliesTo, accountDetails,
-// proofFields }: only the fields sent change. 400 { message } is written for
+// Any of { enabled, supportAddress, fromName, copyRepliesTo, ignoreSenders,
+// accountDetails, proofFields }: only the fields sent change. 400 { message } is written for
 // clients; 409 when email isn't available on the server.
 export async function updateEmailChannel(body) {
   const { data } = await apiClient.put("/clients/email-channel", body);
