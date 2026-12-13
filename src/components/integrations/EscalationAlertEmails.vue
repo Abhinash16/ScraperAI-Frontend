@@ -21,6 +21,8 @@
             (<strong>{{ defaultEmail }}</strong>)</template
           >. Up to {{ MAX_EMAILS }} addresses. We also email them when many bot replies fail or your
           product API stops responding.
+          <router-link to="/dashboard/alerts">Alerts</router-link> lets you choose where each kind of alert
+          goes, including Slack.
         </div>
       </div>
     </div>

@@ -27,6 +27,7 @@ const LINKS = {
   actions: "/dashboard/actions",
   widget: "/dashboard/integration?section=widget",
   "email-channel": "/dashboard/email",
+  notifications: "/dashboard/alerts",
 };
 
 export function linkFor(key) {

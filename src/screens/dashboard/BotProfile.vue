@@ -962,8 +962,9 @@
                   Email my team when a lead turns hot
                 </div>
                 <div class="text-caption grey--text text--darken-1">
-                  Sent to the escalation alert addresses. You can also send hot leads to your own
-                  system with a webhook.
+                  Sent to your alert addresses. Once you change hot leads on the Alerts page (Data &amp;
+                  integrations → Alerts), that setting is used instead. You can also send hot leads to
+                  your own system with a webhook.
                 </div>
               </div>
               <v-switch
