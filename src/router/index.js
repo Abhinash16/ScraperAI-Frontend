@@ -115,6 +115,11 @@ const routes = [
         meta: { permission: "settings:manage" },
       },
       {
+        path: "alerts",
+        component: () => import("../screens/dashboard/AlertsPage.vue"),
+        meta: { permission: "settings:manage" },
+      },
+      {
         path: "phone-line",
         component: () => import("../screens/dashboard/PhoneLine.vue"),
         meta: { permission: "settings:manage" },

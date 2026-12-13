@@ -415,6 +415,29 @@ export const FEATURE_GUIDES = [
     ],
   },
   {
+    id: "alerts",
+    name: "Alerts",
+    icon: "$bell",
+    route: "/dashboard/alerts",
+    summary:
+      "Choose where the bot's alerts go: email, Slack or both, for each kind of alert.",
+    steps: [
+      "Add your default alert addresses. Empty means your account email.",
+      "To use Slack: in Slack open Apps → Incoming WebHooks → Add to Slack, choose a channel and copy the URL.",
+      "Paste it under Slack, press Send test message, and when it shows up in Slack press Connect.",
+      "In What goes where, switch Email and Slack on or off for each kind of alert.",
+    ],
+    thingsToKnow: [
+      "There are five kinds: Serious complaints, Customer wants a person, Hot leads, Problems with the bot, and the Weekly summary.",
+      "Slack posts into the one channel you chose when making the webhook. To use another channel, make a new webhook and press Replace.",
+      "Each kind can go to its own email addresses (Send to other addresses). Empty means your default addresses.",
+      "Hot leads: until you change it here, email follows the \"Email my team when a lead turns hot\" switch in Bot Profile → Sales. A change here takes over.",
+      "If Slack refuses an alert (the webhook was removed or the channel archived), the reason shows in red on this page and on Home under Account health. It clears when the next alert gets through.",
+      "Disconnecting Slack doesn't change your email alerts.",
+      "Platform problems also go to Scraper AI's support team, whatever you choose here.",
+    ],
+  },
+  {
     id: "product-api",
     name: "Product API",
     icon: "$tag",
@@ -521,7 +544,7 @@ export const FEATURE_GUIDES = [
       "Records are kept for 30 days. Older replies have no \"Why this answer\".",
       "AI costs are estimates from OpenAI's list prices. Your OpenAI bill is the exact amount.",
       "An error means the customer may not have received a proper answer, so open the chat and follow up.",
-      "If many replies fail or your product API stops responding, we email your alert addresses, once when it starts and once when it's fixed. Alerts show up 5–10 minutes after a problem starts. The addresses are set under Integrations → Webhooks → Escalate.",
+      "If many replies fail or your product API stops responding, we email your alert addresses, once when it starts and once when it's fixed. Alerts show up 5–10 minutes after a problem starts. The addresses, and whether it also goes to Slack, are set on the Alerts page (Data & integrations → Alerts).",
     ],
   },
   {
@@ -539,7 +562,7 @@ export const FEATURE_GUIDES = [
     thingsToKnow: [
       "Your account is checked every morning (09:00 IST): the bot profile, knowledge, integrations and webhooks, WhatsApp, the phone line, quality tests, actions and the website chat.",
       "Problems are broken now, warnings are getting worse or partly broken, and tips are setup that would help.",
-      "New problems and warnings are emailed once to your alert addresses (Integrations → Webhooks → Escalate). The Monday digest email lists the ones still open.",
+      "New problems and warnings are sent once to your alert addresses, and to Slack if you chose it (Data & integrations → Alerts). The Monday digest email lists the ones still open.",
       "Problems and warnings clear by themselves once they're fixed, so there's nothing to tick off.",
       "Tips can be dismissed. A dismissed tip shows again only if it clears and later comes back.",
       "Check now runs the checks straight away, at most once a minute. It sends no email.",
