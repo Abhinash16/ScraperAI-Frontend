@@ -7,8 +7,8 @@
       <div class="mr-4 mb-2">
         <h1 class="page-title">Alerts</h1>
         <div class="page-subtitle">
-          Choose where the bot tells your team about serious complaints, customers who want a person, hot
-          leads and problems: by email, on Slack, or both.
+          Choose who hears about serious complaints, customers who want a person, hot leads and problems:
+          by email, in a Slack channel, or both. Each kind can go to a different team.
         </div>
       </div>
       <v-spacer />
@@ -83,123 +83,127 @@
         </div>
       </v-card>
 
-      <!-- 2. SLACK -->
+      <!-- 2. SLACK CHANNELS -->
       <v-card outlined rounded="lg" class="mb-4">
         <div class="d-flex align-start px-5 py-4">
           <v-avatar size="40" tile color="purple lighten-5" class="rounded-lg mr-3 flex-shrink-0">
             <v-icon size="20" color="purple darken-2">$slack</v-icon>
           </v-avatar>
-          <div>
-            <div class="text-subtitle-2 font-weight-bold grey--text text--darken-4">Slack</div>
+          <div class="flex-grow-1">
+            <div class="text-subtitle-2 font-weight-bold grey--text text--darken-4">
+              Slack channels
+              <span v-if="channels.length" class="text-caption grey--text ml-1">
+                ({{ channels.length }}/{{ maxChannels }})
+              </span>
+            </div>
             <div class="text-caption grey--text text--darken-1">
-              Post alerts into one Slack channel, so your team sees them where they already talk.
+              Connect a channel for each team, like one for customer service and one for your tech person.
+              Then choose below which alerts go to which channel.
             </div>
           </div>
+          <v-btn
+            v-if="channels.length && channels.length < maxChannels"
+            depressed
+            color="primary"
+            class="ml-3 flex-shrink-0"
+            @click="openChannelDialog('add')"
+          >
+            <v-icon left size="16">$plus</v-icon>
+            Add channel
+          </v-btn>
         </div>
         <v-divider />
 
         <div class="pa-5">
-          <v-alert v-if="slack.lastError" type="error" text dense rounded="lg" class="text-body-2">
-            <strong>Slack refused the last alert.</strong> {{ slack.lastError }}
-            <span v-if="slack.lastErrorAt" class="d-block text-caption">{{ formatDate(slack.lastErrorAt) }}</span>
+          <v-alert
+            v-if="removedNote"
+            type="info"
+            text
+            dense
+            rounded="lg"
+            dismissible
+            class="text-body-2"
+            @input="removedNote = ''"
+          >
+            {{ removedNote }}
           </v-alert>
 
-          <!-- Connected -->
-          <template v-if="slack.connected && !replacing">
-            <div class="d-flex flex-wrap align-center mb-1">
-              <v-icon size="18" color="green darken-1" class="mr-2">$circle-check</v-icon>
-              <span class="text-body-1 font-weight-bold mr-2">
-                {{ slack.channel ? `#${slack.channel.replace(/^#/, "")}` : "Connected" }}
-              </span>
+          <!-- No channels yet -->
+          <div v-if="!channels.length" class="text-center py-4">
+            <div class="text-body-2 grey--text text--darken-1 mb-3">
+              No Slack channel connected yet. Alerts go by email only.
             </div>
-            <div class="text-caption grey--text text--darken-1 webhook">{{ slack.webhook }}</div>
-            <div class="text-caption grey--text text--darken-1 mt-1">
-              Connected {{ formatDate(slack.connectedAt) }} ·
-              {{ slack.lastSentAt ? `last alert sent ${formatDate(slack.lastSentAt)}` : "no alerts sent yet" }}
-            </div>
+            <v-btn depressed color="primary" @click="openChannelDialog('add')">
+              <v-icon left size="16">$plus</v-icon>
+              Connect a Slack channel
+            </v-btn>
+          </div>
 
-            <v-alert v-if="testResult" :type="testResult.ok ? 'success' : 'error'" text dense rounded="lg" class="text-body-2 mt-3 mb-0">
-                {{ testResult.ok ? "Test message sent. Check your Slack channel." : testResult.error || "Slack didn't accept the test message." }}
-              </v-alert>
-
-            <div class="d-flex flex-wrap mt-4">
-              <v-btn outlined color="primary" class="mr-2 mb-2" :loading="testing" @click="test(false)">
-                <v-icon left size="16">$send</v-icon>
-                Send test message
-              </v-btn>
-              <v-btn outlined class="mr-2 mb-2" @click="startReplace">
-                <v-icon left size="16">$refresh-cw</v-icon>
-                Replace
-              </v-btn>
-              <v-spacer />
-              <v-btn outlined color="error" class="mb-2" @click="disconnectOpen = true">
-                <v-icon left size="16">$unlink</v-icon>
-                Disconnect
-              </v-btn>
-            </div>
-          </template>
-
-          <!-- Not connected, or replacing the webhook -->
-          <template v-else>
-            <div class="text-subtitle-2 font-weight-bold mb-2">How to connect</div>
-            <ol class="steps text-body-2 mb-4">
-              <li>
-                In Slack, open <strong>Apps → Incoming WebHooks → Add to Slack</strong> and choose the channel
-                for alerts.
-              </li>
-              <li>Copy the webhook URL (it starts with <code>https://hooks.slack.com/services/</code>).</li>
-              <li>Paste it below, press <strong>Send test message</strong>, and when it shows up in Slack, press <strong>Connect</strong>.</li>
-            </ol>
-
-            <v-form @submit.prevent="connect">
-              <v-row dense>
-                <v-col cols="12" md="8">
-                  <v-text-field
-                    v-model.trim="slackForm.webhookUrl"
-                    label="Webhook URL"
-                    placeholder="https://hooks.slack.com/services/…"
-                    :error-messages="urlError"
-                    autocomplete="off"
-                    outlined
-                    dense
-                    @input="urlError = ''"
-                  />
-                </v-col>
-                <v-col cols="12" md="4">
-                  <v-text-field
-                    v-model.trim="slackForm.channel"
-                    label="Channel name (optional)"
-                    placeholder="alerts"
-                    prefix="#"
-                    hint="Only shown here, to remind you where alerts go."
-                    persistent-hint
-                    outlined
-                    dense
-                  />
-                </v-col>
-              </v-row>
-              <SecretNotice class="mt-2" />
-
-              <v-alert v-if="testResult" :type="testResult.ok ? 'success' : 'error'" text dense rounded="lg" class="text-body-2 mt-3 mb-0">
-                {{ testResult.ok ? "Test message sent. Check your Slack channel." : testResult.error || "Slack didn't accept the test message." }}
-              </v-alert>
-              <v-alert v-if="slackError" type="error" dense text rounded="lg" class="mt-3 mb-0 text-body-2">
-                {{ slackError }}
-              </v-alert>
-
-              <div class="d-flex flex-wrap mt-4">
-                <v-btn outlined color="primary" class="mr-2 mb-2" :loading="testing" @click="test(true)">
-                  <v-icon left size="16">$send</v-icon>
-                  Send test message
-                </v-btn>
-                <v-btn type="submit" depressed color="primary" class="mr-2 mb-2" :loading="savingSlack">
-                  <v-icon left size="16">$plug</v-icon>
-                  Connect
-                </v-btn>
-                <v-btn v-if="replacing" text class="mb-2" :disabled="savingSlack" @click="cancelReplace">Cancel</v-btn>
+          <!-- Channels -->
+          <v-sheet
+            v-for="ch in channels"
+            :key="ch.id"
+            outlined
+            rounded="lg"
+            class="px-4 py-3 mb-3"
+          >
+            <div class="d-flex flex-wrap align-start">
+              <div class="mr-4 mb-2 channel-info">
+                <div class="d-flex align-center">
+                  <v-icon size="16" :color="ch.lastError ? 'error' : 'green darken-1'" class="mr-2">
+                    {{ ch.lastError ? "$circle-alert" : "$circle-check" }}
+                  </v-icon>
+                  <span class="text-body-1 font-weight-bold">#{{ ch.name }}</span>
+                </div>
+                <div class="text-caption grey--text text--darken-1 webhook">{{ ch.webhook }}</div>
+                <div class="text-caption grey--text text--darken-1">
+                  Connected {{ formatDate(ch.connectedAt) }} ·
+                  {{ ch.lastSentAt ? `last alert sent ${formatDate(ch.lastSentAt)}` : "no alerts sent yet" }}
+                </div>
+                <div v-if="kindsFor(ch.id).length" class="text-caption grey--text text--darken-2 mt-1">
+                  Gets: {{ kindsFor(ch.id).join(", ") }}
+                </div>
               </div>
-            </v-form>
-          </template>
+              <v-spacer />
+              <div class="d-flex flex-wrap">
+                <v-btn small outlined color="primary" class="mr-2 mb-2" :loading="testingId === ch.id" @click="testChannel(ch)">
+                  <v-icon left size="14">$send</v-icon>
+                  Test
+                </v-btn>
+                <v-btn small outlined class="mr-2 mb-2" @click="openChannelDialog('rename', ch)">
+                  <v-icon left size="14">$pencil</v-icon>
+                  Rename
+                </v-btn>
+                <v-btn small outlined class="mr-2 mb-2" @click="openChannelDialog('replace', ch)">
+                  <v-icon left size="14">$refresh-cw</v-icon>
+                  Replace
+                </v-btn>
+                <v-btn small outlined color="error" class="mb-2" @click="removing = ch">
+                  <v-icon left size="14">$trash-2</v-icon>
+                  Remove
+                </v-btn>
+              </div>
+            </div>
+
+            <v-alert v-if="ch.lastError" type="error" text dense rounded="lg" class="text-body-2 mt-1 mb-0">
+              <strong>Slack refused the last alert.</strong> {{ ch.lastError }}
+              <span v-if="ch.lastErrorAt" class="d-block text-caption">{{ formatDate(ch.lastErrorAt) }}</span>
+            </v-alert>
+            <v-alert
+              v-if="testResults[ch.id]"
+              :type="testResults[ch.id].ok ? 'success' : 'error'"
+              text
+              dense
+              rounded="lg"
+              class="text-body-2 mt-2 mb-0"
+            >
+              {{ testText(testResults[ch.id]) }}
+            </v-alert>
+          </v-sheet>
+
+          <div v-if="channels.length >= maxChannels" class="text-caption grey--text">
+            You've connected the most channels you can ({{ maxChannels }}). Remove one to add another.
+          </div>
         </div>
       </v-card>
 
@@ -223,7 +227,7 @@
             <tr>
               <th>Alert</th>
               <th class="text-center">Email</th>
-              <th class="text-center">Slack</th>
+              <th>Slack</th>
               <th>Email goes to</th>
             </tr>
           </thead>
@@ -248,23 +252,24 @@
                   @change="saveKind(kind, { email: !!$event })"
                 />
               </td>
-              <td class="text-center">
-                <v-tooltip bottom :disabled="slack.connected">
+              <td class="slack-cell">
+                <v-tooltip bottom :disabled="!!channels.length">
                   <template #activator="{ on, attrs }">
-                    <span v-bind="attrs" class="d-inline-flex" v-on="on">
-                      <v-switch
-                        :input-value="slack.connected && kind.slack"
-                        color="success"
-                        inset
+                    <div v-bind="attrs" v-on="on">
+                      <v-select
+                        :value="slackValue(kind)"
+                        :items="slackItems"
+                        outlined
+                        dense
                         hide-details
-                        class="mt-0 pt-0"
-                        :disabled="!slack.connected || !!savingKind[kind.key]"
-                        :aria-label="`${kind.label}: Slack on or off`"
-                        @change="saveKind(kind, { slack: !!$event })"
+                        :loading="!!savingKind[kind.key]"
+                        :disabled="!channels.length || !!savingKind[kind.key]"
+                        :aria-label="`${kind.label}: Slack channel`"
+                        @change="pickSlack(kind, $event)"
                       />
-                    </span>
+                    </div>
                   </template>
-                  Connect Slack above first
+                  Connect a Slack channel above first
                 </v-tooltip>
               </td>
               <td>
@@ -281,6 +286,85 @@
         </v-simple-table>
       </v-card>
     </template>
+
+    <!-- Add / rename / replace a channel -->
+    <v-dialog v-model="channelDialog.open" max-width="600">
+      <v-card v-if="channelDialog.open" rounded="lg">
+        <v-card-title class="text-subtitle-1 font-weight-bold">{{ channelDialogTitle }}</v-card-title>
+        <v-card-text>
+          <ol v-if="channelDialog.mode !== 'rename'" class="steps text-body-2 mb-4">
+            <li>
+              In Slack, open <strong>Apps → Incoming WebHooks → Add to Slack</strong> and choose the channel.
+            </li>
+            <li>Copy the webhook URL (it starts with <code>https://hooks.slack.com/services/</code>).</li>
+            <li>
+              Paste it below and press <strong>Send test message</strong>. When it shows up in Slack, press
+              <strong>{{ channelDialog.mode === "add" ? "Add" : "Save" }}</strong>.
+            </li>
+          </ol>
+
+          <v-form @submit.prevent="saveChannel">
+            <v-text-field
+              v-if="channelDialog.mode !== 'rename'"
+              v-model.trim="channelDialog.webhookUrl"
+              label="Webhook URL"
+              placeholder="https://hooks.slack.com/services/…"
+              :error-messages="channelDialog.urlError"
+              autocomplete="off"
+              outlined
+              dense
+              @input="channelDialog.urlError = ''"
+            />
+            <v-text-field
+              v-if="channelDialog.mode !== 'replace'"
+              v-model.trim="channelDialog.name"
+              label="Channel name"
+              placeholder="cs-alerts"
+              prefix="#"
+              hint="The Slack channel's name, to tell your channels apart here."
+              persistent-hint
+              :error-messages="channelDialog.nameError"
+              outlined
+              dense
+              @input="channelDialog.nameError = ''"
+            />
+            <SecretNotice v-if="channelDialog.mode !== 'rename'" class="mt-3" />
+          </v-form>
+
+          <v-alert
+            v-if="channelDialog.testResult"
+            :type="channelDialog.testResult.ok ? 'success' : 'error'"
+            text
+            dense
+            rounded="lg"
+            class="text-body-2 mt-3 mb-0"
+          >
+            {{ testText(channelDialog.testResult) }}
+          </v-alert>
+          <v-alert v-if="channelDialog.error" type="error" dense text rounded="lg" class="mt-3 mb-0 text-body-2">
+            {{ channelDialog.error }}
+          </v-alert>
+        </v-card-text>
+        <v-card-actions class="px-6 pb-4">
+          <v-btn
+            v-if="channelDialog.mode !== 'rename'"
+            outlined
+            color="primary"
+            :loading="channelDialog.testing"
+            :disabled="channelDialog.saving"
+            @click="testNewWebhook"
+          >
+            <v-icon left size="16">$send</v-icon>
+            Send test message
+          </v-btn>
+          <v-spacer />
+          <v-btn outlined :disabled="channelDialog.saving" @click="channelDialog.open = false">Cancel</v-btn>
+          <v-btn depressed color="primary" :loading="channelDialog.saving" @click="saveChannel">
+            {{ channelDialog.mode === "add" ? "Add" : "Save" }}
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
 
     <!-- Per-kind addresses -->
     <v-dialog v-model="override.open" max-width="520">
@@ -314,13 +398,14 @@
     </v-dialog>
 
     <ConfirmDialog
-      v-model="disconnectOpen"
-      title="Disconnect Slack?"
-      text="Alerts stop going to Slack. Email alerts carry on as they are."
-      confirm-label="Disconnect"
-      icon="$unlink"
-      :loading="savingSlack"
-      @confirm="disconnect"
+      :value="!!removing"
+      :title="removing ? `Remove #${removing.name}?` : 'Remove channel?'"
+      :text="removeText"
+      confirm-label="Remove"
+      icon="$trash-2"
+      :loading="savingChannel"
+      @input="!$event && (removing = null)"
+      @confirm="removeChannel"
     />
   </div>
 </template>
@@ -334,12 +419,45 @@ import { apiError, formatDate } from "@/utils/knowledge";
 import {
   MAX_ALERT_EMAILS,
   SLACK_WEBHOOK_RE,
+  addSlackChannel,
   getNotifications,
+  removeSlackChannel,
   testSlack,
+  testSlackChannel,
   updateNotifications,
+  updateSlackChannel,
 } from "@/utils/notifications";
 
-const emptySlackForm = () => ({ webhookUrl: "", channel: "" });
+const OFF = "off";
+const BAD_URL = "That isn't a Slack webhook URL. It starts with https://hooks.slack.com/services/";
+
+const closedChannelDialog = () => ({
+  open: false,
+  mode: "add", // add | rename | replace
+  channel: null,
+  webhookUrl: "",
+  name: "",
+  urlError: "",
+  nameError: "",
+  testing: false,
+  testResult: null,
+  saving: false,
+  error: "",
+});
+
+// A failed test request (429, 404…) reads like a refused test
+function testFailure(err) {
+  const fallback =
+    err?.response?.status === 429
+      ? "Wait a few seconds before sending another test."
+      : "Couldn't send the test message. Try again.";
+  return { ok: false, error: apiError(err, fallback) };
+}
+
+function urlProblem(url) {
+  if (!url) return "Paste the webhook URL from Slack.";
+  return SLACK_WEBHOOK_RE.test(url) ? "" : BAD_URL;
+}
 
 export default {
   name: "AlertsPage",
@@ -356,33 +474,63 @@ export default {
     savingEmails: false,
     emailsError: "",
 
-    replacing: false,
-    slackForm: emptySlackForm(),
-    urlError: "",
-    slackError: "",
-    testing: false,
-    testResult: null,
-    savingSlack: false,
-    disconnectOpen: false,
+    channelDialog: closedChannelDialog(),
+    testingId: null,
+    testResults: {},
+    removing: null,
+    savingChannel: false,
+    removedNote: "",
 
     savingKind: {},
     override: { open: false, kind: null, emails: [], saving: false, error: "" },
   }),
 
   computed: {
-    slack() {
-      return this.settings?.slack || {};
+    channels() {
+      return this.settings?.slackChannels || [];
+    },
+    maxChannels() {
+      return this.settings?.maxSlackChannels || 5;
+    },
+    slackItems() {
+      return [
+        { text: "Off", value: OFF },
+        ...this.channels.map((c) => ({ text: `#${c.name}`, value: c.id })),
+      ];
     },
     emailsDirty() {
       const saved = this.settings?.emails || [];
       return saved.length !== this.emails.length || saved.some((e, i) => e !== this.emails[i]);
     },
     slackChip() {
-      if (this.slack.connected && this.slack.lastError)
-        return { label: "Slack: not delivering", color: "red lighten-5", text: "red darken-3" };
-      if (this.slack.connected)
-        return { label: "Slack connected", color: "green lighten-5", text: "green darken-3" };
+      const n = this.channels.length;
+      const failing = this.channels.filter((c) => c.lastError).length;
+      if (failing)
+        return {
+          label: failing === 1 ? "Slack: 1 channel not delivering" : `Slack: ${failing} channels not delivering`,
+          color: "red lighten-5",
+          text: "red darken-3",
+        };
+      if (n)
+        return {
+          label: n === 1 ? "Slack: 1 channel" : `Slack: ${n} channels`,
+          color: "green lighten-5",
+          text: "green darken-3",
+        };
       return { label: "Slack not connected", color: "grey lighten-3", text: "grey darken-2" };
+    },
+    channelDialogTitle() {
+      const { mode, channel } = this.channelDialog;
+      if (mode === "rename") return `Rename #${channel.name}`;
+      if (mode === "replace") return `Replace the webhook for #${channel.name}`;
+      return "Connect a Slack channel";
+    },
+    removeText() {
+      if (!this.removing) return "";
+      const kinds = this.kindsFor(this.removing.id);
+      if (!kinds.length || this.channels.length === 1)
+        return "Alerts stop going to this channel. Email alerts carry on as they are.";
+      return `${kinds.join(", ")} will stop going to Slack until you pick another channel. Email alerts carry on as they are.`;
     },
   },
 
@@ -411,6 +559,17 @@ export default {
       if (!keepEmails) this.emails = [...(settings.emails || [])];
     },
 
+    testText(r) {
+      return r.ok ? "Test message sent. Check your Slack channel." : r.error || "Slack didn't accept the test message.";
+    },
+
+    // Labels of the kinds whose Slack alerts go to this channel
+    kindsFor(id) {
+      return (this.settings?.kinds || [])
+        .filter((k) => k.slack && k.slackChannel === id)
+        .map((k) => k.label);
+    },
+
     // --- Default addresses ---
     resetEmails() {
       this.emails = [...(this.settings.emails || [])];
@@ -431,87 +590,112 @@ export default {
       }
     },
 
-    // --- Slack ---
-    startReplace() {
-      this.replacing = true;
-      this.slackForm = { webhookUrl: "", channel: this.slack.channel || "" };
-      this.testResult = null;
-      this.slackError = "";
-      this.urlError = "";
+    // --- Slack channels ---
+    openChannelDialog(mode, channel = null) {
+      this.channelDialog = {
+        ...closedChannelDialog(),
+        open: true,
+        mode,
+        channel,
+        name: mode === "rename" ? channel.name : "",
+      };
     },
 
-    cancelReplace() {
-      this.replacing = false;
-      this.slackForm = emptySlackForm();
-      this.testResult = null;
-      this.slackError = "";
-      this.urlError = "";
-    },
-
-    checkUrl() {
-      const url = this.slackForm.webhookUrl;
-      if (!url) this.urlError = "Paste the webhook URL from Slack.";
-      else if (!SLACK_WEBHOOK_RE.test(url))
-        this.urlError = "That isn't a Slack webhook URL. It starts with https://hooks.slack.com/services/";
-      return !this.urlError;
-    },
-
-    // withUrl: try the URL in the form; otherwise the saved webhook
-    async test(withUrl) {
-      if (withUrl && !this.checkUrl()) return;
-      this.testing = true;
-      this.testResult = null;
+    async testNewWebhook() {
+      const d = this.channelDialog;
+      d.urlError = urlProblem(d.webhookUrl);
+      if (d.urlError) return;
+      d.testing = true;
+      d.testResult = null;
       try {
-        this.testResult = await testSlack(withUrl ? this.slackForm.webhookUrl : undefined);
+        d.testResult = await testSlack(d.webhookUrl);
       } catch (err) {
-        const fallback =
-          err?.response?.status === 429
-            ? "Wait a few seconds before sending another test."
-            : "Couldn't send the test message. Try again.";
-        this.testResult = { ok: false, error: apiError(err, fallback) };
+        d.testResult = testFailure(err);
       } finally {
-        this.testing = false;
+        d.testing = false;
       }
     },
 
-    async connect() {
-      if (!this.checkUrl()) return;
-      this.savingSlack = true;
-      this.slackError = "";
+    async saveChannel() {
+      const d = this.channelDialog;
+      const name = d.name.replace(/^#/, "");
+      d.urlError = d.mode === "rename" ? "" : urlProblem(d.webhookUrl);
+      d.nameError = d.mode !== "replace" && !name ? "Enter the channel's name." : "";
+      if (d.urlError || d.nameError) return;
+      d.saving = true;
+      d.error = "";
       try {
-        const channel = this.slackForm.channel.replace(/^#/, "");
-        const body = { slack: { webhookUrl: this.slackForm.webhookUrl } };
-        if (channel) body.slack.channel = channel;
-        this.render(await updateNotifications(body), { keepEmails: true });
-        this.$toast.success(this.replacing ? "Slack webhook replaced" : "Slack connected");
-        this.replacing = false;
-        this.slackForm = emptySlackForm();
-        this.testResult = null;
+        let settings;
+        if (d.mode === "add") settings = await addSlackChannel({ webhookUrl: d.webhookUrl, name });
+        else if (d.mode === "rename") settings = await updateSlackChannel(d.channel.id, { name });
+        else settings = await updateSlackChannel(d.channel.id, { webhookUrl: d.webhookUrl });
+        this.render(settings, { keepEmails: true });
+        if (d.channel) this.$delete(this.testResults, d.channel.id);
+        const messages = {
+          add: `#${name} connected. Choose below which alerts go there.`,
+          rename: "Channel renamed",
+          replace: "Webhook replaced",
+        };
+        this.$toast.success(messages[d.mode]);
+        d.open = false;
       } catch (err) {
-        this.slackError = apiError(err, "Couldn't connect Slack.");
+        d.error = apiError(err, "Couldn't save the channel.");
       } finally {
-        this.savingSlack = false;
+        d.saving = false;
       }
     },
 
-    async disconnect() {
-      this.savingSlack = true;
+    async testChannel(ch) {
+      this.testingId = ch.id;
+      this.$delete(this.testResults, ch.id);
       try {
-        this.render(await updateNotifications({ slack: null }), { keepEmails: true });
-        this.testResult = null;
-        this.$toast.success("Slack disconnected");
+        this.$set(this.testResults, ch.id, await testSlackChannel(ch.id));
+        // The result is kept like an alert's: refresh lastSentAt / lastError
+        this.render(await getNotifications(), { keepEmails: true });
       } catch (err) {
-        this.$toast.error(apiError(err, "Couldn't disconnect Slack."));
+        if (!this.testResults[ch.id]) this.$set(this.testResults, ch.id, testFailure(err));
       } finally {
-        this.savingSlack = false;
-        this.disconnectOpen = false;
+        this.testingId = null;
+      }
+    },
+
+    async removeChannel() {
+      const ch = this.removing;
+      const before = this.kindsFor(ch.id);
+      this.savingChannel = true;
+      try {
+        const settings = await removeSlackChannel(ch.id);
+        this.render(settings, { keepEmails: true });
+        this.$delete(this.testResults, ch.id);
+        // While other channels remain, kinds that went to it come back switched off
+        const off = (settings.kinds || [])
+          .filter((k) => before.includes(k.label) && !k.slack)
+          .map((k) => k.label);
+        this.removedNote = off.length
+          ? `${off.join(" and ")} won't go to Slack until you pick another channel.`
+          : "";
+        this.$toast.success(`#${ch.name} removed`);
+        this.removing = null;
+      } catch (err) {
+        this.$toast.error(apiError(err, "Couldn't remove the channel."));
+      } finally {
+        this.savingChannel = false;
       }
     },
 
     // --- Per kind ---
+    slackValue(kind) {
+      return kind.slack && kind.slackChannel ? kind.slackChannel : OFF;
+    },
+
+    pickSlack(kind, value) {
+      if (value === OFF) this.saveKind(kind, { slack: false });
+      else this.saveKind(kind, { slack: true, slackChannel: value });
+    },
+
     async saveKind(kind, change) {
       this.$set(this.savingKind, kind.key, true);
-      const before = { email: kind.email, slack: kind.slack };
+      const before = { email: kind.email, slack: kind.slack, slackChannel: kind.slackChannel };
       Object.assign(kind, change);
       try {
         this.render(await updateNotifications({ kinds: { [kind.key]: change } }), { keepEmails: true });
@@ -559,9 +743,18 @@ export default {
   word-break: break-all;
 }
 
+.channel-info {
+  min-width: 0;
+  max-width: 520px;
+}
+
 .recipients {
   max-width: 260px;
   word-break: break-word;
+}
+
+.slack-cell {
+  min-width: 170px;
 }
 
 .kinds-table td {
