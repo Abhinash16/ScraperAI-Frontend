@@ -19,14 +19,7 @@
     </div>
 
     <!-- Loading: the page's shape, not a lone spinner -->
-    <div v-if="loading" aria-busy="true" aria-label="Loading">
-      <v-card outlined class="pa-4 mb-4">
-        <v-skeleton-loader type="list-item-avatar-two-line" />
-      </v-card>
-      <v-card outlined class="pa-4">
-        <v-skeleton-loader type="heading, list-item-two-line, list-item-two-line, actions" />
-      </v-card>
-    </div>
+    <SkeletonView v-if="loading" variant="form" :rows="3" />
 
     <!-- COULDN'T LOAD -->
     <v-card v-else-if="loadError" outlined rounded="lg" class="pa-5 mb-4">
@@ -361,6 +354,7 @@ import {
   timeAgo,
   updateEmailChannel,
 } from "@/utils/emailChannel";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const clean = (list) => (list || []).map((v) => String(v).trim()).filter(Boolean);
@@ -394,7 +388,7 @@ function toBody(form) {
 export default {
   name: "EmailChannelPage",
 
-  components: { ThingsToKnow },
+  components: { SkeletonView, ThingsToKnow },
 
   data: () => ({
     settings: null,

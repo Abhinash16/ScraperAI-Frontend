@@ -67,7 +67,7 @@
         </div>
         <v-divider />
 
-        <v-skeleton-loader v-if="loading && !loaded" type="table-row@3" class="pa-4" />
+        <SkeletonView v-if="loading && !loaded" variant="table" :rows="3" :cols="4" :head="false" :card="false" />
 
         <div v-else-if="!keys.length" class="d-flex flex-column align-center text-center px-6 py-12">
           <v-avatar color="grey lighten-4" size="64" class="mb-4">
@@ -240,6 +240,7 @@ import ApiKeysExplainer from "@/components/team/ApiKeysExplainer.vue";
 import MaskedKey from "@/components/ui/MaskedKey.vue";
 import { apiError } from "@/utils/team";
 import { API_KEYS_ENDPOINT, MAX_ACTIVE_KEYS, OPEN_KEY_HINT } from "@/utils/apiKeys";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 const WIDGET_ROUTE = { path: "/dashboard/integration", query: { section: "widget" } };
 
@@ -258,7 +259,7 @@ const HEADERS = [
 export default {
   name: "ApiKeysTab",
 
-  components: { ApiKeyDialog, SecretKeyDialog, ConfirmDialog, ApiKeyModeChip, ApiKeysExplainer, MaskedKey },
+  components: { SkeletonView, ApiKeyDialog, SecretKeyDialog, ConfirmDialog, ApiKeyModeChip, ApiKeysExplainer, MaskedKey },
 
   data() {
     return {

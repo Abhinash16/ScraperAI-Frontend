@@ -177,9 +177,7 @@
 
           <!-- ================= API CONFIG ================= -->
           <div v-if="section === 'api-config'">
-            <v-card v-if="!userLoaded" outlined rounded="lg" class="pa-4">
-              <v-skeleton-loader type="list-item-two-line, list-item-two-line" />
-            </v-card>
+            <SkeletonView v-if="!userLoaded" variant="form" :rows="3" />
 
             <v-alert v-else-if="!canManageSettings" type="warning" text rounded="lg" class="text-body-2">
               You need the <code>settings:manage</code> permission to configure APIs.
@@ -476,6 +474,7 @@ import SectionList from "@/components/ui/SectionList.vue";
 import SecretNotice from "@/components/SecretNotice.vue";
 import { rowsFromHeaders, headersFromRows } from "@/utils/apiHeaders";
 import chatgptIcon from "@/assets/images/chatgpt-icon.png";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 // The backend always answers with this model; per-client model and system
 // prompt settings aren't supported yet.
@@ -523,6 +522,7 @@ const API_CONFIG_TABS = [
 
 export default {
   components: {
+    SkeletonView,
     PageHeader,
     SectionList,
     CustomerApiSettings,

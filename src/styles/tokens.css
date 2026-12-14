@@ -110,6 +110,10 @@
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
   --duration: 160ms;
 
+  /* ---- Loading skeletons ---- */
+  --sk-base: #eef1f6;
+  --sk-shine: #f8f9fc;
+
   /* ---- Layout ---- */
   --rail-width: 76px;
   /* Thin gap between the rail card and the main card */
@@ -162,4 +166,7 @@
   --shadow-1: 0 1px 3px rgba(0, 0, 0, 0.5);
   --shadow-3: 0 4px 12px rgba(0, 0, 0, 0.5);
   --shadow-pop: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 24px 72px rgba(0, 0, 0, 0.5);
+
+  --sk-base: #181b21;
+  --sk-shine: #23272f;
 }

@@ -16,18 +16,7 @@
     </div>
 
     <!-- LOADING -->
-    <template v-if="loading && !report">
-      <v-card outlined rounded="lg" class="pa-4 mb-4">
-        <v-skeleton-loader type="list-item-avatar-three-line" />
-      </v-card>
-      <v-row dense>
-        <v-col v-for="n in 3" :key="n" cols="12" md="4">
-          <v-card outlined rounded="lg" class="pa-3">
-            <v-skeleton-loader type="list-item-avatar-two-line" />
-          </v-card>
-        </v-col>
-      </v-row>
-    </template>
+    <SkeletonView v-if="loading && !report" variant="stats" :cols="3" />
 
     <!-- ERROR -->
     <v-card
@@ -190,6 +179,7 @@
 
 <script>
 import apiClient from "@/service/axios";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 // Where to go to add more knowledge
 const TIPS = [
@@ -214,6 +204,7 @@ const TIPS = [
 ];
 
 export default {
+  components: { SkeletonView },
   data() {
     return {
       TIPS,

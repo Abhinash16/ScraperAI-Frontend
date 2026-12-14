@@ -129,7 +129,8 @@
             <v-icon size="22" :color="t.tone">{{ t.icon }}</v-icon>
           </v-avatar>
           <div>
-            <div class="text-h5 font-weight-bold grey--text text--darken-4">
+            <span v-if="loading" class="sk" style="width: 64px; height: 28px" />
+            <div v-else class="text-h5 font-weight-bold grey--text text--darken-4">
               {{ t.value }}
             </div>
             <div class="text-caption grey--text text--darken-1">
@@ -167,7 +168,8 @@
               :options="lineOptions"
               :series="lineSeries"
             />
-            <v-skeleton-loader v-else type="image" />
+            <SkeletonView v-else-if="loading" variant="chart" :card="false" :height="320" />
+            <div v-else class="chart-empty">No data for this period</div>
           </div>
         </v-card>
       </v-col>
@@ -197,7 +199,8 @@
               :options="pieOptions"
               :series="pieSeries"
             />
-            <v-skeleton-loader v-else type="image" />
+            <SkeletonView v-else-if="loading" variant="donut" :card="false" :height="320" />
+            <div v-else class="chart-empty">No data for this period</div>
           </div>
         </v-card>
       </v-col>
@@ -226,7 +229,8 @@
           :options="msgOptions"
           :series="msgSeries"
         />
-        <v-skeleton-loader v-else type="image" />
+        <SkeletonView v-else-if="loading" variant="chart" :card="false" :height="320" />
+        <div v-else class="chart-empty">No data for this period</div>
       </div>
     </v-card>
   </div>
@@ -236,11 +240,12 @@
 import ThingsToKnow from "@/components/ThingsToKnow.vue";
 import apiClient from "@/service/axios";
 import VueApexCharts from "vue-apexcharts";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 const CHANNEL_NAMES = { whatsapp: "WhatsApp", webchat: "Website" };
 
 export default {
-  components: { ThingsToKnow, apexchart: VueApexCharts },
+  components: { SkeletonView, ThingsToKnow, apexchart: VueApexCharts },
 
   data() {
     return {
@@ -534,6 +539,15 @@ export default {
 </script>
 
 <style scoped>
+.chart-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 320px;
+  color: var(--text-3);
+  font-size: 14px;
+}
+
 /* Selected range: cobalt tint, like other selected states */
 .v-btn.range-on {
   background-color: var(--accent-soft) !important;

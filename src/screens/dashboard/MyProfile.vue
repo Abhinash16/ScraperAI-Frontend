@@ -6,7 +6,7 @@
         <span class="white--text text-subtitle-1">{{ initials }}</span>
       </v-avatar>
       <div class="flex-grow-1 overflow-hidden mr-4">
-        <v-skeleton-loader v-if="loading && !account" type="heading" width="240" />
+        <span v-if="loading && !account" class="sk" style="width: 240px; height: 28px" />
         <template v-else>
           <h1 class="page-title text-truncate">
             {{ user.name || "Your profile" }}
@@ -51,9 +51,7 @@
             </div>
           </v-alert>
 
-          <v-card v-else-if="!account" outlined rounded="lg" class="pa-4">
-            <v-skeleton-loader type="list-item-two-line, list-item-two-line, list-item-two-line" />
-          </v-card>
+          <SkeletonView v-else-if="!account" variant="form" :rows="3" />
 
           <!-- ================= YOUR ACCOUNT ================= -->
           <v-card v-else-if="section === 'account'" outlined rounded="lg">
@@ -267,6 +265,7 @@ import apiClient, { setAuthToken } from "@/service/axios";
 import ResetPasswordDialog from "@/components/ResetPasswordDialog.vue";
 import IpAllowlist from "@/components/profile/IpAllowlist.vue";
 import SectionList from "@/components/ui/SectionList.vue";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 const SECTIONS = [
   { id: "account", name: "Your account", icon: "$user" },
@@ -287,7 +286,7 @@ const COMPANY_FIELDS = [
 ];
 
 export default {
-  components: { ResetPasswordDialog, IpAllowlist, SectionList },
+  components: { SkeletonView, ResetPasswordDialog, IpAllowlist, SectionList },
 
   data() {
     return {

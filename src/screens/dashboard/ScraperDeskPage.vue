@@ -19,14 +19,7 @@
     </div>
 
     <!-- Loading: the page's shape, not a lone spinner -->
-    <div v-if="loading" aria-busy="true" aria-label="Loading">
-      <v-card outlined class="pa-4 mb-4">
-        <v-skeleton-loader type="list-item-avatar-two-line" />
-      </v-card>
-      <v-card outlined class="pa-4">
-        <v-skeleton-loader type="heading, list-item-two-line, list-item-two-line, actions" />
-      </v-card>
-    </div>
+    <SkeletonView v-if="loading" variant="form" :rows="3" />
 
     <!-- NOT AVAILABLE / COULDN'T LOAD: still say what scraperDesk is -->
     <template v-else-if="loadError">
@@ -336,6 +329,7 @@ import {
   getDeskSettings,
   updateDeskSettings,
 } from "@/utils/scraperDesk";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 // What scraperDesk is, for accounts that haven't connected it
 const DeskIntro = {
@@ -385,7 +379,7 @@ function toBody(form) {
 export default {
   name: "ScraperDeskPage",
 
-  components: { ThingsToKnow, SecretNotice, ConfirmDialog, DeskIntro },
+  components: { SkeletonView, ThingsToKnow, SecretNotice, ConfirmDialog, DeskIntro },
 
   data: () => ({
     DESK_URL,

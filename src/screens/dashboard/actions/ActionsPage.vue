@@ -38,11 +38,7 @@
     </div>
 
     <!-- Loading: the list's shape, not a lone spinner -->
-    <div v-if="loading" aria-busy="true" aria-label="Loading">
-      <v-card v-for="n in 3" :key="n" outlined class="pa-4 mb-3">
-        <v-skeleton-loader type="list-item-avatar-two-line" />
-      </v-card>
-    </div>
+    <SkeletonView v-if="loading" variant="table" :rows="4" :cols="4" />
 
     <v-alert v-else-if="error" type="error" text rounded="lg">{{ error }}</v-alert>
 
@@ -194,11 +190,12 @@ import {
   runStatusFor,
   updateAction,
 } from "@/utils/actions";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 export default {
   name: "ActionsPage",
 
-  components: { ThingsToKnow },
+  components: { SkeletonView, ThingsToKnow },
 
   data: () => ({
     PRESETS,

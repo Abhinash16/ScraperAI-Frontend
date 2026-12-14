@@ -28,7 +28,7 @@
 
     <!-- ================= RESTORING ================= -->
     <v-card v-if="restoring" outlined rounded="lg" class="pa-4">
-      <v-skeleton-loader type="list-item-avatar, image" />
+      <SkeletonView variant="chat" :rows="5" />
     </v-card>
 
     <!-- ================= START ================= -->
@@ -701,6 +701,7 @@ import {
   getStoredSessionId,
   storeSessionId,
 } from "@/service/sandboxChat";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 const SOURCES = {
   greeting: { label: "Greeting", color: "blue-grey" },
@@ -753,7 +754,7 @@ const TIPS = [
 export default {
   name: "TryChat",
 
-  components: { ThingsToKnow, AnswerTrace, ChatText },
+  components: { SkeletonView, ThingsToKnow, AnswerTrace, ChatText },
 
   data() {
     return {

@@ -194,7 +194,11 @@
           <!-- PAGE -->
           <div class="app-content">
             <div class="app-page">
-              <slot />
+              <!-- The next page's code is still downloading -->
+              <SkeletonView v-if="pageLoading" variant="page" />
+              <div v-show="!pageLoading">
+                <slot />
+              </div>
             </div>
           </div>
         </div>
@@ -266,6 +270,7 @@ import AppLogo from "@/components/AppLogo.vue";
 import GlobalSearch from "@/components/layout/GlobalSearch.vue";
 import HelpPanel from "@/components/layout/HelpPanel.vue";
 import SideNav from "@/components/layout/SideNav.vue";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 import AccountMenu from "@/components/layout/AccountMenu.vue";
 import NotificationsMenu from "@/components/layout/NotificationsMenu.vue";
 import AssistantPanel from "@/components/assistant/AssistantPanel.vue";
@@ -312,10 +317,13 @@ export default {
     HelpPanel,
     NotificationsMenu,
     SideNav,
+    SkeletonView,
   },
 
   data: () => ({
     drawer: false,
+    // A page skeleton while a slow navigation resolves (lazy page code)
+    pageLoading: false,
     helpOpen: false,
     // Help topics already opened in this browser (hides the "new" dot)
     seenHelp: readSeen(),
@@ -503,6 +511,31 @@ export default {
 
   created() {
     this.loadUser();
+
+    // Page skeleton, only when a navigation takes a moment (quick ones never
+    // show it). Leave guards that cancel run before beforeEach, so a
+    // cancelled leave never starts the timer.
+    let timer = null;
+    const done = () => {
+      clearTimeout(timer);
+      this.pageLoading = false;
+    };
+    this.stopRouteHooks = [
+      this.$router.beforeEach((to, from, next) => {
+        clearTimeout(timer);
+        if (to.path !== from.path) timer = setTimeout(() => (this.pageLoading = true), 150);
+        next();
+      }),
+      this.$router.afterEach(done),
+      done,
+    ];
+    // A page's code failed to load
+    this.$router.onError(() => this.stopRouteHooks && done());
+  },
+
+  beforeDestroy() {
+    this.stopRouteHooks.forEach((stop) => stop());
+    this.stopRouteHooks = null;
   },
 
   methods: {

@@ -4,9 +4,14 @@
       <v-icon small class="mr-1">$arrow-left</v-icon> Quality
     </v-btn>
 
-    <v-card v-if="!run" outlined rounded="lg" class="pa-6">
-      <v-progress-linear v-if="!loadError" indeterminate color="primary" />
-      <v-alert v-else type="error" outlined rounded="lg" class="mb-0">
+    <template v-if="!run && !loadError">
+      <span class="sk mb-6" style="width: 180px; height: 28px" />
+      <SkeletonView variant="stats" :cols="4" :chart="false" />
+      <SkeletonView variant="stack" :rows="4" :avatar="false" />
+    </template>
+
+    <v-card v-else-if="!run" outlined rounded="lg" class="pa-6">
+      <v-alert type="error" outlined rounded="lg" class="mb-0">
         {{ loadError }}
         <v-btn small text color="error" class="ml-2" @click="load">Retry</v-btn>
       </v-alert>
@@ -243,6 +248,7 @@ import {
   passRateColor,
   scoreColor,
 } from "@/utils/quality";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 const escapeHtml = (text) =>
   String(text || "").replace(
@@ -253,7 +259,7 @@ const escapeHtml = (text) =>
 export default {
   name: "QualityRun",
 
-  components: { CaseDialog, ItemEditorDrawer },
+  components: { SkeletonView, CaseDialog, ItemEditorDrawer },
 
   data: () => ({
     SCORE_KEYS,

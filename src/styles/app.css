@@ -799,8 +799,87 @@ html {
 .v-application .v-alert.v-sheet--outlined {
   border-width: 1px !important;
 }
-.theme--light.v-skeleton-loader .v-skeleton-loader__bone::after {
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+
+/* Loading skeletons (components/ui/SkeletonView.vue). One light sweep runs
+   across the whole screen at once (the gradient is fixed to the viewport),
+   so every bone shimmers in step instead of each on its own beat. */
+.sk {
+  display: block;
+  flex-shrink: 0;
+  max-width: 100%;
+  border-radius: 8px;
+  background-color: var(--sk-base);
+  background-image: linear-gradient(
+    100deg,
+    var(--sk-base) 0%,
+    var(--sk-base) 40%,
+    var(--sk-shine) 50%,
+    var(--sk-base) 60%,
+    var(--sk-base) 100%
+  );
+  background-size: 200vw 100%;
+  background-attachment: fixed;
+  animation: sk-sweep 1.6s linear infinite;
+}
+.sk--circle {
+  border-radius: 50%;
+}
+.sk--pill {
+  border-radius: var(--radius-pill);
+}
+@keyframes sk-sweep {
+  from {
+    background-position: 100vw 0;
+  }
+  to {
+    background-position: -100vw 0;
+  }
+}
+/* Fade in after a beat, so a fast load never flashes a skeleton */
+.sk-fade {
+  animation: sk-in 260ms var(--ease) 120ms both;
+}
+@keyframes sk-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk {
+    animation: none;
+    background-image: none;
+  }
+  .sk-fade {
+    animation: none;
+  }
+}
+
+/* Vuetify's own skeletons (where still used) match the bones above */
+.v-application .v-skeleton-loader {
+  border-radius: 8px;
+}
+.v-application .v-skeleton-loader__bone.v-skeleton-loader__text,
+.v-application .v-skeleton-loader__heading,
+.v-application .v-skeleton-loader__avatar,
+.v-application .v-skeleton-loader__image,
+.v-application .v-skeleton-loader__button,
+.v-application .v-skeleton-loader__chip {
+  background: var(--sk-base) !important;
+}
+.v-application .v-skeleton-loader__text {
+  border-radius: 6px;
+}
+.v-application .v-skeleton-loader__heading {
+  border-radius: 8px;
+}
+.v-application .v-skeleton-loader__image {
+  border-radius: var(--radius);
+}
+.v-application .v-skeleton-loader .v-skeleton-loader__bone::after {
+  background: linear-gradient(90deg, transparent, var(--sk-shine), transparent) !important;
 }
 
 /* ---------- Toasts (vue-toastification): small, neutral, bottom-right ---------- */

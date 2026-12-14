@@ -237,15 +237,7 @@
         item-key="_id"
       >
         <template #loading>
-          <v-card
-            v-for="n in 3"
-            :key="n"
-            outlined
-            rounded="lg"
-            class="pa-2 mb-3"
-          >
-            <v-skeleton-loader type="list-item-avatar-two-line" />
-          </v-card>
+          <SkeletonView variant="stack" :rows="3" />
         </template>
 
         <template #no-data>
@@ -447,15 +439,7 @@
         item-key="_id"
       >
         <template #loading>
-          <v-card
-            v-for="n in 4"
-            :key="n"
-            outlined
-            rounded="lg"
-            class="pa-2 mb-3"
-          >
-            <v-skeleton-loader type="list-item-two-line" />
-          </v-card>
+          <SkeletonView variant="stack" :rows="4" :avatar="false" />
         </template>
 
         <template #no-data>
@@ -814,6 +798,7 @@ import {
   isRunActive,
   passRateColor,
 } from "@/utils/quality";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 const POLL_MS = 5000;
 
@@ -838,7 +823,7 @@ const KNOWLEDGE_OPTIONS = [
 export default {
   name: "QualityPage",
 
-  components: { CaseDialog, ItemEditorDrawer, ThingsToKnow },
+  components: { SkeletonView, CaseDialog, ItemEditorDrawer, ThingsToKnow },
 
   data() {
     return {

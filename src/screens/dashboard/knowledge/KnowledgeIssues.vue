@@ -104,9 +104,7 @@
       item-key="_id"
     >
       <template #loading>
-        <v-card v-for="n in 4" :key="n" outlined rounded="lg" class="pa-2 mb-3">
-          <v-skeleton-loader type="list-item-avatar-three-line" />
-        </v-card>
+        <SkeletonView variant="stack" :rows="4" />
       </template>
 
       <template #no-data>
@@ -273,6 +271,7 @@ import {
   loadIssueSummary,
   loadMyPermissions,
 } from "@/utils/knowledge";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 const STATUS_FILTERS = [
   { value: "open", label: "Open" },
@@ -300,7 +299,7 @@ const TYPE_ITEMS = Object.entries(ISSUE_TYPES).map(([value, text]) => ({
 export default {
   name: "KnowledgeIssues",
 
-  components: { IssueDetailDialog, ItemEditorDrawer, ThingsToKnow },
+  components: { SkeletonView, IssueDetailDialog, ItemEditorDrawer, ThingsToKnow },
 
   data() {
     return {

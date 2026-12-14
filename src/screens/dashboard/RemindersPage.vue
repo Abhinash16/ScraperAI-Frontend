@@ -67,9 +67,7 @@
         disable-sort
       >
         <template #loading>
-          <div class="pa-4">
-            <v-skeleton-loader v-for="n in 4" :key="n" type="list-item-three-line" />
-          </div>
+          <SkeletonView variant="list" :rows="5" :avatar="false" :card="false" />
         </template>
 
         <template #no-data>
@@ -176,6 +174,7 @@ import {
   reasonLabel,
   reminderStatus,
 } from "@/utils/reminders";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 const DAY_CHOICES = [
   { value: 1, text: "Last 24 hours" },
@@ -202,7 +201,7 @@ const fromQuery = (q) => ({
 export default {
   name: "RemindersPage",
 
-  components: { ThingsToKnow, PageHeader, EmptyState },
+  components: { SkeletonView, ThingsToKnow, PageHeader, EmptyState },
 
   data() {
     return {

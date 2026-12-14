@@ -24,12 +24,8 @@
     </v-alert>
 
     <template v-else-if="!source">
-      <v-card outlined rounded="lg" class="pa-4 mb-4">
-        <v-skeleton-loader type="list-item-avatar-two-line" />
-      </v-card>
-      <v-card outlined rounded="lg" class="pa-4">
-        <v-skeleton-loader type="table-heading, table-tbody" />
-      </v-card>
+      <SkeletonView variant="tiles" :rows="1" class="mb-4" />
+      <SkeletonView variant="table" :rows="8" :cols="4" />
     </template>
 
     <template v-else>
@@ -731,6 +727,7 @@ import {
   validityOf,
   workState,
 } from "@/utils/knowledge";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 const POLL_MS = 3000;
 
@@ -761,6 +758,7 @@ export default {
   name: "KnowledgeSource",
 
   components: {
+    SkeletonView,
     FaqDialog,
     FaqExtractPanel,
     FaqImportDialog,

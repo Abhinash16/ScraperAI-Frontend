@@ -78,6 +78,9 @@
         no-data-text="Nothing yet. Runs appear here when the bot starts an action, or when you create a real link from Try it."
         class="runs-table"
       >
+        <template #loading>
+          <SkeletonView variant="table" :rows="6" :cols="6" :head="false" :card="false" />
+        </template>
         <template #[`item.createdAt`]="{ item }">
           <span class="text-no-wrap">{{ formatDate(item.createdAt) }}</span>
         </template>
@@ -236,6 +239,7 @@ import {
   runIsRequest,
   runStatusFor,
 } from "@/utils/actions";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 const fromQuery = (q) => ({
   status: q.status ? String(q.status).split(",") : [],
@@ -246,7 +250,7 @@ const fromQuery = (q) => ({
 export default {
   name: "ActionRuns",
 
-  components: { ActionSteps, ThingsToKnow },
+  components: { SkeletonView, ActionSteps, ThingsToKnow },
 
   data() {
     return {

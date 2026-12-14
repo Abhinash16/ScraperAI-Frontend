@@ -63,13 +63,7 @@
 
         <v-sheet ref="chatScroll" class="inbox__list" color="transparent">
           <!-- Loading -->
-          <div v-if="loading" class="px-2 py-1">
-            <v-skeleton-loader
-              v-for="n in 7"
-              :key="n"
-              type="list-item-avatar-two-line"
-            />
-          </div>
+          <SkeletonView v-if="loading" variant="list" :rows="8" :card="false" />
 
           <!-- Empty -->
           <EmptyState
@@ -160,9 +154,7 @@
           </div>
 
           <!-- Paging -->
-          <div v-if="loadingMore" class="d-flex justify-center py-3">
-            <v-progress-circular indeterminate size="20" width="2" color="primary" />
-          </div>
+          <SkeletonView v-if="loadingMore" variant="list" :rows="2" :card="false" />
           <div
             v-else-if="!loading && !hasMore && chats.length"
             class="text-center muted py-4"
@@ -237,9 +229,11 @@ import EmptyState from "@/components/ui/EmptyState.vue";
 import apiClient from "@/service/axios";
 import ChatView from "../../screens/dashboard/ChatView.vue";
 import { verifiedIdentity } from "@/utils/identity";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 export default {
   components: {
+    SkeletonView,
     ThingsToKnow,
     ChatView,
     PageHeader,
