@@ -31,6 +31,9 @@
         <div class="flex-grow-1">
           <div class="text-body-2 font-weight-bold grey--text text--darken-4">
             <template v-if="live">Your WhatsApp bot is live</template>
+            <template v-else-if="onMeta && info.connected && !info.autoWhatsappEnabled">
+              Connected to Meta, but automatic replies are off
+            </template>
             <template v-else-if="onMeta && info.connected">
               Connected to Meta: send a test message to check it
             </template>
@@ -297,6 +300,32 @@
               </div>
             </v-form>
             <SecretNotice class="mt-4" />
+
+            <v-sheet outlined rounded="lg" class="d-flex align-center px-4 py-3 mt-4">
+              <v-icon size="18" :color="info.autoWhatsappEnabled ? 'success' : 'grey'" class="mr-3">
+                $bot
+              </v-icon>
+              <div class="flex-grow-1 mr-4">
+                <div class="text-body-2 font-weight-bold grey--text text--darken-4">Automatic replies</div>
+                <div class="text-caption grey--text text--darken-1">
+                  <template v-if="!(onMeta && info.connected)">Save your Meta settings first.</template>
+                  <template v-else-if="info.autoWhatsappEnabled">The bot answers WhatsApp messages.</template>
+                  <template v-else>
+                    The bot doesn't answer WhatsApp messages. They still show in the Inbox.
+                  </template>
+                </div>
+              </div>
+              <v-switch
+                :input-value="info.autoWhatsappEnabled"
+                color="success"
+                inset
+                hide-details
+                class="mt-0 pt-0"
+                :disabled="!(onMeta && info.connected) || savingMeta"
+                :loading="toggling"
+                @change="toggleAutoReply"
+              />
+            </v-sheet>
           </div>
         </v-card>
       </template>
@@ -785,7 +814,7 @@ export default {
     },
     live() {
       if (!this.info) return false;
-      if (this.onMeta) return !!this.info.connected && this.metaReceived;
+      if (this.onMeta) return !!this.info.connected && this.info.autoWhatsappEnabled && this.metaReceived;
       return this.info.tellephantConfigured && this.info.autoWhatsappEnabled && this.receivedViaKey;
     },
     quality() {
