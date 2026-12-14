@@ -22,13 +22,7 @@
       </div>
     </v-alert>
 
-    <v-row v-else-if="loading && !roles.length" dense>
-      <v-col v-for="i in 3" :key="i" cols="12" sm="6" lg="4">
-        <v-card outlined rounded="lg" class="pa-3">
-          <v-skeleton-loader type="list-item-avatar-two-line, list-item" />
-        </v-card>
-      </v-col>
-    </v-row>
+    <SkeletonView v-else-if="loading && !roles.length" variant="cards" :rows="3" />
 
     <v-row v-else dense>
       <v-col v-for="role in sortedRoles" :key="role._id" cols="12" sm="6" lg="4">
@@ -164,11 +158,12 @@ import apiClient from "@/service/axios";
 import RoleEditorDialog from "@/components/team/RoleEditorDialog.vue";
 import ConfirmDialog from "@/components/team/ConfirmDialog.vue";
 import { FULL_ACCESS, apiError, isOwnerRole, permissionSummary, roleColor } from "@/utils/team";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 export default {
   name: "RolesTab",
 
-  components: { RoleEditorDialog, ConfirmDialog },
+  components: { SkeletonView, RoleEditorDialog, ConfirmDialog },
 
   props: {
     me: { type: Object, required: true },

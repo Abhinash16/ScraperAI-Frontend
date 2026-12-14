@@ -117,18 +117,7 @@
 
     <div v-show="view === 'replies'">
       <!-- Loading -->
-      <template v-if="statsLoading && !stats">
-        <v-row dense class="mb-3">
-          <v-col v-for="n in 5" :key="n" cols="6" sm="4" md>
-            <v-card outlined rounded="lg" class="pa-3">
-              <v-skeleton-loader type="list-item-avatar-two-line" />
-            </v-card>
-          </v-col>
-        </v-row>
-        <v-card outlined rounded="lg" class="pa-4">
-          <v-skeleton-loader type="image" />
-        </v-card>
-      </template>
+      <SkeletonView v-if="statsLoading && !stats" variant="stats" :cols="5" />
 
       <v-alert
         v-else-if="statsError"
@@ -288,11 +277,7 @@
         </div>
         <v-divider />
 
-        <div v-if="problemsLoading" class="pa-4">
-          <v-skeleton-loader
-            type="list-item-avatar-two-line, list-item-avatar-two-line, list-item-avatar-two-line"
-          />
-        </div>
+        <SkeletonView v-if="problemsLoading" variant="list" :rows="4" :card="false" />
         <v-alert
           v-else-if="problemsError"
           type="error"
@@ -457,6 +442,7 @@ import {
   formatDuration,
   productLookupLabel,
 } from "@/utils/traces";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 const RANGES = [1, 7, 30];
 const PAGE_SIZE = 20;
@@ -468,6 +454,7 @@ export default {
   name: "BotHealth",
 
   components: {
+    SkeletonView,
     apexchart: VueApexCharts,
     ThingsToKnow,
     TraceDetails,

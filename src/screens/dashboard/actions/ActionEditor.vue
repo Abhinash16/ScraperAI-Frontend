@@ -36,14 +36,7 @@
     </div>
 
     <!-- Loading: the page's shape, not a lone spinner -->
-    <div v-if="loading" aria-busy="true" aria-label="Loading">
-      <v-card outlined class="pa-4 mb-4">
-        <v-skeleton-loader type="list-item-avatar-two-line" />
-      </v-card>
-      <v-card outlined class="pa-4">
-        <v-skeleton-loader type="heading, list-item-two-line, list-item-two-line, actions" />
-      </v-card>
-    </div>
+    <SkeletonView v-if="loading" variant="form" :rows="3" />
 
     <v-alert v-else-if="loadError" type="error" text rounded="lg">{{ loadError }}</v-alert>
 
@@ -784,6 +777,7 @@ import {
   templatePlaceholders,
   updateAction,
 } from "@/utils/actions";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 const slugify = (s) =>
   s
@@ -796,7 +790,7 @@ const slugify = (s) =>
 export default {
   name: "ActionEditor",
 
-  components: { ActionStepEditor, ActionTestPanel, AllowListInput, ConfirmDialog, SectionTitle, ThingsToKnow },
+  components: { SkeletonView, ActionStepEditor, ActionTestPanel, AllowListInput, ConfirmDialog, SectionTitle, ThingsToKnow },
 
   data: () => ({
     // Template sections (shown as text, so the braces aren't parsed by Vue)

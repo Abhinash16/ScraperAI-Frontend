@@ -19,9 +19,7 @@
           </v-btn>
         </div>
       </v-alert>
-      <v-card v-else outlined rounded="lg" class="pa-4">
-        <v-skeleton-loader type="list-item-avatar-two-line, list-item-avatar-two-line, list-item-avatar-two-line" />
-      </v-card>
+      <SkeletonView v-else variant="list" :rows="5" />
     </template>
 
     <template v-else>
@@ -48,6 +46,7 @@ import MembersTab from "@/components/team/MembersTab.vue";
 import RolesTab from "@/components/team/RolesTab.vue";
 import ApiKeysTab from "@/components/team/ApiKeysTab.vue";
 import { apiError, FULL_ACCESS } from "@/utils/team";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 const HEADINGS = {
   members: { title: "Members", text: "Invite people, give each one a role, and remove access when someone leaves." },
@@ -61,7 +60,7 @@ const HEADINGS = {
 export default {
   name: "TeamManagement",
 
-  components: { ThingsToKnow, MembersTab, RolesTab, ApiKeysTab },
+  components: { SkeletonView, ThingsToKnow, MembersTab, RolesTab, ApiKeysTab },
 
   data() {
     return { me: null, meError: "" };

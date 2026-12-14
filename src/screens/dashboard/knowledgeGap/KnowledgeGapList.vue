@@ -79,9 +79,7 @@
       item-key="_id"
     >
       <template #loading>
-        <v-card outlined rounded="lg" class="pa-2 mb-3">
-          <v-skeleton-loader v-for="n in 4" :key="n" type="list-item-two-line" />
-        </v-card>
+        <SkeletonView variant="list" :rows="6" :avatar="false" class="mb-3" />
       </template>
 
       <template #no-data>
@@ -200,6 +198,7 @@ import ConfirmDialog from "@/components/team/ConfirmDialog.vue";
 import PageHeader from "@/components/ui/PageHeader.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import apiClient from "@/service/axios";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 // "" asks the server for every status (the param is left out)
 const STATUS_FILTERS = [
@@ -220,7 +219,7 @@ const STATUS_TONE = {
 };
 
 export default {
-  components: { ThingsToKnow, ConfirmDialog, PageHeader, EmptyState },
+  components: { SkeletonView, ThingsToKnow, ConfirmDialog, PageHeader, EmptyState },
 
   name: "KnowledgeGapList",
 

@@ -29,14 +29,7 @@
       </div>
     </v-alert>
 
-    <template v-else-if="!loaded">
-      <v-card outlined rounded="lg" class="pa-4 mb-4">
-        <v-skeleton-loader type="list-item-two-line" />
-      </v-card>
-      <v-card outlined rounded="lg" class="pa-4">
-        <v-skeleton-loader type="heading, list-item-two-line, list-item-two-line, list-item-two-line" />
-      </v-card>
-    </template>
+    <SkeletonView v-else-if="!loaded" variant="form" :rows="4" />
 
     <template v-else>
       <!-- ============ DRAFT BAR ============ -->
@@ -1224,9 +1217,7 @@
         </div>
         <v-divider />
 
-        <div v-if="historyLoading" class="pa-4">
-          <v-skeleton-loader type="list-item-two-line, list-item-two-line, list-item-two-line" />
-        </div>
+        <SkeletonView v-if="historyLoading" variant="list" :rows="4" :avatar="false" :card="false" />
         <v-alert v-else-if="historyError" type="error" text rounded="lg" class="ma-5 text-body-2">
           <div class="d-flex align-center flex-wrap">
             <span class="mr-4">{{ historyError }}</span>
@@ -1351,6 +1342,7 @@ import SectionList from "@/components/ui/SectionList.vue";
 import { FOLLOW_UP_DEFAULTS, URGENCY_DEFAULTS } from "@/utils/leads";
 import ReplyModelCard from "@/components/bot/ReplyModelCard.vue";
 import RemindersCard from "@/components/bot/RemindersCard.vue";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 const ENDPOINT = "/clients/bot-profile";
 
@@ -1774,7 +1766,7 @@ function supportedTimezones() {
 export default {
   name: "BotProfile",
 
-  components: { RemindersCard, ReplyModelCard, ThingsToKnow, SectionList },
+  components: { SkeletonView, RemindersCard, ReplyModelCard, ThingsToKnow, SectionList },
 
   data() {
     return {

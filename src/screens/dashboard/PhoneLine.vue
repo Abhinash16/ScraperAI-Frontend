@@ -15,14 +15,7 @@
     </div>
 
     <!-- Loading: the page's shape, not a lone spinner -->
-    <div v-if="loading" aria-busy="true" aria-label="Loading">
-      <v-card outlined class="pa-4 mb-4">
-        <v-skeleton-loader type="list-item-avatar-two-line" />
-      </v-card>
-      <v-card outlined class="pa-4">
-        <v-skeleton-loader type="heading, list-item-two-line, list-item-two-line, actions" />
-      </v-card>
-    </div>
+    <SkeletonView v-if="loading" variant="form" :rows="3" />
 
     <v-alert v-else-if="loadError" type="error" text rounded="lg">{{ loadError }}</v-alert>
 
@@ -388,6 +381,7 @@ import { apiError, can, loadMyPermissions } from "@/utils/knowledge";
 import { getVoiceLine, updateVoiceLine } from "@/utils/voiceLine";
 import { isRequest, listActions } from "@/utils/actions";
 import { newRow, pairsToRows } from "@/utils/integrationApi";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 const DEFAULT_HOURS = { from: "09:00", to: "18:00" };
 const TEMPLATE_NAME = /^[a-z0-9_]+$/;
@@ -486,7 +480,7 @@ function toBody(form) {
 export default {
   name: "PhoneLine",
 
-  components: { ThingsToKnow, TestLinks },
+  components: { SkeletonView, ThingsToKnow, TestLinks },
 
   data: () => ({
     line: null,

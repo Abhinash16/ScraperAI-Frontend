@@ -7,18 +7,8 @@
 
     <!-- LOADING -->
     <v-row v-if="loading && !gap._id">
-      <v-col cols="12" md="7">
-        <v-card outlined rounded="lg" class="pa-4 mb-4">
-          <v-skeleton-loader type="heading, paragraph" />
-        </v-card>
-        <v-card outlined rounded="lg" class="pa-4">
-          <v-skeleton-loader type="list-item-two-line, list-item-two-line, list-item-two-line" />
-        </v-card>
-      </v-col>
-      <v-col cols="12" md="5">
-        <v-card outlined rounded="lg" class="pa-4">
-          <v-skeleton-loader type="heading, image, actions" />
-        </v-card>
+      <v-col cols="12">
+        <SkeletonView variant="detail" :rows="3" />
       </v-col>
     </v-row>
 
@@ -191,6 +181,7 @@
 <script>
 import apiClient from "@/service/axios";
 import PageHeader from "@/components/ui/PageHeader.vue";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 const STATUS_TONE = {
   pending: { color: "amber", chip: "amber darken-3", icon: "$clock" },
@@ -201,7 +192,7 @@ const STATUS_TONE = {
 export default {
   name: "KnowledgeGapView",
 
-  components: { PageHeader },
+  components: { SkeletonView, PageHeader },
 
   data() {
     return {

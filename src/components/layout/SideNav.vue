@@ -157,8 +157,11 @@
         </div>
       </template>
 
-      <div v-if="loading" class="px-4 pt-2" aria-hidden="true">
-        <v-skeleton-loader v-for="n in 6" :key="n" type="text" class="mb-5" />
+      <div v-if="loading" class="side__skeleton" aria-hidden="true">
+        <div v-for="n in 7" :key="n" class="side__skeleton-row">
+          <span class="sk" style="width: 18px; height: 18px; border-radius: 6px" />
+          <span class="sk" :style="{ width: `${[58, 44, 66, 50, 38, 62, 46][n - 1]}%`, height: '11px' }" />
+        </div>
       </div>
       </div>
     </nav>
@@ -447,6 +450,19 @@ export default {
 
 .side__section {
   margin-top: 14px;
+}
+
+.side__skeleton {
+  padding-top: 6px;
+}
+
+.side__skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  margin-bottom: 2px;
+  padding: 0 14px;
 }
 
 .side__heading {

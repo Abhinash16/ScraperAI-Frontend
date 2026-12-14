@@ -20,6 +20,29 @@
       <!-- LEFT: filters + list -->
       <section class="inbox__side" aria-label="Conversations">
         <div class="inbox__filters">
+          <div class="search" :class="{ 'search--on': !!appliedPhone }">
+            <v-icon size="16" class="search__icon">$search</v-icon>
+            <input
+              v-model="phoneQuery"
+              type="text"
+              inputmode="tel"
+              autocomplete="off"
+              class="search__input"
+              placeholder="Search by phone number"
+              aria-label="Search by phone number"
+              @keydown.esc="clearPhone"
+            />
+            <button
+              v-if="phoneQuery"
+              type="button"
+              class="search__clear"
+              aria-label="Clear search"
+              @click="clearPhone"
+            >
+              <v-icon size="14">$x</v-icon>
+            </button>
+          </div>
+
           <div class="seg" role="radiogroup" aria-label="Status">
             <button
               v-for="s in STATUS_OPTIONS"
@@ -63,13 +86,21 @@
 
         <v-sheet ref="chatScroll" class="inbox__list" color="transparent">
           <!-- Loading -->
-          <div v-if="loading" class="px-2 py-1">
-            <v-skeleton-loader
-              v-for="n in 7"
-              :key="n"
-              type="list-item-avatar-two-line"
-            />
-          </div>
+          <SkeletonView v-if="loading" variant="list" :rows="8" :card="false" />
+
+          <!-- Empty: phone search -->
+          <EmptyState
+            v-else-if="chats.length === 0 && appliedPhone"
+            icon="$search"
+            title="No chats found for this number"
+            :text="
+              filtersActive
+                ? 'Nothing with this number matches the status and channel picked. Try All.'
+                : 'Check the number, or search for part of it.'
+            "
+          >
+            <v-btn outlined small @click="clearPhone">Clear search</v-btn>
+          </EmptyState>
 
           <!-- Empty -->
           <EmptyState
@@ -160,9 +191,7 @@
           </div>
 
           <!-- Paging -->
-          <div v-if="loadingMore" class="d-flex justify-center py-3">
-            <v-progress-circular indeterminate size="20" width="2" color="primary" />
-          </div>
+          <SkeletonView v-if="loadingMore" variant="list" :rows="2" :card="false" />
           <div
             v-else-if="!loading && !hasMore && chats.length"
             class="text-center muted py-4"
@@ -179,7 +208,7 @@
           :chatId="selectedChatId"
           :key="selectedChatId"
           :aiEnabled="aiEnabled"
-          @statusUpdated="fetchChats"
+          @statusUpdated="fetchChats(false)"
           @open-chat="openChatById"
         />
         <EmptyState
@@ -213,7 +242,7 @@
             :chatId="selectedChatId"
             :key="'mobile-' + selectedChatId"
             :aiEnabled="aiEnabled"
-            @statusUpdated="fetchChats"
+            @statusUpdated="fetchChats(false)"
             @open-chat="openChatById"
           />
         </v-card-text>
@@ -237,9 +266,11 @@ import EmptyState from "@/components/ui/EmptyState.vue";
 import apiClient from "@/service/axios";
 import ChatView from "../../screens/dashboard/ChatView.vue";
 import { verifiedIdentity } from "@/utils/identity";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 export default {
   components: {
+    SkeletonView,
     ThingsToKnow,
     ChatView,
     PageHeader,
@@ -260,6 +291,13 @@ export default {
     hasMore: true,
     selectedPlatform: "",
     loadingMore: false,
+    // Phone search: what's typed, and the digits last sent (after the debounce)
+    phoneQuery: "",
+    appliedPhone: "",
+    phoneTimer: null,
+    // Only the newest list request may write the list
+    requestId: 0,
+    controller: null,
     STATUS_OPTIONS: [
       { value: "", label: "All" },
       { value: "open", label: "Open" },
@@ -292,7 +330,19 @@ export default {
         }[
           this.selectedPlatform
         ] || "";
-      return `${status} conversations${channel}`;
+      const phone = this.appliedPhone ? ` · number has ${this.appliedPhone}` : "";
+      return `${status} conversations${channel}${phone}`;
+    },
+  },
+
+  watch: {
+    // Search after a pause in typing; under 3 digits means no search
+    phoneQuery(value) {
+      clearTimeout(this.phoneTimer);
+      this.phoneTimer = setTimeout(() => {
+        const digits = String(value || "").replace(/\D/g, "");
+        this.applyPhone(digits.length >= 3 ? digits : "");
+      }, 400);
     },
   },
 
@@ -311,6 +361,9 @@ export default {
   },
 
   beforeDestroy() {
+    clearTimeout(this.phoneTimer);
+    if (this.controller) this.controller.abort();
+
     const container = this.$refs.chatScroll?.$el; // ✅ FIX
 
     if (container) {
@@ -320,29 +373,35 @@ export default {
 
   methods: {
     async fetchChats(loadMore = false) {
-      if (this.loading || this.loadingMore) return;
+      if (loadMore && (this.loading || this.loadingMore)) return;
+
+      // A new list replaces any request still on its way (an older search,
+      // filter or page), so a slow response can't overwrite it
+      if (this.controller) this.controller.abort();
+      const controller = new AbortController();
+      this.controller = controller;
+      const id = ++this.requestId;
 
       if (!loadMore) {
         this.page = 1;
         this.chats = [];
         this.hasMore = true;
+        this.loadingMore = false;
       }
 
       loadMore ? (this.loadingMore = true) : (this.loading = true);
 
       try {
-        let url = `/chats?page=${this.page}&limit=${this.limit}`;
+        const params = { page: this.page, limit: this.limit };
+        if (this.selectedTicketStatus) params.ticketStatus = this.selectedTicketStatus;
+        if (this.selectedPlatform) params.platform = this.selectedPlatform;
+        if (this.appliedPhone) params.phone = this.appliedPhone;
 
-        if (this.selectedTicketStatus) {
-          url += `&ticketStatus=${this.selectedTicketStatus}`;
-        }
-
-        // ✅ platform filter
-        if (this.selectedPlatform) {
-          url += `&platform=${this.selectedPlatform}`;
-        }
-
-        const { data } = await apiClient.get(url);
+        const { data } = await apiClient.get("/chats", {
+          params,
+          signal: controller.signal,
+        });
+        if (id !== this.requestId) return;
 
         const newChats = data.data || [];
         const total = data.pagination?.total || 0;
@@ -363,13 +422,32 @@ export default {
           this.page++;
         }
       } catch (error) {
+        // Cancelled or replaced by a newer request: nothing to show
+        if (id !== this.requestId) return;
         this.errorMessage =
           error.response?.data?.message || "Error fetching chats.";
         this.snackbar = true;
       } finally {
-        this.loading = false;
-        this.loadingMore = false;
+        if (id === this.requestId) {
+          this.loading = false;
+          this.loadingMore = false;
+          this.controller = null;
+        }
       }
+    },
+
+    // Search for these digits (or none), from page 1, with the other filters
+    applyPhone(digits) {
+      if (digits === this.appliedPhone) return;
+      this.appliedPhone = digits;
+      this.fetchChats(false);
+    },
+
+    clearPhone() {
+      clearTimeout(this.phoneTimer);
+      this.phoneQuery = "";
+      // Now, not after the debounce (the watcher's later "" is then a no-op)
+      this.applyPhone("");
     },
 
     loadMoreChats() {
@@ -554,6 +632,75 @@ export default {
   gap: 10px;
   padding: 14px 14px 10px;
   border-bottom: 1px solid var(--border);
+}
+
+/* Phone search: a pill like the status switch */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 6px 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-2);
+  transition: border-color var(--duration) var(--ease), background-color var(--duration) var(--ease);
+}
+
+.search:focus-within {
+  border-color: var(--accent);
+  background-color: var(--surface);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.search--on {
+  border-color: var(--border-strong);
+}
+
+.search__icon {
+  flex-shrink: 0;
+  color: var(--text-3) !important;
+}
+
+.search__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 36px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.search__input::placeholder {
+  color: var(--text-3);
+}
+
+.search__clear {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: var(--text-3);
+  transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.search__clear:hover {
+  background-color: var(--hover);
+  color: var(--text);
+}
+
+.search__clear:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.search__clear .v-icon {
+  color: inherit !important;
 }
 
 .seg {

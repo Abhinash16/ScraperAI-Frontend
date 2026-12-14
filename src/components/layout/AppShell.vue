@@ -5,21 +5,10 @@
       <div v-if="isDesktop && !collapsed" class="panels">
       <!-- RAIL (desktop): logo, areas, notifications, theme, account -->
       <aside class="rail" aria-label="App">
-        <!-- Icons at rest; hovering widens it over the sidebar with labels -->
-        <div
-          class="rail__panel"
-          :class="{ 'rail__panel--open': railOpen }"
-          @mouseenter="openRail"
-          @mouseleave="closeRailSoon"
-          @focusin="openRail"
-          @focusout="closeRailSoon"
-        >
-          <router-link to="/dashboard" class="rail__row rail__head" aria-label="scraperAI home">
+        <!-- Fixed column: icon tiles with their names underneath -->
+        <div class="rail__panel">
+          <router-link to="/dashboard" class="rail__head" aria-label="scraperAI home">
             <span class="rail__logo"><AppLogo size="26" /></span>
-            <span class="rail__label rail__head-text">
-              <span class="rail__org text-truncate">{{ workspaceName }}</span>
-              <span class="rail__sub text-truncate">{{ workspaceSub }}</span>
-            </span>
           </router-link>
 
           <div class="rail__areas">
@@ -27,11 +16,10 @@
               v-for="g in areas"
               :key="g.id"
               type="button"
-              class="rail__row rail__item"
+              class="rail__item"
               :class="{ 'rail__item--active': g.id === shownGroupId }"
-              :aria-label="g.label"
               :aria-pressed="String(g.id === shownGroupId)"
-              @click="selectArea(g.id)"
+              @click="openArea(g)"
             >
               <span class="rail__icon"><v-icon size="20">{{ g.icon }}</v-icon></span>
               <span class="rail__label">{{ g.label }}</span>
@@ -40,28 +28,30 @@
 
           <v-spacer />
 
-          <div class="rail__card">
-            <NotificationsMenu rail wide :items="notifications" @navigate="go" />
-            <button
-              type="button"
-              class="rail__row rail__item"
-              :aria-label="isDark ? 'Switch to light theme' : 'Switch to dark theme'"
-              @click="toggleTheme"
-            >
-              <span class="rail__icon">
-                <v-icon size="18">{{ isDark ? "$sun" : "$moon" }}</v-icon>
-              </span>
-              <span class="rail__label">{{ isDark ? "Light theme" : "Dark theme" }}</span>
-            </button>
+          <div class="rail__foot">
+            <NotificationsMenu rail btn-class="rail__round" :items="notifications" @navigate="go" />
+            <v-tooltip right open-delay="200">
+              <template #activator="{ on, attrs }">
+                <v-btn
+                  icon
+                  class="rail__round"
+                  :aria-label="isDark ? 'Switch to light theme' : 'Switch to dark theme'"
+                  v-bind="attrs"
+                  v-on="on"
+                  @click="toggleTheme"
+                >
+                  <v-icon size="18">{{ isDark ? "$sun" : "$moon" }}</v-icon>
+                </v-btn>
+              </template>
+              <span>{{ isDark ? "Light theme" : "Dark theme" }}</span>
+            </v-tooltip>
+            <AccountMenu
+              rail
+              :user="user"
+              :initials="initials"
+              @logout="logoutDialog = true"
+            />
           </div>
-
-          <AccountMenu
-            rail
-            wide
-            :user="user"
-            :initials="initials"
-            @logout="logoutDialog = true"
-          />
         </div>
       </aside>
 
@@ -204,7 +194,11 @@
           <!-- PAGE -->
           <div class="app-content">
             <div class="app-page">
-              <slot />
+              <!-- The next page's code is still downloading -->
+              <SkeletonView v-if="pageLoading" variant="page" />
+              <div v-show="!pageLoading">
+                <slot />
+              </div>
             </div>
           </div>
         </div>
@@ -276,6 +270,7 @@ import AppLogo from "@/components/AppLogo.vue";
 import GlobalSearch from "@/components/layout/GlobalSearch.vue";
 import HelpPanel from "@/components/layout/HelpPanel.vue";
 import SideNav from "@/components/layout/SideNav.vue";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 import AccountMenu from "@/components/layout/AccountMenu.vue";
 import NotificationsMenu from "@/components/layout/NotificationsMenu.vue";
 import AssistantPanel from "@/components/assistant/AssistantPanel.vue";
@@ -322,10 +317,13 @@ export default {
     HelpPanel,
     NotificationsMenu,
     SideNav,
+    SkeletonView,
   },
 
   data: () => ({
     drawer: false,
+    // A page skeleton while a slow navigation resolves (lazy page code)
+    pageLoading: false,
     helpOpen: false,
     // Help topics already opened in this browser (hides the "new" dot)
     seenHelp: readSeen(),
@@ -341,9 +339,6 @@ export default {
     pickedGroupId: null,
     // Page area scrolled away from the top (line under the top bar)
     scrolled: false,
-    // Rail widened with labels (hover)
-    railOpen: false,
-    railTimer: null,
   }),
 
   computed: {
@@ -367,14 +362,6 @@ export default {
     // 1024px and up: rail + pinned sidebar; below that a slide-in drawer
     isDesktop() {
       return this.$vuetify.breakpoint.width >= 1024;
-    },
-
-    workspaceName() {
-      return this.companyName || "scraperAI";
-    },
-
-    workspaceSub() {
-      return this.roleName || this.user?.email || "Dashboard";
     },
 
     areas() {
@@ -517,7 +504,6 @@ export default {
 
     $route() {
       this.drawer = false;
-      this.railOpen = false;
       this.pickedGroupId = null;
       this.loadBadges();
     },
@@ -525,10 +511,31 @@ export default {
 
   created() {
     this.loadUser();
+
+    // Page skeleton, only when a navigation takes a moment (quick ones never
+    // show it). Leave guards that cancel run before beforeEach, so a
+    // cancelled leave never starts the timer.
+    let timer = null;
+    const done = () => {
+      clearTimeout(timer);
+      this.pageLoading = false;
+    };
+    this.stopRouteHooks = [
+      this.$router.beforeEach((to, from, next) => {
+        clearTimeout(timer);
+        if (to.path !== from.path) timer = setTimeout(() => (this.pageLoading = true), 150);
+        next();
+      }),
+      this.$router.afterEach(done),
+      done,
+    ];
+    // A page's code failed to load
+    this.$router.onError(() => this.stopRouteHooks && done());
   },
 
   beforeDestroy() {
-    clearTimeout(this.railTimer);
+    this.stopRouteHooks.forEach((stop) => stop());
+    this.stopRouteHooks = null;
   },
 
   methods: {
@@ -555,7 +562,15 @@ export default {
       return (item.badge && this.badges[item.badge]) || 0;
     },
 
-    // Rail click: show that area's pages (as icons while the sidebar is hidden)
+    // Rail click: open the area's first page the user can see (Operate →
+    // Home, Improve → Knowledge, Connect → Channels)
+    openArea(g) {
+      this.pickedGroupId = g.id;
+      const first = g.items && g.items[0];
+      if (first && first.to) this.go(first.to);
+    },
+
+    // Drawer switcher (phones, tablets): show that area's pages, stay put
     selectArea(id) {
       this.pickedGroupId = id;
     },
@@ -574,24 +589,6 @@ export default {
 
     onScroll(e) {
       this.scrolled = e.target.scrollTop > 4;
-    },
-
-    // Opens at once on hover; only closing waits a moment
-    openRail() {
-      clearTimeout(this.railTimer);
-      this.railOpen = true;
-    },
-
-    // Stays open while a menu opened from it is showing
-    closeRailSoon() {
-      clearTimeout(this.railTimer);
-      this.railTimer = setTimeout(() => {
-        if (document.querySelector(".app-menu.menuable__content__active")) {
-          this.closeRailSoon();
-          return;
-        }
-        this.railOpen = false;
-      }, 220);
     },
 
     toggleCollapsed() {
@@ -650,10 +647,8 @@ export default {
   max-width: calc(var(--rail-width) + var(--rail-gap));
 }
 
-/* Rail: keeps 64px in the layout; its panel widens over the sidebar */
+/* Rail: a fixed column of icon tiles, each with its name underneath */
 .rail {
-  position: relative;
-  z-index: 3;
   flex-shrink: 0;
   width: var(--rail-width);
   height: calc(100vh - 2 * var(--frame-gap));
@@ -661,148 +656,133 @@ export default {
 }
 
 .rail__panel {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
   display: flex;
   flex-direction: column;
-  width: var(--rail-width);
-  padding: 14px 5px 10px;
-  overflow: hidden;
+  align-items: center;
+  height: 100%;
+  padding: 14px 4px 12px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background-color: var(--surface);
-  transition: width 140ms var(--ease), box-shadow 140ms var(--ease);
 }
 
-.rail__panel--open {
-  width: 248px;
-  box-shadow: var(--shadow-pop);
-}
-
-.rail ::v-deep .rail__row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 44px;
-  border-radius: 14px;
-  color: var(--text-2);
-  font-size: 15px;
-  text-align: left;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
-}
-
-.rail ::v-deep .rail__item:hover {
-  background-color: var(--hover);
-  color: var(--text);
-}
-
-.rail ::v-deep .rail__item:focus-visible,
-.rail__head:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
-.rail__item--active,
-.rail__item--active:hover {
-  background-color: var(--accent-soft) !important;
-  color: var(--accent) !important;
-}
-
-.rail ::v-deep .rail__icon {
-  position: relative;
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-}
-
-.rail ::v-deep .rail__icon .v-icon {
-  color: inherit !important;
-}
-
-/* Labels fade in as the panel opens */
-.rail ::v-deep .rail__label {
-  min-width: 0;
-  opacity: 0;
-  transition: opacity 100ms var(--ease);
-}
-
-.rail__panel--open ::v-deep .rail__label {
-  opacity: 1;
-}
-
-.rail ::v-deep .rail__chev {
-  margin-left: auto;
-  margin-right: 10px;
-  color: var(--text-3) !important;
-}
-
-.rail ::v-deep .notif-count {
-  margin-left: auto;
-  margin-right: 10px;
+.rail__panel::-webkit-scrollbar {
+  display: none;
 }
 
 .rail__head {
-  margin-bottom: 20px;
-  color: var(--text);
+  display: flex;
+  margin-bottom: 22px;
+  border-radius: 12px;
 }
 
 .rail__logo {
   display: flex;
-  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  margin: 2px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--border);
   border-radius: 12px;
   background-color: var(--surface);
 }
 
-.rail__head-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.3;
-}
-
-.rail__org {
-  font-size: 15px;
-  font-weight: 500;
-}
-
-.rail__sub {
-  font-size: 13px;
-  color: var(--text-3);
-}
-
 .rail__areas {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 14px;
+  width: 100%;
 }
 
-/* Bottom card: grey only when open */
-.rail__card {
+.rail__item {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  /* Same padding open or closed, so the icons don't shift */
-  margin: 0 -3px 8px;
-  padding: 4px 3px;
-  border-radius: 16px;
-  transition: background-color 140ms var(--ease);
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  color: var(--text-2);
+  text-align: center;
 }
 
-.rail__panel--open .rail__card {
+.rail__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 40px;
+  border-radius: 12px;
+  transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.rail__icon .v-icon {
+  color: inherit !important;
+}
+
+.rail__label {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rail__item:hover {
+  color: var(--text);
+}
+
+.rail__item:hover .rail__icon {
+  background-color: var(--hover);
+}
+
+.rail__item--active,
+.rail__item--active:hover {
+  color: var(--accent);
+}
+
+.rail__item--active .rail__icon,
+.rail__item--active:hover .rail__icon {
+  background-color: var(--accent-soft);
+}
+
+.rail__item:focus-visible,
+.rail__head:focus-visible {
+  outline: none;
+}
+
+.rail__item:focus-visible .rail__icon,
+.rail__head:focus-visible .rail__logo {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Bottom: round buttons, then the avatar */
+.rail__foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+}
+
+.rail ::v-deep .rail__round.v-btn {
+  width: 40px;
+  height: 40px;
   background-color: var(--surface-2);
+  color: var(--text-2);
+}
+
+.rail ::v-deep .rail__round.v-btn:hover {
+  background-color: var(--hover);
+  color: var(--text);
+}
+
+.rail ::v-deep .rail__round.v-btn::before {
+  opacity: 0 !important;
 }
 
 /* The icon column's extras (sidebar hidden) reuse the rail button look */

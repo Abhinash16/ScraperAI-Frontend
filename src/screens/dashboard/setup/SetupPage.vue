@@ -37,15 +37,8 @@
     </v-alert>
 
     <v-row v-else-if="!state">
-      <v-col cols="12" md="7" lg="8">
-        <v-card outlined rounded="lg" class="pa-4">
-          <v-skeleton-loader type="heading, paragraph, list-item-two-line, list-item-two-line, actions" />
-        </v-card>
-      </v-col>
-      <v-col cols="12" md="5" lg="4">
-        <v-card outlined rounded="lg" class="pa-4">
-          <v-skeleton-loader type="list-item-avatar-two-line, list-item, list-item, list-item" />
-        </v-card>
+      <v-col cols="12">
+        <SkeletonView variant="detail" :rows="3" />
       </v-col>
     </v-row>
 
@@ -452,6 +445,7 @@ import ProfileStep from "@/components/setup/ProfileStep.vue";
 import WebsiteStep from "@/components/setup/WebsiteStep.vue";
 import { apiError } from "@/utils/knowledge";
 import { CHECKLIST_LINKS, SETUP_API } from "@/utils/setup";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 const STEPS = [
   { id: "website", title: "Website", subtitle: "Find and import your pages" },
@@ -478,7 +472,7 @@ const MODES = [
 export default {
   name: "SetupPage",
 
-  components: { FaqStep, ProfileStep, ThingsToKnow, WebsiteStep },
+  components: { SkeletonView, FaqStep, ProfileStep, ThingsToKnow, WebsiteStep },
 
   data: () => ({
     STEPS,

@@ -69,9 +69,7 @@
         class="deals"
       >
         <template #loading>
-          <div class="pa-2">
-            <v-skeleton-loader v-for="n in 4" :key="n" type="table-row" />
-          </div>
+          <SkeletonView variant="table" :rows="6" :cols="6" :head="false" :card="false" />
         </template>
 
         <template #no-data>
@@ -131,6 +129,7 @@ import PageHeader from "@/components/ui/PageHeader.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import { apiError, formatDate } from "@/utils/knowledge";
 import { ATTRIBUTION, DEAL_KINDS, formatMoney, listDeals } from "@/utils/leads";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 const DAY_CHOICES = [
   { value: 7, text: "Last 7 days" },
@@ -155,7 +154,7 @@ const fromQuery = (q) => ({
 export default {
   name: "DealsPage",
 
-  components: { ThingsToKnow, PageHeader, EmptyState },
+  components: { SkeletonView, ThingsToKnow, PageHeader, EmptyState },
 
   data() {
     return {

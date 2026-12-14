@@ -275,13 +275,7 @@
             ref="chatMessages"
           >
             <!-- Loader -->
-            <div
-              v-if="loading"
-              class="d-flex justify-center align-center"
-              style="height: 100%"
-            >
-              <v-progress-circular indeterminate color="primary" size="40" />
-            </div>
+            <SkeletonView v-if="loading" variant="chat" :rows="7" />
 
             <!-- Empty State -->
             <div
@@ -679,9 +673,10 @@ import {
   isOpen,
 } from "@/utils/conversations";
 import { formatPhone, verifiedIdentity } from "@/utils/identity";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 export default {
-  components: { LiveTrace, ChatConversations, ChatText, CustomerPanel, LeadBadge, ReminderBanner, WhatsappMedia },
+  components: { SkeletonView, LiveTrace, ChatConversations, ChatText, CustomerPanel, LeadBadge, ReminderBanner, WhatsappMedia },
 
   props: {
     chatId: {

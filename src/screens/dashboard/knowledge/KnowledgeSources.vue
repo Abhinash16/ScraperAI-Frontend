@@ -51,11 +51,7 @@
     </div>
 
     <!-- LOADING -->
-    <div v-if="loading && !sources.length" class="grid">
-      <v-card v-for="n in 3" :key="n" outlined class="pa-4">
-        <v-skeleton-loader type="list-item-avatar-two-line, list-item, actions" />
-      </v-card>
-    </div>
+    <SkeletonView v-if="loading && !sources.length" variant="cards" :rows="6" />
 
     <!-- ERROR -->
     <div v-else-if="loadError" class="problems problems--bad">
@@ -345,6 +341,7 @@ import {
   loadMyPermissions,
   sourceType,
 } from "@/utils/knowledge";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 const TYPE_HELP = {
   website:
@@ -374,6 +371,7 @@ export default {
   name: "KnowledgeSources",
 
   components: {
+    SkeletonView,
     ThingsToKnow,
     DocumentUploadDialog,
     KnowledgeHealthCard,

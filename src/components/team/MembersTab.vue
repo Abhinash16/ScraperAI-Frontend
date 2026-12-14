@@ -52,7 +52,7 @@
       </div>
       <v-divider />
 
-      <v-skeleton-loader v-if="loading && !users.length" type="table-row@4" class="pa-4" />
+      <SkeletonView v-if="loading && !users.length" variant="list" :rows="5" :card="false" />
 
       <div v-else-if="!filteredUsers.length" class="d-flex flex-column align-center text-center px-6 py-12">
         <v-avatar color="grey lighten-4" size="64" class="mb-4">
@@ -205,11 +205,12 @@ import MemberDialog from "@/components/team/MemberDialog.vue";
 import ResetMemberPasswordDialog from "@/components/team/ResetMemberPasswordDialog.vue";
 import ConfirmDialog from "@/components/team/ConfirmDialog.vue";
 import { apiError, initialsOf, roleColor, withinLevel, FULL_ACCESS } from "@/utils/team";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 export default {
   name: "MembersTab",
 
-  components: { RoleChip, MemberDialog, ResetMemberPasswordDialog, ConfirmDialog },
+  components: { SkeletonView, RoleChip, MemberDialog, ResetMemberPasswordDialog, ConfirmDialog },
 
   props: {
     // { _id, permissions } of the signed-in user

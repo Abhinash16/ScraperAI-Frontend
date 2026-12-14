@@ -1,9 +1,7 @@
 <template>
   <div>
     <!-- LOADING / NO ACCESS / ERROR -->
-    <v-card v-if="loading && !info" outlined rounded="lg" class="pa-4">
-      <v-skeleton-loader type="list-item-avatar-two-line, list-item-two-line, list-item-two-line" />
-    </v-card>
+    <SkeletonView v-if="loading && !info" variant="form" :rows="3" />
 
     <v-alert v-else-if="forbidden" type="warning" text rounded="lg" class="text-body-2">
       You need the <code>settings:manage</code> permission to set up WhatsApp.
@@ -692,6 +690,7 @@
 import apiClient from "@/service/axios";
 import SecretNotice from "@/components/SecretNotice.vue";
 import { WHATSAPP_META_SETUP } from "@/content/featureGuides";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 const ENDPOINT = "/clients/whatsapp-integration";
 
@@ -713,7 +712,7 @@ const QUALITY = {
 export default {
   name: "TellephantSettings",
 
-  components: { SecretNotice },
+  components: { SkeletonView, SecretNotice },
 
   data() {
     return {

@@ -31,11 +31,7 @@
     </v-card>
 
     <!-- LOADING / ERROR / EMPTY -->
-    <template v-if="loading">
-      <v-card v-for="i in 3" :key="i" outlined rounded="lg" class="pa-2 mb-3">
-        <v-skeleton-loader type="list-item-avatar-three-line" />
-      </v-card>
-    </template>
+    <SkeletonView v-if="loading" variant="stack" :rows="3" />
 
     <v-alert v-else-if="error" type="error" text rounded="lg" class="text-body-2">
       <div class="d-flex align-center flex-wrap">
@@ -201,11 +197,12 @@ import {
   noticeType,
   whereLabel,
 } from "@/utils/notices";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 export default {
   name: "KnowledgeNotices",
 
-  components: { ThingsToKnow, NoticeDialog },
+  components: { SkeletonView, ThingsToKnow, NoticeDialog },
 
   data: () => ({
     perms: [],

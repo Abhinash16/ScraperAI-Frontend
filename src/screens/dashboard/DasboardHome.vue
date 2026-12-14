@@ -52,10 +52,8 @@
 
     <!-- Everything else, grouped like the sidebar -->
     <div v-if="perms === null">
-      <v-skeleton-loader type="heading" class="mb-4" />
-      <div class="tile-grid">
-        <v-skeleton-loader v-for="n in 6" :key="n" type="list-item-avatar-two-line" />
-      </div>
+      <span class="sk mb-4" style="width: 160px; height: 18px" />
+      <SkeletonView variant="tiles" :rows="6" />
     </div>
 
     <template v-else>
@@ -101,6 +99,7 @@ import AccountHealthCard from "@/components/home/AccountHealthCard.vue";
 import ThingsToKnow from "@/components/ThingsToKnow.vue";
 import { HEALTH_PERMISSIONS } from "@/utils/accountHealth";
 import PageHeader from "@/components/ui/PageHeader.vue";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 const GROUP_STYLE = {
   operate: { label: "Operate" },
@@ -112,6 +111,7 @@ export default {
   name: "DashboardHome",
 
   components: {
+    SkeletonView,
     KnowledgeHealthCard,
     ActiveNoticeStrip,
     AccountHealthCard,

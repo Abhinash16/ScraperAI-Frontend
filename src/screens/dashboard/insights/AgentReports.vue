@@ -25,11 +25,7 @@
       </div>
     </v-alert>
 
-    <template v-else-if="loading && !report">
-      <v-card v-for="n in 2" :key="n" outlined rounded="lg" class="pa-4 mb-4">
-        <v-skeleton-loader type="heading, image" />
-      </v-card>
-    </template>
+    <SkeletonView v-else-if="loading && !report" variant="stats" :cols="4" />
 
     <template v-else-if="report">
       <!-- ================= SALES AGENT ================= -->
@@ -385,6 +381,7 @@ import {
   stopLabel,
   triggerLabel,
 } from "@/utils/leads";
+import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 const DAY_CHOICES = [7, 30, 90];
 
@@ -438,7 +435,7 @@ const NotOnNotice = {
 export default {
   name: "AgentReports",
 
-  components: { ThingsToKnow, apexchart: VueApexCharts, Kpi, ActiveChip, NotOnNotice },
+  components: { SkeletonView, ThingsToKnow, apexchart: VueApexCharts, Kpi, ActiveChip, NotOnNotice },
 
   data() {
     return {
