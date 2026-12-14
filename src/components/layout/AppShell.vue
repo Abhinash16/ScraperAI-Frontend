@@ -19,7 +19,7 @@
               class="rail__item"
               :class="{ 'rail__item--active': g.id === shownGroupId }"
               :aria-pressed="String(g.id === shownGroupId)"
-              @click="selectArea(g.id)"
+              @click="openArea(g)"
             >
               <span class="rail__icon"><v-icon size="20">{{ g.icon }}</v-icon></span>
               <span class="rail__label">{{ g.label }}</span>
@@ -562,7 +562,15 @@ export default {
       return (item.badge && this.badges[item.badge]) || 0;
     },
 
-    // Rail click: show that area's pages (as icons while the sidebar is hidden)
+    // Rail click: open the area's first page the user can see (Operate →
+    // Home, Improve → Knowledge, Connect → Channels)
+    openArea(g) {
+      this.pickedGroupId = g.id;
+      const first = g.items && g.items[0];
+      if (first && first.to) this.go(first.to);
+    },
+
+    // Drawer switcher (phones, tablets): show that area's pages, stay put
     selectArea(id) {
       this.pickedGroupId = id;
     },
