@@ -344,14 +344,16 @@
 
                     <!-- IMAGE MESSAGE -->
                     <div v-else-if="message.type === 'image'">
-                      <v-img
-                        :src="message.mediaUrl"
-                        max-width="220"
-                        class="rounded-lg"
-                        contain
-                        @click="openMedia(message.mediaUrl, 'image')"
-                        style="cursor: pointer"
-                      />
+                      <WhatsappMedia v-slot="{ src }" :chat-id="chatId" :message="message">
+                        <v-img
+                          :src="src"
+                          max-width="220"
+                          class="rounded-lg"
+                          contain
+                          @click="openMedia(src, 'image')"
+                          style="cursor: pointer"
+                        />
+                      </WhatsappMedia>
 
                       <!-- optional caption -->
                       <div v-if="message.caption" class="text-caption mt-1">
@@ -364,17 +366,19 @@
                       v-else-if="message.type === 'video'"
                       class="position-relative"
                     >
-                      <video
-                        :src="message.mediaUrl"
-                        controls
-                        playsinline
-                        style="
-                          max-width: 220px;
-                          border-radius: 12px;
-                          cursor: pointer;
-                        "
-                        @click="openMedia(message.mediaUrl, 'video')"
-                      ></video>
+                      <WhatsappMedia v-slot="{ src }" :chat-id="chatId" :message="message">
+                        <video
+                          :src="src"
+                          controls
+                          playsinline
+                          style="
+                            max-width: 220px;
+                            border-radius: 12px;
+                            cursor: pointer;
+                          "
+                          @click="openMedia(src, 'video')"
+                        ></video>
+                      </WhatsappMedia>
                     </div>
                     <!-- LOCATION MESSAGE -->
                     <div
@@ -424,10 +428,14 @@
                     >
                       <v-icon small class="mr-2 primary--text"> $mic </v-icon>
 
-                      <audio v-if="message.mediaUrl" controls>
-                        <source :src="message.mediaUrl" type="audio/ogg" />
-                        Your browser does not support audio
-                      </audio>
+                      <WhatsappMedia v-slot="{ src }" :chat-id="chatId" :message="message">
+                        <!-- Meta files come as a blob URL: let the browser read the type -->
+                        <audio v-if="message.mediaUrl" controls>
+                          <source :src="src" type="audio/ogg" />
+                          Your browser does not support audio
+                        </audio>
+                        <audio v-else controls :src="src">Your browser does not support audio</audio>
+                      </WhatsappMedia>
                     </div>
 
                     <!-- FALLBACK -->
@@ -658,6 +666,7 @@ import LeadBadge from "@/components/leads/LeadBadge.vue";
 import ReminderBanner from "@/components/chats/ReminderBanner.vue";
 import { latestLead } from "@/utils/leads";
 import ChatText from "@/components/chats/ChatText.vue";
+import WhatsappMedia from "@/components/chats/WhatsappMedia.vue";
 import {
   OPEN_STATUS,
   latestCallback,
@@ -672,7 +681,7 @@ import {
 import { formatPhone, verifiedIdentity } from "@/utils/identity";
 
 export default {
-  components: { LiveTrace, ChatConversations, ChatText, CustomerPanel, LeadBadge, ReminderBanner },
+  components: { LiveTrace, ChatConversations, ChatText, CustomerPanel, LeadBadge, ReminderBanner, WhatsappMedia },
 
   props: {
     chatId: {
