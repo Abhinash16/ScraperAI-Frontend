@@ -217,39 +217,34 @@ const routes = [
         redirect: "/dashboard/integration?section=api-config&tab=product-api",
       },
       { path: "account", redirect: "/dashboard/profile" },
-    ],
-    meta: { requiresAuth: true }, // Indicate that this route requires authentication
-  },
 
-  // chat dashboard
-  {
-    path: "/dashboard/chat",
-    component: () => import("../layouts/ChatLayout.vue"),
-    children: [
+      // Inbox. Under this route (not a layout of its own) so moving between
+      // the Inbox and other pages keeps the same shell and sidebar mounted.
       {
-        path: "",
+        path: "chat",
         component: () => import("../screens/dashboard/ChatList.vue"),
       },
       {
-        path: "insights",
+        path: "chat/insights",
         component: () => import("../screens/dashboard/AnalyticsDashboard.vue"),
       },
       {
-        path: "chatbot-knowledge-score",
+        path: "chat/chatbot-knowledge-score",
         component: () =>
           import("../screens/dashboard/insights/ChatbotKnowledgeScore.vue"),
       },
       {
-        path: "whatsapp-bot",
+        path: "chat/whatsapp-bot",
         redirect: "/dashboard/integration?section=tellephant",
       },
       {
-        path: ":chatId",
+        path: "chat/:chatId",
         component: () => import("../screens/dashboard/ChatView.vue"),
         // ChatView takes the chat id as a prop (the Inbox passes it directly)
         props: true,
       },
     ],
+    meta: { requiresAuth: true }, // Indicate that this route requires authentication
   },
 
   // The forms module was removed; send old links to the dashboard
