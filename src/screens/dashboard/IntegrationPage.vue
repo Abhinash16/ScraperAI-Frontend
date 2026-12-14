@@ -594,11 +594,11 @@ export default {
             },
             this.canManageSettings && {
               id: "tellephant",
-              name: "Tellephant",
+              name: "WhatsApp",
               icon: "$whatsapp",
-              title: "WhatsApp · Tellephant",
+              title: "WhatsApp",
               description:
-                "Connect your WhatsApp Business number and let the bot reply automatically.",
+                "Connect your WhatsApp Business number, through Tellephant or straight through Meta, and let the bot reply automatically.",
               badge: this.currentLoggedInUser.autoWhatsappEnabled
                 ? { text: "On", color: "success" }
                 : null,

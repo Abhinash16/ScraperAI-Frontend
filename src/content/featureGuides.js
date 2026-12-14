@@ -244,15 +244,22 @@ export const FEATURE_GUIDES = [
     icon: "$whatsapp",
     route: "/dashboard/integration?section=tellephant",
     summary:
-      "Let the bot reply on your WhatsApp Business number through Tellephant.",
+      "Let the bot reply on your WhatsApp Business number, through Tellephant or straight through Meta with your own Meta app.",
     steps: [
-      "Save your Tellephant API key. We check it with Tellephant when you save.",
-      "Paste the webhook URL into your Tellephant account.",
-      "Turn on automatic replies.",
+      "Open Integrations → WhatsApp and choose how you connect: Tellephant / KwikEngage, or Meta (WhatsApp Cloud API).",
+      "Tellephant: save your Tellephant API key (we check it with Tellephant when you save), paste the webhook URL into your Tellephant account and turn on automatic replies.",
+      "Meta: copy the webhook URL and verify token into your Meta app, then enter your Phone number ID, WhatsApp Business Account ID, permanent token and App secret. The steps to find them are on the page.",
+      "Send a message to your business number from your phone to check that it arrives.",
       "Add your WhatsApp business number to turn on phone verification for website and app chats.",
     ],
     thingsToKnow: [
       "Treat the webhook URL as a password. If it leaks, regenerate it.",
+      "With Meta, you pay Meta directly, on your own card in WhatsApp Manager. The bot works the same way: replies, photos, voice notes and pins, verification, follow-ups, reminders and templates.",
+      "With Meta, your team answers from the ScraperAI Inbox: there is no other inbox. Photos and voice notes are fetched from Meta when you open the chat, and Meta keeps them for about 30 days.",
+      "With Meta, use a permanent System User token. The token on Meta's API Setup page expires after 24 hours.",
+      "Templates the bot sends (payment links, call links, request confirmations) must be approved in your WhatsApp account under the same names.",
+      "If Meta can't deliver a message, the WhatsApp page shows Meta's reason.",
+      "Switching back to Tellephant keeps your Meta settings, so you can switch again without retyping them.",
       "WhatsApp chats show up in Chats next to website chats.",
       "The bot reads photos, voice notes and location pins. It describes a photo, writes out a voice note and reads a pin's place, then replies to that. In Chats, you see what it read under the message. If it can't read one, it sends a standard acknowledgement and the chat says so.",
       "With the Customer API set up, the bot checks what customers send against their data: if they report a problem that already has an open service request, it gives that request's ID and stage instead of starting again. A payment screenshot is matched against their recent payments by amount and date, and is never taken as proof of payment on its own.",
@@ -912,6 +919,39 @@ export const GO_LIVE_CHECKLIST = [
     route: "/dashboard/integration?section=tellephant",
     required: false,
     check: "whatsappOn",
+  },
+];
+
+// How to connect WhatsApp straight to Meta (Integrations → WhatsApp → Meta).
+// From "Setting up" in documentation/api/whatsapp-meta.md in the backend repo.
+export const WHATSAPP_META_SETUP = [
+  {
+    title: "1. Create the Meta app",
+    text: "On developers.facebook.com, logged in as an admin of the business portfolio that owns the WhatsApp number.",
+    steps: [
+      "My Apps → Create app → use case Other → type Business. Pick your business portfolio.",
+      "Add the product WhatsApp. In WhatsApp → API Setup, note the Phone number ID and the WhatsApp Business Account ID. Meta gives you a free test number; add your real number there when you're ready. A number can't be on the WhatsApp phone app at the same time.",
+      "App settings → Basic: copy the App secret.",
+    ],
+  },
+  {
+    title: "2. Make a permanent token",
+    text: "On business.facebook.com → Settings.",
+    steps: [
+      "Users → System users → Add, with the Admin role.",
+      "Assign assets: the app (full control) and the WhatsApp account (full control).",
+      "Generate new token for the app, with expiry Never and the permissions whatsapp_business_messaging and whatsapp_business_management. Copy it.",
+      "Don't use the token on the API Setup page: it expires after 24 hours.",
+    ],
+  },
+  {
+    title: "3. Connect it here",
+    steps: [
+      "Copy the Webhook URL and Verify token from this page.",
+      "In your Meta app: WhatsApp → Configuration → Webhook → Edit. Paste both and click Verify and save. Under Webhook fields, subscribe to messages.",
+      "Enter the Phone number ID, WhatsApp Business Account ID, token and App secret here, then Save. We check them with Meta, and the bot answers through Meta from then on.",
+      "Templates the bot sends (payment links, call links, request confirmations) must be approved in this WhatsApp account under the same names as before.",
+    ],
   },
 ];
 
