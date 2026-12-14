@@ -259,6 +259,12 @@ const routes = [
   { path: "/dashboard/call-batches", redirect: "/dashboard" },
   { path: "/call-analysis/report/:id", redirect: "/dashboard" },
   { path: "/batch-analysis/:id", redirect: "/dashboard" },
+
+  // Anything else (keep this last)
+  {
+    path: "*",
+    component: () => import("@/pages/NotFoundPage.vue"),
+  },
 ];
 
 const router = new VueRouter({
