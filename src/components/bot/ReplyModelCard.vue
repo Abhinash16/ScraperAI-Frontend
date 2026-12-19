@@ -8,7 +8,7 @@
         <v-chip x-small label outlined>Saved straight away, not part of the draft</v-chip>
       </div>
       <div class="text-body-2 grey--text text--darken-1 mt-1">
-        A smarter model answers everything the customer sent in one reply, uses their bookings,
+        Choose who writes the replies, OpenAI (GPT) or Anthropic (Claude). A smarter model answers everything the customer sent in one reply, uses their bookings,
         requests and payments without being asked, and explains photos and location pins. It costs
         more per reply and can take a few seconds longer. Changing it clears saved answers so new
         replies use the new model. Only your account changes.
@@ -29,6 +29,31 @@
     </v-alert>
 
     <div v-else class="pa-5">
+      <div v-if="providers.length > 1" class="mb-4">
+        <div class="text-body-2 font-weight-medium mb-1">AI provider</div>
+        <v-btn-toggle :value="provider" mandatory dense color="primary" @change="pickProvider">
+          <v-btn
+            v-for="p in providers"
+            :key="p.value"
+            :value="p.value"
+            :disabled="!p.available && p.value !== saved.provider"
+            small
+            class="text-none"
+          >
+            {{ p.label }}
+          </v-btn>
+        </v-btn-toggle>
+        <div v-for="p in unavailable" :key="p.value" class="text-caption grey--text text--darken-1 mt-1">
+          {{ p.label }} is not set up yet.
+        </div>
+        <div v-if="provider === 'anthropic'" class="text-caption grey--text text--darken-1 mt-1">
+          If Claude can't answer (an outage, no credit or a timeout), the customer is answered by OpenAI
+          GPT-4o mini automatically. Follow-ups and reminders use Claude too. Search, summaries and
+          reading photos and voice notes stay on OpenAI.
+        </div>
+      </div>
+
+      <div class="text-body-2 font-weight-medium mb-1">Model</div>
       <v-radio-group v-model="model" hide-details class="mt-0">
         <v-radio v-for="c in choices" :key="c.value" :value="c.value">
           <template #label>
@@ -83,8 +108,10 @@ export default {
   name: "ReplyModelCard",
 
   data: () => ({
-    choices: [],
-    saved: null, // { model, when }
+    choicesByProvider: {},
+    providers: [],
+    saved: null, // { provider, model, when }
+    provider: "openai",
     model: "",
     when: "auto",
     loading: true,
@@ -94,13 +121,21 @@ export default {
   }),
 
   computed: {
-    // The backend marks its default model; picking it resets to the default
+    // The models of the provider being shown
+    choices() {
+      return this.choicesByProvider[this.provider] || [];
+    },
+    unavailable() {
+      return this.providers.filter((p) => !p.available);
+    },
+    // The backend marks each provider's default model; picking it means no smart model
     isStandard() {
       const standard = this.choices.find((c) => c.default);
       return standard ? this.model === standard.value : false;
     },
     dirty() {
       if (!this.saved) return false;
+      if (this.provider !== this.saved.provider) return true;
       if (this.model !== this.saved.model) return true;
       return !this.isStandard && this.when !== this.saved.when;
     },
@@ -112,13 +147,29 @@ export default {
 
   methods: {
     apply(data) {
-      this.choices = data.choices || [];
-      this.saved = { model: data.model, when: data.when };
+      const provider = data.provider || "openai";
+      // Older backends send only choices for the current provider
+      this.choicesByProvider = data.choicesByProvider || { [provider]: data.choices || [] };
+      this.providers = data.providers || [];
+      this.saved = { provider, model: data.model, when: data.when };
       this.reset();
+    },
+
+    // Switching provider preselects that provider's default model
+    pickProvider(value) {
+      if (!value || value === this.provider) return;
+      this.provider = value;
+      if (value === this.saved.provider) {
+        this.model = this.saved.model;
+      } else {
+        const standard = this.choices.find((c) => c.default) || this.choices[0];
+        this.model = standard ? standard.value : "";
+      }
     },
 
     reset() {
       this.error = "";
+      this.provider = this.saved.provider;
       this.model = this.saved.model;
       // "never" means the default model; offer the recommended choice if they switch
       this.when = this.saved.when === "always" ? "always" : "auto";
@@ -141,7 +192,7 @@ export default {
       this.saving = true;
       this.error = "";
       try {
-        const body = { model: this.model, when: this.isStandard ? "auto" : this.when };
+        const body = { provider: this.provider, model: this.model, when: this.isStandard ? "auto" : this.when };
         const { data } = await apiClient.put(API, body);
         this.apply(data.data);
         const label = this.choices.find((c) => c.value === this.saved.model)?.label || this.saved.model;
