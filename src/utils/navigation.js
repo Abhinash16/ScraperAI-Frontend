@@ -245,7 +245,7 @@ export const NAV_GROUPS = [
         id: "data",
         name: "Data & integrations",
         icon: "$plug",
-        description: "Product and customer APIs, scraperDesk, webhooks, alerts, AI provider",
+        description: "Product and customer APIs, scraperDesk, webhooks, alerts, OpenAI account",
         tabs: [
           {
             name: "Products",
@@ -280,7 +280,7 @@ export const NAV_GROUPS = [
             match: startsWith("/dashboard/alerts"),
           },
           {
-            name: "AI provider",
+            name: "OpenAI & replies",
             to: link("/dashboard/integration", { section: "ai-provider" }),
             permission: "settings:manage",
             match: queryIs("/dashboard/integration", "section", "ai-provider"),

@@ -2,7 +2,7 @@
   <div>
     <PageHeader
       title="Integrations"
-      subtitle="Connect scraperAI to your website, AI provider and business systems."
+      subtitle="Connect scraperAI to your website, OpenAI account and business systems."
     />
 
     <div class="settings-layout">
@@ -53,6 +53,19 @@
 
           <!-- ================= AI PROVIDER ================= -->
           <div v-if="section === 'ai-provider'">
+            <!-- What this page is (and isn't) for -->
+            <v-alert text dense color="primary" icon="$info" rounded="lg" class="mb-4 text-body-2">
+              <div>
+                <strong>This page:</strong> your OpenAI key and the switch that lets the AI reply
+                to customers on its own.
+              </div>
+              <div class="mt-1">
+                <strong>Not here:</strong> which AI writes the replies (OpenAI GPT or Anthropic
+                Claude, the standard model or a smarter one). Choose that in
+                <router-link :to="REPLY_MODEL_LINK">Bot Profile → Advanced → Reply model</router-link>.
+              </div>
+            </v-alert>
+
             <!-- Status -->
             <v-sheet
               rounded="lg"
@@ -74,8 +87,7 @@
                 </div>
                 <div class="text-caption grey--text text--darken-2">
                   <template v-if="openaiConfigured">
-                    All chats are answered with {{ AI_MODEL }}.
-                    Automatic replies are {{ chatgptEnabled ? "on" : "off" }}.
+                    Automatic AI replies are {{ chatgptEnabled ? "on" : "off" }}.
                   </template>
                   <template v-else>Connect your OpenAI account so the bot can answer chats.</template>
                 </div>
@@ -104,7 +116,8 @@
                     </v-chip>
                   </div>
                   <div class="text-caption grey--text text--darken-1">
-                    All chats are answered using this API key and model.
+                    Replies written by OpenAI are billed to this account. Replies written by
+                    Claude run on Scraper AI's own Claude account.
                   </div>
                 </div>
                 <v-btn
@@ -135,8 +148,10 @@
                   <div class="d-flex align-center px-5 py-3">
                     <v-icon size="16" color="grey" class="mr-3">$brain</v-icon>
                     <div>
-                      <div class="text-caption grey--text">Model</div>
-                      <div class="text-body-2 grey--text text--darken-4">{{ AI_MODEL }}</div>
+                      <div class="text-caption grey--text">Which AI writes the replies</div>
+                      <router-link :to="REPLY_MODEL_LINK" class="text-body-2">
+                        Choose in Bot Profile → Reply model
+                      </router-link>
                     </div>
                   </div>
                 </v-col>
@@ -422,22 +437,11 @@
           ></v-text-field>
           <SecretNotice class="mt-2 mb-5" />
 
-          <div class="d-flex align-center mb-1">
-            <span class="text-caption font-weight-bold text-uppercase grey--text">AI model</span>
-            <v-chip x-small label color="grey lighten-4" class="font-weight-bold ml-2">
-              Selection coming soon
-            </v-chip>
+          <div class="text-caption grey--text text--darken-1">
+            Which AI writes the replies (GPT or Claude) is chosen in
+            <router-link :to="REPLY_MODEL_LINK" @click.native="connectChatGptDialog = false">
+              Bot Profile → Advanced → Reply model</router-link>.
           </div>
-          <div class="text-caption grey--text text--darken-1 mb-2">
-            All chats currently use {{ AI_MODEL }}.
-          </div>
-          <v-text-field
-            :value="AI_MODEL"
-            outlined
-            dense
-            disabled
-            hide-details
-          ></v-text-field>
         </v-card-text>
 
         <v-divider />
@@ -478,7 +482,8 @@ import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 // The backend always answers with this model; per-client model and system
 // prompt settings aren't supported yet.
-const AI_MODEL = "gpt-4o-mini";
+// The Reply model card (provider and model) lives in Bot Profile
+const REPLY_MODEL_LINK = "/dashboard/bot-profile?tab=advanced";
 
 const WEBHOOK_TYPES = [
   {
@@ -544,7 +549,7 @@ export default {
       currentLoggedInUser: {},
       connectChatGptDialog: false,
       chatgptApiKey: "",
-      AI_MODEL,
+      REPLY_MODEL_LINK,
 
       webhookTypes: WEBHOOK_TYPES,
       apiConfigTabs: API_CONFIG_TABS,
@@ -610,11 +615,11 @@ export default {
           items: [
             {
               id: "ai-provider",
-              name: "AI Provider",
+              name: "OpenAI & replies",
               icon: "$bot",
               image: chatgptIcon,
-              title: "ChatGPT",
-              description: "The OpenAI account and model that power your chats.",
+              title: "OpenAI account & automatic replies",
+              description: "Your OpenAI key, and the switch that lets the AI answer customers.",
               badge: hasKey ? { text: "On", color: "success" } : null,
             },
           ],
