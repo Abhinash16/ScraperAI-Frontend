@@ -13,6 +13,10 @@
         more per reply and can take a few seconds longer. Changing it clears saved answers so new
         replies use the new model. Only your account changes.
       </div>
+      <div class="text-caption grey--text text--darken-1 mt-2">
+        Your OpenAI key and the on/off switch for AI replies are in
+        <router-link to="/dashboard/integration?section=ai-provider">Data &amp; integrations → OpenAI &amp; replies</router-link>.
+      </div>
     </div>
     <v-divider />
 

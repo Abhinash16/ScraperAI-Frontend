@@ -220,7 +220,7 @@ const PAGE_ICONS = {
   "data:Customers": "$users",
   "data:scraperDesk": "$headset",
   "data:Escalation & webhooks": "$webhook",
-  "data:AI provider": "$sparkles",
+  "data:OpenAI & replies": "$sparkles",
   "actions:Actions": "$zap",
   "actions:What the bot did": "$history",
   "team:Members": "$users",
