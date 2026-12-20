@@ -1,19 +1,5 @@
 <template>
   <div class="inbox-page">
-    <!-- HEADER -->
-    <PageHeader title="Conversations">
-      <template #subtitle>
-        <template v-if="total"
-          >{{ total.toLocaleString() }} conversation{{ total === 1 ? "" : "s" }}</template
-        >
-        <template v-else>Chats from your website widget, WhatsApp, calls and email</template>
-      </template>
-      <v-btn outlined small :loading="loading" @click="fetchChats(false)">
-        <v-icon left size="14">$refresh-cw</v-icon>
-        Refresh
-      </v-btn>
-    </PageHeader>
-
     <ThingsToKnow feature="chats" />
 
     <div class="inbox">
@@ -78,9 +64,21 @@
         </div>
 
         <div class="inbox__listhead">
-          <span class="text-truncate">{{ listTitle }}</span>
+          <span class="inbox__listtitle text-truncate">{{ listTitle }}</span>
+          <span v-if="total" class="inbox__count">{{ total.toLocaleString() }}</span>
           <button v-if="filtersActive" type="button" class="inbox__clear" @click="clearFilters">
             Clear
+          </button>
+          <button
+            type="button"
+            class="inbox__refresh"
+            :class="{ 'inbox__refresh--busy': loading }"
+            aria-label="Refresh conversations"
+            title="Refresh"
+            :disabled="loading"
+            @click="fetchChats(false)"
+          >
+            <v-icon size="16">$refresh-cw</v-icon>
           </button>
         </div>
 
@@ -161,9 +159,10 @@
                   >
                     {{ chat.ticketStatus === "resolved" ? "Resolved" : "Open" }}
                   </span>
-                  <span class="pill" :class="chat.aiEnabled ? 'pill--muted' : 'pill--off'">
+                  <!-- AI on is the normal case: only flag it when off -->
+                  <span v-if="!chat.aiEnabled" class="pill pill--off">
                     <v-icon size="12">$bot</v-icon>
-                    {{ chat.aiEnabled ? "AI on" : "AI off" }}
+                    AI off
                   </span>
                   <!-- Opened with a pk_test_ key (no webhooks, not learned
                        from, not in reports), or a call from a test link -->
@@ -181,9 +180,13 @@
                     <v-icon size="12">$check</v-icon>
                     Verified
                   </span>
-                  <span class="conv__state" :title="`Chat ${chat.status || 'unknown'}`">
+                  <span
+                    v-if="chat.status && chat.status !== 'unknown'"
+                    class="conv__state"
+                    :title="`Chat ${chat.status}`"
+                  >
                     <span class="dot" :class="getStatusColor(chat.status)" />
-                    {{ chat.status || "unknown" }}
+                    {{ chat.status }}
                   </span>
                 </span>
               </span>
@@ -261,11 +264,10 @@
 
 <script>
 import ThingsToKnow from "@/components/ThingsToKnow.vue";
-import PageHeader from "@/components/ui/PageHeader.vue";
 import EmptyState from "@/components/ui/EmptyState.vue";
 import apiClient from "@/service/axios";
 import ChatView from "../../screens/dashboard/ChatView.vue";
-import { verifiedIdentity } from "@/utils/identity";
+import { formatPhone, verifiedIdentity } from "@/utils/identity";
 import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 export default {
@@ -273,7 +275,6 @@ export default {
     SkeletonView,
     ThingsToKnow,
     ChatView,
-    PageHeader,
     EmptyState,
   },
   data: () => ({
@@ -514,7 +515,9 @@ export default {
     chatTitle(chat) {
       if (chat.platform === "email")
         return chat.emailName || chat.email || chat.chatId;
-      return chat.chatId;
+      // wa_9199… / call_9199…: show the phone number
+      const m = /^(wa|call)_(\d{8,15})$/.exec(chat.chatId || "");
+      return m ? formatPhone(m[2]) : chat.chatId;
     },
 
     emailSubtitle(chat) {
@@ -580,7 +583,7 @@ export default {
    On desktop it fills the space under the header. */
 .inbox {
   display: grid;
-  grid-template-columns: 360px minmax(0, 1fr);
+  grid-template-columns: 340px minmax(0, 1fr);
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -595,13 +598,13 @@ export default {
 }
 
 /* Desktop (fixed cards): the page fills the card under the top bar exactly
-   (6px gaps x2 + 2px border + 64px bar + 24px padding top and bottom) and
+   (6px gaps x2 + 2px border + 64px bar + 12px padding top and bottom) and
    the inbox stretches to the bottom */
 @media (min-width: 1024px) {
   .inbox-page {
     display: flex;
     flex-direction: column;
-    height: calc(100vh - 126px);
+    height: calc(100vh - 102px);
     min-height: 520px;
   }
   .inbox {
@@ -629,8 +632,8 @@ export default {
 .inbox__filters {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 14px 10px;
+  gap: 8px;
+  padding: 10px 10px 8px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -783,9 +786,64 @@ export default {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 16px 6px;
-  color: var(--text-3);
+  padding: 8px 10px 6px 16px;
+  color: var(--text-2);
   font-size: 13px;
+}
+
+.inbox__listtitle {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.inbox__count {
+  padding: 0 7px;
+  border-radius: 10px;
+  background-color: var(--surface-2);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.inbox__refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-left: auto;
+  border-radius: 8px;
+  color: var(--text-2);
+  transition: background-color var(--duration) var(--ease);
+}
+
+.inbox__clear + .inbox__refresh {
+  margin-left: 0;
+}
+
+.inbox__refresh:hover:not(:disabled) {
+  background-color: var(--hover);
+  color: var(--text);
+}
+
+.inbox__refresh:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.inbox__refresh .v-icon {
+  color: inherit !important;
+}
+
+.inbox__refresh--busy .v-icon {
+  animation: inbox-spin 0.9s linear infinite;
+}
+
+@keyframes inbox-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .inbox__clear {
@@ -801,7 +859,7 @@ export default {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding: 0 8px 8px;
+  padding: 0 6px 6px;
 }
 
 /* Phones and tablets: the page fills the screen under the top bar
@@ -846,11 +904,11 @@ export default {
 .conv {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
-  margin: 0 0 2px;
-  padding: 10px;
-  border-radius: 12px;
+  margin: 0 0 1px;
+  padding: 8px 10px;
+  border-radius: 10px;
   text-align: left;
   color: var(--text);
   transition: background-color var(--duration) var(--ease);
@@ -863,6 +921,7 @@ export default {
 .conv--on,
 .conv--on:hover {
   background-color: var(--surface-2);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .conv__avatar {
@@ -870,8 +929,8 @@ export default {
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
 }
 
@@ -892,14 +951,15 @@ export default {
 .conv__title {
   flex: 1;
   min-width: 0;
-  font-size: 14px;
+  color: var(--text);
+  font-size: 14.5px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .conv__time {
   flex-shrink: 0;
-  color: var(--text-3);
+  color: var(--text-2);
   font-size: 12px;
 }
 
@@ -1050,10 +1110,10 @@ export default {
 </style>
 
 <style>
-/* Inbox only: bottom padding equal to the top, so the inbox reaches the bottom */
+/* Inbox only: a slim even padding, so the inbox gets the whole card */
 @media (min-width: 1024px) {
   .app-content:has(.inbox-page) {
-    padding-bottom: 24px !important;
+    padding: 12px !important;
   }
 }
 @media (max-width: 1023px) {
