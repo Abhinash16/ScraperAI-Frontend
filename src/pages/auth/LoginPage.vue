@@ -32,6 +32,20 @@
           <span>{{ snackbarText }}</span>
         </div>
 
+        <template v-if="googleReady">
+          <div class="google-wrap" :class="{ 'google-wrap--busy': googleLoading }">
+            <div ref="googleButton" class="google-btn" />
+            <v-progress-circular
+              v-if="googleLoading"
+              indeterminate
+              size="18"
+              width="2"
+              class="google-wrap__spinner"
+            />
+          </div>
+          <div class="or-divider" role="separator"><span>or</span></div>
+        </template>
+
         <v-form ref="form" v-model="valid" lazy-validation @submit.prevent="submit">
           <label class="field-label" for="login-email">Email</label>
           <v-text-field
@@ -103,6 +117,31 @@ import "@fontsource-variable/dm-sans";
 import AppLogo from "@/components/AppLogo.vue";
 import apiClient, { setAuthToken } from "@/service/axios";
 
+const GOOGLE_CLIENT_ID = process.env.VUE_APP_GOOGLE_CLIENT_ID || "";
+const GSI_SRC = "https://accounts.google.com/gsi/client";
+
+// Loads Google Identity Services once per page; later calls reuse it.
+let gsiPromise = null;
+function loadGoogleIdentity() {
+  if (window.google?.accounts?.id) return Promise.resolve();
+  if (!gsiPromise) {
+    gsiPromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = GSI_SRC;
+      script.async = true;
+      script.defer = true;
+      script.onload = () => resolve();
+      script.onerror = () => {
+        gsiPromise = null;
+        script.remove();
+        reject(new Error("Google sign-in could not be loaded"));
+      };
+      document.head.appendChild(script);
+    });
+  }
+  return gsiPromise;
+}
+
 export default {
 
   components: { AppLogo },
@@ -113,6 +152,8 @@ export default {
       password: "",
       showPassword: false,
       loading: false,
+      googleReady: false,
+      googleLoading: false,
 
       snackbar: false,
       snackbarText: "",
@@ -126,40 +167,97 @@ export default {
     },
   },
 
+  mounted() {
+    this.setUpGoogle();
+  },
+
   methods: {
+    // Shows the Google button only when a client ID is set and Google's
+    // script loads; otherwise the page is just the email/password form.
+    async setUpGoogle() {
+      if (!GOOGLE_CLIENT_ID) return;
+      try {
+        await loadGoogleIdentity();
+      } catch (e) {
+        return;
+      }
+      if (this._isDestroyed) return;
+
+      window.google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: ({ credential }) => this.signInWithGoogle(credential),
+      });
+      this.googleReady = true;
+      await this.$nextTick();
+      if (!this.$refs.googleButton) return;
+      window.google.accounts.id.renderButton(this.$refs.googleButton, {
+        theme: "outline",
+        size: "large",
+        text: "signin_with",
+        width: 320,
+      });
+    },
+
     async submit() {
       if (!this.$refs.form.validate()) return;
 
       this.loading = true;
-
       try {
         const response = await apiClient.post("/clients/login", {
           email: this.email,
           password: this.password,
         });
-
-        const token = response.data.token;
-
-        setAuthToken(token);
-        localStorage.setItem("user-token", token);
-
-        this.snackbarText = "Login successfully!";
-        this.snackbarColor = "success";
-        this.snackbar = true;
-
-        // Small delay for better UX
-        setTimeout(() => {
-          this.$router.push("/dashboard");
-        }, 700);
+        this.finishLogin(response.data.token);
       } catch (error) {
-        this.snackbarText =
+        this.showError(
           error.response?.data?.message ||
-          "Invalid credentials. Please try again.";
-        this.snackbarColor = "error";
-        this.snackbar = true;
+            "Invalid credentials. Please try again."
+        );
       } finally {
         this.loading = false;
       }
+    },
+
+    // The credential goes to the backend as is; the page never reads it.
+    async signInWithGoogle(credential) {
+      if (!credential || this.googleLoading || this.loading) return;
+
+      this.googleLoading = true;
+      this.snackbar = false;
+      try {
+        const response = await apiClient.post("/clients/login/google", {
+          credential,
+        });
+        this.finishLogin(response.data.token);
+      } catch (error) {
+        this.showError(
+          error.response?.data?.message ||
+            "Could not sign in with Google. Please try again."
+        );
+      } finally {
+        this.googleLoading = false;
+      }
+    },
+
+    // Same storage for both ways of signing in.
+    finishLogin(token) {
+      setAuthToken(token);
+      localStorage.setItem("user-token", token);
+
+      this.snackbarText = "Login successfully!";
+      this.snackbarColor = "success";
+      this.snackbar = true;
+
+      // Small delay for better UX
+      setTimeout(() => {
+        this.$router.push("/dashboard");
+      }, 700);
+    },
+
+    showError(message) {
+      this.snackbarText = message;
+      this.snackbarColor = "error";
+      this.snackbar = true;
     },
   },
 };
