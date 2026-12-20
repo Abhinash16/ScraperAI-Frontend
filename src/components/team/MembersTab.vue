@@ -22,6 +22,16 @@
         </v-col>
         <v-spacer />
         <v-col cols="12" md="auto" class="text-right">
+          <v-btn
+            v-if="canInvite"
+            outlined
+            color="primary"
+            class="mr-2"
+            @click="inviteOpen = true"
+          >
+            <v-icon left size="16">$mail</v-icon>
+            Invite by email
+          </v-btn>
           <v-btn color="primary" depressed @click="openDialog('create')">
             <v-icon left size="16">$user-plus</v-icon>
             Add member
@@ -171,6 +181,21 @@
       </v-data-table>
     </v-card>
 
+    <PendingInvites
+      v-if="canInvite"
+      ref="invites"
+      :roles="roles"
+      :my-permissions="myPermissions"
+    />
+
+    <InviteDialog
+      v-if="canInvite"
+      v-model="inviteOpen"
+      :roles="roles"
+      :my-permissions="myPermissions"
+      @sent="onInviteSent"
+    />
+
     <MemberDialog
       v-model="dialog.open"
       :mode="dialog.mode"
@@ -204,13 +229,23 @@ import RoleChip from "@/components/team/RoleChip.vue";
 import MemberDialog from "@/components/team/MemberDialog.vue";
 import ResetMemberPasswordDialog from "@/components/team/ResetMemberPasswordDialog.vue";
 import ConfirmDialog from "@/components/team/ConfirmDialog.vue";
+import InviteDialog from "@/components/team/InviteDialog.vue";
+import PendingInvites from "@/components/team/PendingInvites.vue";
 import { apiError, initialsOf, roleColor, withinLevel, FULL_ACCESS } from "@/utils/team";
 import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 export default {
   name: "MembersTab",
 
-  components: { SkeletonView, RoleChip, MemberDialog, ResetMemberPasswordDialog, ConfirmDialog },
+  components: {
+    SkeletonView,
+    RoleChip,
+    MemberDialog,
+    ResetMemberPasswordDialog,
+    ConfirmDialog,
+    InviteDialog,
+    PendingInvites,
+  },
 
   props: {
     // { _id, permissions } of the signed-in user
@@ -238,6 +273,7 @@ export default {
       ],
 
       dialog: { open: false, mode: "create", member: null },
+      inviteOpen: false,
       resetDialog: { open: false, member: null },
       confirm: { open: false, title: "", text: "", label: "", color: "error", icon: "", loading: false, run: null },
     };
@@ -246,6 +282,10 @@ export default {
   computed: {
     myPermissions() {
       return this.me.permissions || [];
+    },
+
+    canInvite() {
+      return this.hasPermission("user:manage");
     },
 
     roleFilterItems() {
@@ -344,6 +384,10 @@ export default {
       this.search = "";
       this.roleFilter = "all";
       this.statusFilter = "all";
+    },
+
+    onInviteSent(invite) {
+      if (this.$refs.invites) this.$refs.invites.add(invite);
     },
 
     openDialog(mode, member = null) {

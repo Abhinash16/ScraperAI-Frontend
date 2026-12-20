@@ -48,7 +48,7 @@
             <AccountMenu
               rail
               :user="user"
-              :initials="initials"
+              :initials="initials" :accounts="accounts"
               @logout="logoutDialog = true"
             />
           </div>
@@ -108,7 +108,7 @@
                 </template>
                 <span>{{ isDark ? "Light theme" : "Dark theme" }}</span>
               </v-tooltip>
-              <AccountMenu rail :user="user" :initials="initials" @logout="logoutDialog = true" />
+              <AccountMenu rail :user="user" :initials="initials" :accounts="accounts" @logout="logoutDialog = true" />
             </template>
           </SideNav>
         </aside>
@@ -186,7 +186,7 @@
 
               <template v-if="!isDesktop">
                 <NotificationsMenu :items="notifications" @navigate="go" />
-                <AccountMenu :user="user" :initials="initials" @logout="logoutDialog = true" />
+                <AccountMenu :user="user" :initials="initials" :accounts="accounts" @logout="logoutDialog = true" />
               </template>
             </div>
           </header>
@@ -272,6 +272,7 @@ import HelpPanel from "@/components/layout/HelpPanel.vue";
 import SideNav from "@/components/layout/SideNav.vue";
 import SkeletonView from "@/components/ui/SkeletonView.vue";
 import AccountMenu from "@/components/layout/AccountMenu.vue";
+import { loadMyAccounts } from "@/utils/accounts";
 import NotificationsMenu from "@/components/layout/NotificationsMenu.vue";
 import AssistantPanel from "@/components/assistant/AssistantPanel.vue";
 import { ASSISTANT_PERMISSIONS, assistantPanel, openAssistant } from "@/utils/assistant";
@@ -333,6 +334,8 @@ export default {
     // Null until loaded; restricted items stay hidden until then
     perms: null,
     user: null,
+    // Accounts this sign-in can switch to (shown when more than one)
+    accounts: [],
     companyName: "",
     badges: {},
     // Area the sidebar shows; follows the page unless picked on the rail
@@ -511,6 +514,7 @@ export default {
 
   created() {
     this.loadUser();
+    this.loadAccounts();
 
     // Page skeleton, only when a navigation takes a moment (quick ones never
     // show it). Leave guards that cancel run before beforeEach, so a
@@ -550,6 +554,14 @@ export default {
         this.perms = [];
       }
       this.loadBadges();
+    },
+
+    async loadAccounts() {
+      try {
+        this.accounts = await loadMyAccounts();
+      } catch {
+        this.accounts = [];
+      }
     },
 
     async loadBadges() {

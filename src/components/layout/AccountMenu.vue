@@ -45,6 +45,33 @@
         <div class="muted text-truncate">{{ user.email }}</div>
       </div>
       <v-divider v-if="user" />
+      <template v-if="accounts.length > 1">
+        <div class="px-4 pt-3 pb-1 muted">Switch account</div>
+        <v-list dense nav class="pt-0 pb-2">
+          <v-list-item
+            v-for="a in accounts"
+            :key="a.userId"
+            :disabled="!!switching"
+            :input-value="a.current"
+            @click="pick(a)"
+          >
+            <v-list-item-content class="py-1">
+              <v-list-item-title>{{ a.clientName || "Account" }}</v-list-item-title>
+              <v-list-item-subtitle>{{ roleLabel(a.role) }}</v-list-item-subtitle>
+            </v-list-item-content>
+            <v-list-item-action class="my-0">
+              <v-progress-circular
+                v-if="switching === a.userId"
+                indeterminate
+                size="14"
+                width="2"
+              />
+              <v-icon v-else-if="a.current" size="16" color="primary">$check</v-icon>
+            </v-list-item-action>
+          </v-list-item>
+        </v-list>
+        <v-divider />
+      </template>
       <v-list dense nav class="py-2">
         <v-list-item v-for="l in links" :key="l.to" :to="l.to" exact>
           <v-icon size="16" class="mr-3 flex-grow-0">{{ l.icon }}</v-icon>
@@ -87,6 +114,7 @@
 
 <script>
 import { setThemePref, themeState } from "@/utils/theme";
+import { roleLabel, switchAccount } from "@/utils/accounts";
 
 // Avatar button with account links, theme choice and log out.
 // `rail` opens it to the right of the icon rail instead of below the top bar.
@@ -96,12 +124,15 @@ export default {
   props: {
     user: { type: Object, default: null },
     initials: { type: String, default: "" },
+    // [{ userId, clientName, role, current }] this sign-in can switch between
+    accounts: { type: Array, default: () => [] },
     rail: Boolean,
     wide: Boolean,
   },
 
   data: () => ({
     open: false,
+    switching: null,
     THEME_OPTIONS: [
       { value: "light", label: "Light", icon: "$sun" },
       { value: "dark", label: "Dark", icon: "$moon" },
@@ -121,6 +152,19 @@ export default {
 
   methods: {
     setThemePref,
+    roleLabel,
+
+    // Opens another company's dashboard; the page reloads on success.
+    async pick(account) {
+      if (account.current || this.switching) return;
+      this.switching = account.userId;
+      try {
+        await switchAccount(account.userId);
+      } catch (err) {
+        this.switching = null;
+        this.$toast.error(err?.response?.data?.message || "Could not switch account");
+      }
+    },
 
     logout() {
       this.open = false;

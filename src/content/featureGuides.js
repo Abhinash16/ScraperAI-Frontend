@@ -760,11 +760,13 @@ export const FEATURE_GUIDES = [
       "Invite people and decide what each person can do with roles and permissions.",
     steps: [
       "Create roles, for example Agent (chat:read and chat:reply) and Admin (everything).",
-      "Invite members and give each one a role.",
+      "Invite people by email with a role (Invite by email). They get a link that works once, for 7 days, and join by setting a password or with Google. You can also copy the link and send it yourself.",
+      "Pending invites show under the members list: send one again (the old link stops working) or cancel it.",
     ],
     thingsToKnow: [
       "Give people only the permissions they need. Settings, domains, and API keys need settings:manage.",
       "When someone leaves, remove them from Team right away.",
+      "Someone on more than one team signs in with the same email and picks the company, and can switch from the avatar menu.",
     ],
   },
 ];
