@@ -279,8 +279,15 @@
                 >
                   <div>
                     <!-- TEXT MESSAGE -->
+                    <!-- A formatted team email (cleaned by the server) -->
+                    <div
+                      v-if="message.type === 'text' && safeHtml(message)"
+                      class="cv-html text-body-2"
+                      :class="message.sender === 'user' ? '' : 'cv-html--dark'"
+                      v-html="safeHtml(message)"
+                    />
                     <ChatText
-                      v-if="message.type === 'text'"
+                      v-else-if="message.type === 'text'"
                       :text="message.text"
                       :class="[
                         'text-body-2',
@@ -502,14 +509,20 @@
 
           <v-divider></v-divider>
 
+          <!-- Where the reply goes, or why it can't be sent -->
+          <div v-if="replyNote" class="cv-reply-to" :class="{ 'cv-reply-to--blocked': composerBlocked }">
+            <v-icon size="14">{{ composerBlocked ? "$circle-alert" : replyNote.icon }}</v-icon>
+            <span>{{ replyNote.text }}</span>
+          </div>
+
           <!-- INPUT AREA: email gets a formatting editor -->
           <div v-if="isEmail" class="cv-compose">
             <EmailComposer
-              :disabled="ticketStatus === 'resolved'"
+              :disabled="composerBlocked"
               placeholder="Write your reply…"
               :hint="ticketStatus === 'resolved'
                 ? 'Reopen the chat to reply.'
-                : 'Sent in the customer\'s email thread. The bot pauses for 24 h. Ctrl+Enter to send.'"
+                : 'The bot pauses for 24 h after your reply. Ctrl+Enter to send.'"
               @typing="handleTyping"
               @send="sendEmail"
             />
@@ -517,7 +530,7 @@
           <v-card-actions v-else class="pa-3">
             <v-text-field
               v-model="newMessage"
-              :disabled="ticketStatus === 'resolved' || platform === 'whatsapp' || isCall"
+              :disabled="composerBlocked"
               @keyup.enter="sendMessage"
               @input="handleTyping"
               :placeholder="composerPlaceholder"
@@ -537,7 +550,7 @@
               rounded
               aria-label="Send"
               @click="sendMessage"
-              :disabled="!newMessage.trim() || ticketStatus === 'resolved' || isCall"
+              :disabled="!newMessage.trim() || composerBlocked"
             >
               <v-icon :left="!$vuetify.breakpoint.xsOnly">$send</v-icon>
               <span v-if="!$vuetify.breakpoint.xsOnly">Send</span>
@@ -674,6 +687,10 @@ export default {
       summaryRetries: 0,
       summaryTimer: null,
       now: Date.now(),
+      // GET /chats/:chatId/reply-status: { channel, canReply, reason,
+      // message, to, windowExpiresAt, aiEnabled, botPausedUntil }; null when
+      // not loaded (older backend: the old rules apply)
+      replyStatus: null,
       clockTimer: null,
       newMessage: "",
       socket: null,
@@ -809,15 +826,40 @@ export default {
         return { icon: "$whatsapp", color: "green darken-1", bg: "green lighten-5", title: "WhatsApp" };
       return { icon: "$globe", color: "blue darken-2", bg: "blue lighten-5", title: "Website chat" };
     },
+    // The WhatsApp window passed while the page was open
+    windowPassed() {
+      const until = this.replyStatus?.windowExpiresAt;
+      return !!until && new Date(until) <= this.now;
+    },
+    composerBlocked() {
+      if (this.ticketStatus === "resolved" || this.isCall) return true;
+      if (this.replyStatus) return !this.replyStatus.canReply || this.windowPassed;
+      return this.platform === "whatsapp";
+    },
+    // The line above the composer
+    replyNote() {
+      if (this.isCall) return null;
+      if (this.ticketStatus === "resolved") return { icon: "$info", text: "This chat is resolved. Reopen it to reply." };
+      const st = this.replyStatus;
+      if (!st) return null;
+      if (this.windowPassed) {
+        return { icon: "$clock", text: "WhatsApp's 24-hour reply window has closed. You can reply when the customer writes again." };
+      }
+      if (!st.canReply) return { icon: "$info", text: st.message || "You can't reply in this chat." };
+      if (st.channel === "whatsapp") {
+        return { icon: "$whatsapp", text: `Replying on WhatsApp to ${formatPhone(st.to) || "the customer"}` };
+      }
+      if (st.channel === "email") return { icon: "$mail", text: `Replying by email to ${st.to || "the customer"}` };
+      return { icon: "$globe", text: "Replying in the website chat" };
+    },
     composerPlaceholder() {
       if (this.isCall) return "This is a phone call. You can read it but not reply here.";
-      if (this.isEmail)
-        return "Reply by email (sent in the customer's thread; the bot pauses for 24 h)...";
+      if (this.platform === "whatsapp") return "Type a WhatsApp reply...";
       return "Type your message...";
     },
     // An agent's email reply keeps the bot out of the chat for 24 h
     botPausedUntil() {
-      const until = this.emailInfo.agentActiveUntil;
+      const until = this.replyStatus?.botPausedUntil || this.emailInfo.agentActiveUntil;
       return until && new Date(until) > this.now ? until : null;
     },
     // Email messages whose subject differs from the previous email's
@@ -837,7 +879,7 @@ export default {
     // WhatsApp's 24 h free-form reply window, for the newest conversation
     replyWindow() {
       if (this.platform !== "whatsapp") return null;
-      const expires = this.conversations[0]?.whatsappWindowExpiresAt;
+      const expires = this.replyStatus?.windowExpiresAt || this.conversations[0]?.whatsappWindowExpiresAt;
       if (!expires) return null;
       const ms = new Date(expires) - this.now;
       if (ms <= 0) {
@@ -913,6 +955,7 @@ export default {
 
       try {
         await this.fetchChatInfo();
+        this.loadReplyStatus();
         this.loadConversations();
         await this.connectSocket();
       } catch (error) {
@@ -969,6 +1012,16 @@ export default {
           this.showError(message || "Chat error. Please try again.");
         });
 
+        // Reply refused: { code: window_closed | not_connected | no_phone |
+        // read_only | empty | too_long | rate_limited, message }
+        this.socket.on("error", (err) => {
+          const message = (err && err.message) || "Your reply wasn't sent. Please try again.";
+          this.showError(message);
+          if (err && ["window_closed", "not_connected", "no_phone", "read_only"].includes(err.code)) {
+            this.loadReplyStatus();
+          }
+        });
+
         this.socket.on("previousMessages", (messages) => {
           this.messages = messages || [];
         });
@@ -984,6 +1037,9 @@ export default {
             }
 
             this.messages.push(message);
+            // The customer wrote (the WhatsApp window moves) or we replied
+            // (the bot pauses): re-check where replies can go
+            if (message.sender === "user" || message.sender === "client") this.scheduleReplyStatus();
             // A customer's promise schedules a reminder; sending it, your team
             // replying or a hand-off clears it (the banner re-checks, debounced)
             this.reminderRefresh += 1;
@@ -1027,6 +1083,31 @@ export default {
         this.showTypingIndicator = false;
         this.typingMessage = null;
       }
+    },
+
+    async loadReplyStatus() {
+      const chatId = this.chatId;
+      try {
+        const { data } = await apiClient.get(`/chats/${encodeURIComponent(chatId)}/reply-status`);
+        if (chatId === this.chatId) this.replyStatus = data.data || null;
+      } catch {
+        // Older backend or no access: keep the old rules
+        if (chatId === this.chatId) this.replyStatus = null;
+      }
+    },
+
+    scheduleReplyStatus() {
+      clearTimeout(this.replyStatusTimer);
+      this.replyStatusTimer = setTimeout(() => this.loadReplyStatus(), 1500);
+    },
+
+    // message.html is cleaned by the server (allowlist); this is a second,
+    // cheap check before it goes into the page
+    safeHtml(message) {
+      const html = message && message.html;
+      if (!html || typeof html !== "string") return "";
+      if (/<\s*(script|iframe|object|embed|img|style|svg)|\son\w+\s*=|javascript:/i.test(html)) return "";
+      return html;
     },
 
     async fetchChatInfo() {
@@ -1266,6 +1347,7 @@ export default {
 
   beforeDestroy() {
     clearInterval(this.clockTimer);
+    clearTimeout(this.replyStatusTimer);
     clearTimeout(this.summaryTimer);
     if (this.socket) {
       this.socket.disconnect();
@@ -1559,6 +1641,71 @@ export default {
 
 .cv-compose {
   padding: 10px 12px 12px;
+}
+
+.cv-reply-to {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px 0;
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.cv-reply-to .v-icon {
+  color: inherit !important;
+}
+
+.cv-reply-to--blocked {
+  color: var(--warning-text);
+}
+
+.cv-reply-to + .v-card__actions {
+  padding-top: 6px !important;
+}
+
+.cv-reply-to + .cv-compose {
+  padding-top: 6px;
+}
+
+/* Formatted email in the thread */
+.cv-html {
+  max-width: 560px;
+  overflow-wrap: anywhere;
+}
+
+.cv-html ::v-deep p {
+  margin: 0 0 6px;
+}
+
+.cv-html ::v-deep p:last-child {
+  margin-bottom: 0;
+}
+
+.cv-html ::v-deep ul,
+.cv-html ::v-deep ol {
+  margin: 0 0 6px;
+  padding-left: 20px;
+}
+
+.cv-html ::v-deep h2,
+.cv-html ::v-deep h3 {
+  margin: 4px 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.cv-html ::v-deep blockquote {
+  margin: 0 0 6px;
+  padding-left: 10px;
+  border-left: 3px solid currentColor;
+  opacity: 0.85;
+}
+
+.cv-html--dark,
+.cv-html--dark ::v-deep a {
+  color: #fff;
 }
 
 .callback-strip {
