@@ -28,7 +28,12 @@ apiClient.interceptors.response.use(
   },
   (error) => {
     // Handle errors
-    if (error.response && error.response.status === 401) {
+    // A 401 from a login request means "wrong details", not "session over":
+    // let the login page show the message instead of logging out.
+    const isLoginRequest = /^\/?clients\/login(\/|$)/.test(
+      error.config?.url || "",
+    );
+    if (error.response && error.response.status === 401 && !isLoginRequest) {
       if (error.response.data.message === "Token has expired") {
         // Token has expired - handle it here
         alert("Your session has expired. Please log in again.");

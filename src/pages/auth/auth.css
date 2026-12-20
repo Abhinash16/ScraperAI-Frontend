@@ -280,6 +280,44 @@
   color: #fff !important;
 }
 
+/* Sign in with Google: Google draws the button itself */
+.google-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.google-wrap--busy .google-btn {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.google-wrap__spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: -9px 0 0 -9px;
+  color: var(--primary) !important;
+}
+
+.or-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.or-divider::before,
+.or-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: var(--pill-border);
+}
+
 .error-box {
   display: flex;
   align-items: flex-start;
