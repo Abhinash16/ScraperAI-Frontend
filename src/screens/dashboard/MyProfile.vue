@@ -195,13 +195,17 @@
                 <div class="flex-grow-1 mr-4 my-1">
                   <div class="text-subtitle-2 font-weight-bold grey--text text--darken-4">Password</div>
                   <div class="text-caption grey--text text--darken-1">
-                    <template v-if="canResetPassword">Change the password you sign in with.</template>
-                    <template v-else>Ask an admin to reset your password.</template>
+                    <template v-if="hasPassword">
+                      One password for every company you're on. Only you can change it.
+                    </template>
+                    <template v-else>
+                      You sign in with Google. Set a password to sign in with your email too.
+                    </template>
                   </div>
                 </div>
-                <v-btn v-if="canResetPassword" outlined color="primary" class="my-1" @click="resetDialog = true">
+                <v-btn outlined color="primary" class="my-1" @click="resetDialog = true">
                   <v-icon left size="16">$rotate-ccw-key</v-icon>
-                  Change password
+                  {{ hasPassword ? "Change password" : "Set a password" }}
                 </v-btn>
               </div>
             </v-card>
@@ -250,19 +254,18 @@
       </div>
     </div>
 
-    <ResetPasswordDialog
-      v-if="user._id"
+    <ChangePasswordDialog
       v-model="resetDialog"
-      :userId="user._id"
-      title="Change Password"
-      @success="$toast.success('Password updated')"
+      :has-password="hasPassword"
+      :email="user.email || ''"
+      @saved="onPasswordSaved"
     />
   </div>
 </template>
 
 <script>
 import apiClient, { setAuthToken } from "@/service/axios";
-import ResetPasswordDialog from "@/components/ResetPasswordDialog.vue";
+import ChangePasswordDialog from "@/components/profile/ChangePasswordDialog.vue";
 import IpAllowlist from "@/components/profile/IpAllowlist.vue";
 import SectionList from "@/components/ui/SectionList.vue";
 import SkeletonView from "@/components/ui/SkeletonView.vue";
@@ -286,7 +289,7 @@ const COMPANY_FIELDS = [
 ];
 
 export default {
-  components: { SkeletonView, ResetPasswordDialog, IpAllowlist, SectionList },
+  components: { SkeletonView, ChangePasswordDialog, IpAllowlist, SectionList },
 
   data() {
     return {
@@ -351,9 +354,13 @@ export default {
       return this.role?.permissions || [];
     },
 
-    canResetPassword() {
-      return this.hasPermission("user:reset-password");
+    // Whether this login has a password (Google-only logins don't). Older
+    // backends don't say: assume it does.
+    hasPassword() {
+      const v = this.account?.hasPassword ?? this.account?.user?.hasPassword;
+      return v !== false;
     },
+
 
     initials() {
       const name = (this.user.name || this.user.email || "").trim();
@@ -425,6 +432,11 @@ export default {
     resetCompany() {
       this.company = { ...this.savedCompany };
       this.$refs.companyForm?.resetValidation();
+    },
+
+    onPasswordSaved() {
+      this.$toast.success(this.hasPassword ? "Password changed" : "Password set");
+      if (this.account) this.account = { ...this.account, hasPassword: true };
     },
 
     async load() {

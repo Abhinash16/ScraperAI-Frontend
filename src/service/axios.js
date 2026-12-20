@@ -28,10 +28,11 @@ apiClient.interceptors.response.use(
   },
   (error) => {
     // Handle errors
-    // A 401 from a sign-in request (login, choose an account, an invite link)
+    // A 401 from a sign-in request (login, choose an account, an invite link,
+    // verify email, forgot password)
     // means "wrong details" or "link no longer works", not "session over":
     // let the page show the message instead of logging out.
-    const isLoginRequest = /^\/?(clients\/login(\/|$)|invites\/)/.test(
+    const isLoginRequest = /^\/?(clients\/login(\/|$)|invites\/|auth\/)/.test(
       error.config?.url || "",
     );
     if (error.response && error.response.status === 401 && !isLoginRequest) {

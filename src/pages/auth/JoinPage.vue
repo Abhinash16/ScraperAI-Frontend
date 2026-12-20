@@ -64,7 +64,9 @@
                 class="google-wrap__spinner"
               />
             </div>
-            <div class="or-divider" role="separator"><span>or set a password</span></div>
+            <div class="or-divider" role="separator">
+              <span>{{ hasAccount ? "or use your password" : "or set a password" }}</span>
+            </div>
           </template>
 
           <v-form ref="form" @submit.prevent="acceptWithPassword">
@@ -76,38 +78,56 @@
               outlined
               readonly
               class="field"
-              hint="The invite is for this email."
+              :hint="hasAccount ? 'You already have a scraperAI login with this email.' : 'The invite is for this email.'"
               persistent-hint
             />
 
-            <label class="field-label mt-2" for="join-name">Your name</label>
-            <v-text-field
-              id="join-name"
-              v-model.trim="name"
-              autocomplete="name"
-              placeholder="Your name"
-              outlined
-              class="field"
-            />
+            <p v-if="choosingForExisting" class="join-note">
+              You already have a scraperAI login with this email. Choose one password
+              for all your companies, or continue with Google.
+            </p>
 
-            <label class="field-label" for="join-password">Password</label>
+            <template v-if="!hasAccount && !choosingForExisting">
+              <label class="field-label mt-2" for="join-name">Your name</label>
+              <v-text-field
+                id="join-name"
+                v-model.trim="name"
+                autocomplete="name"
+                placeholder="Your name"
+                outlined
+                class="field"
+              />
+            </template>
+
+            <div class="field-label-row" :class="{ 'mt-2': hasAccount }">
+              <label class="field-label" for="join-password">
+                {{ hasAccount ? "Your password" : "Choose a password" }}
+              </label>
+              <router-link
+                v-if="hasAccount"
+                :to="{ path: '/forgot-password', query: { email: invite.email } }"
+                class="field-link"
+              >
+                Forgot password?
+              </router-link>
+            </div>
             <v-text-field
               id="join-password"
               v-model="password"
               :type="showPassword ? 'text' : 'password'"
-              autocomplete="new-password"
-              placeholder="At least 8 characters"
+              :autocomplete="hasAccount ? 'current-password' : 'new-password'"
+              :placeholder="hasAccount ? 'Your password' : 'At least 8 characters'"
               outlined
               class="field"
               :append-icon="showPassword ? '$eye-off' : '$eye'"
-              :rules="[(v) => (v || '').length >= 8 || 'Use at least 8 characters']"
+              :rules="passwordRules"
               @click:append="showPassword = !showPassword"
             />
 
             <button type="submit" class="send" :disabled="saving || googleLoading">
               <v-progress-circular v-if="saving" indeterminate size="18" width="2" />
               <template v-else>
-                Join {{ invite.companyName || "the team" }}
+                {{ hasAccount ? "Sign in and join" : `Join ${invite.companyName || "the team"}` }}
                 <v-icon size="16">$arrow-right</v-icon>
               </template>
             </button>
@@ -151,6 +171,23 @@ export default {
   }),
 
   computed: {
+    // The email already has a login with one password: sign in to join.
+    // A login without one yet (older accounts, Google-only) chooses one here:
+    // the invite proves the email, so it becomes the password for every company.
+    hasAccount() {
+      return this.invite.hasAccount === true && this.invite.hasPassword === true;
+    },
+
+    choosingForExisting() {
+      return this.invite.hasAccount === true && this.invite.hasPassword !== true;
+    },
+
+    passwordRules() {
+      return this.hasAccount
+        ? [(v) => !!v || "Enter your password"]
+        : [(v) => (v || "").length >= 8 || "Use at least 8 characters"];
+    },
+
     token() {
       return String(this.$route.query.token || "");
     },
@@ -219,7 +256,7 @@ export default {
       try {
         const { data } = await apiClient.post(`/invites/${encodeURIComponent(this.token)}/accept`, {
           ...body,
-          ...(this.name ? { name: this.name } : {}),
+          ...(this.name && !this.invite.hasAccount ? { name: this.name } : {}),
         });
         storeLogin(data.token);
         // A full load, so the dashboard starts fresh with the new account
@@ -241,6 +278,13 @@ export default {
 
 <style scoped src="./auth.css"></style>
 <style scoped>
+.join-note {
+  margin: 12px 0 4px;
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 21px;
+}
+
 .glass--center {
   display: flex;
   justify-content: center;

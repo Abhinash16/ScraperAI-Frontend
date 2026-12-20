@@ -22,19 +22,9 @@
         </v-col>
         <v-spacer />
         <v-col cols="12" md="auto" class="text-right">
-          <v-btn
-            v-if="canInvite"
-            outlined
-            color="primary"
-            class="mr-2"
-            @click="inviteOpen = true"
-          >
-            <v-icon left size="16">$mail</v-icon>
-            Invite by email
-          </v-btn>
-          <v-btn color="primary" depressed @click="openDialog('create')">
+          <v-btn v-if="canInvite" color="primary" depressed @click="inviteOpen = true">
             <v-icon left size="16">$user-plus</v-icon>
-            Add member
+            Invite member
           </v-btn>
         </v-col>
       </v-row>
@@ -72,12 +62,12 @@
           {{ users.length ? "No members match your filters" : "No members yet" }}
         </div>
         <div class="text-body-2 grey--text text--darken-1 mb-4">
-          {{ users.length ? "Try a different search or filter." : "Add your first team member." }}
+          {{ users.length ? "Try a different search or filter." : "Invite your first team member." }}
         </div>
         <v-btn v-if="users.length" small outlined color="primary" @click="clearFilters">Clear filters</v-btn>
-        <v-btn v-else small depressed color="primary" @click="openDialog('create')">
+        <v-btn v-else-if="canInvite" small depressed color="primary" @click="inviteOpen = true">
           <v-icon left size="14">$user-plus</v-icon>
-          Add member
+          Invite member
         </v-btn>
       </div>
 
@@ -207,8 +197,6 @@
       @open-roles="dialog.open = false; $emit('open-roles')"
     />
 
-    <ResetMemberPasswordDialog v-model="resetDialog.open" :member="resetDialog.member" />
-
     <ConfirmDialog
       v-model="confirm.open"
       :title="confirm.title"
@@ -227,7 +215,6 @@
 import apiClient from "@/service/axios";
 import RoleChip from "@/components/team/RoleChip.vue";
 import MemberDialog from "@/components/team/MemberDialog.vue";
-import ResetMemberPasswordDialog from "@/components/team/ResetMemberPasswordDialog.vue";
 import ConfirmDialog from "@/components/team/ConfirmDialog.vue";
 import InviteDialog from "@/components/team/InviteDialog.vue";
 import PendingInvites from "@/components/team/PendingInvites.vue";
@@ -241,7 +228,6 @@ export default {
     SkeletonView,
     RoleChip,
     MemberDialog,
-    ResetMemberPasswordDialog,
     ConfirmDialog,
     InviteDialog,
     PendingInvites,
@@ -272,9 +258,8 @@ export default {
         { text: "", value: "actions", sortable: false, align: "end", width: 56 },
       ],
 
-      dialog: { open: false, mode: "create", member: null },
+      dialog: { open: false, mode: "edit", member: null },
       inviteOpen: false,
-      resetDialog: { open: false, member: null },
       confirm: { open: false, title: "", text: "", label: "", color: "error", icon: "", loading: false, run: null },
     };
   },
@@ -356,9 +341,6 @@ export default {
             : { id: "activate", label: "Activate", icon: "$user-check" },
         );
       }
-      if (this.hasPermission("user:reset-password") && !this.isSelf(u) && withinLevel(u.roleId?.permissions, this.myPermissions)) {
-        actions.push({ id: "reset", label: "Reset password", icon: "$rotate-ccw-key" });
-      }
       if (manage) actions.push({ id: "remove", label: "Remove", icon: "$trash-2", color: "error" });
       return actions;
     },
@@ -414,7 +396,6 @@ export default {
       if (id === "edit") this.openDialog("edit", u);
       else if (id === "role") this.openDialog("role", u);
       else if (id === "activate") this.setStatus(u, 1);
-      else if (id === "reset") this.resetDialog = { open: true, member: u };
       else if (id === "deactivate") {
         this.openConfirm({
           title: "Deactivate member?",

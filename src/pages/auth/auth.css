@@ -318,6 +318,36 @@
   background-color: var(--pill-border);
 }
 
+.field-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.field-link {
+  margin-bottom: 6px;
+  color: var(--primary);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.field-link:hover {
+  text-decoration: underline;
+}
+
+/* Verify email with a code */
+.verify {
+  display: flex;
+  flex-direction: column;
+}
+
+.verify__text {
+  margin: 0 0 16px;
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 21px;
+}
+
 /* Choose an account */
 .accounts {
   display: flex;
