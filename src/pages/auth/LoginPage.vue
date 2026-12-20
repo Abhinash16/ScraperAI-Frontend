@@ -22,8 +22,14 @@
         <v-icon size="14" class="announce__spark">$sparkles</v-icon>
         AI support for WhatsApp and your website, answering from your own knowledge
       </p>
-      <h1 class="headline">Welcome back</h1>
-      <p class="lede">Sign in to manage your chatbot.</p>
+      <h1 class="headline">{{ choice ? "Choose an account" : "Welcome back" }}</h1>
+      <p class="lede">
+        {{
+          choice
+            ? "Your email is on more than one team. Pick the one to open."
+            : "Sign in to manage your chatbot."
+        }}
+      </p>
 
       <!-- Glass card -->
       <div class="glass">
@@ -32,7 +38,37 @@
           <span>{{ snackbarText }}</span>
         </div>
 
-        <template v-if="googleReady">
+        <!-- Choose an account: one email on several companies' teams -->
+        <div v-if="choice" class="accounts">
+          <button
+            v-for="a in choice.accounts"
+            :key="a.userId"
+            type="button"
+            class="account-row"
+            :disabled="!!selecting"
+            @click="selectAccount(a)"
+          >
+            <span class="account-row__avatar">{{ initialsOf(a.clientName) }}</span>
+            <span class="account-row__text">
+              <span class="account-row__name">{{ a.clientName || "Account" }}</span>
+              <span class="account-row__role">{{ roleLabel(a.role) }}<template v-if="a.name"> · {{ a.name }}</template></span>
+            </span>
+            <v-progress-circular
+              v-if="selecting === a.userId"
+              indeterminate
+              size="18"
+              width="2"
+              class="account-row__end"
+            />
+            <v-icon v-else size="16" class="account-row__end">$chevron-right</v-icon>
+          </button>
+          <button type="button" class="back-link" :disabled="!!selecting" @click="backToForm()">
+            <v-icon size="14">$arrow-left</v-icon>
+            Use a different sign-in
+          </button>
+        </div>
+
+        <template v-if="!choice && googleReady">
           <div class="google-wrap" :class="{ 'google-wrap--busy': googleLoading }">
             <div ref="googleButton" class="google-btn" />
             <v-progress-circular
@@ -46,7 +82,7 @@
           <div class="or-divider" role="separator"><span>or</span></div>
         </template>
 
-        <v-form ref="form" v-model="valid" lazy-validation @submit.prevent="submit">
+        <v-form v-show="!choice" ref="form" v-model="valid" lazy-validation @submit.prevent="submit">
           <label class="field-label" for="login-email">Email</label>
           <v-text-field
             id="login-email"
@@ -115,32 +151,10 @@
 import "@fontsource/montserrat/400.css";
 import "@fontsource-variable/dm-sans";
 import AppLogo from "@/components/AppLogo.vue";
-import apiClient, { setAuthToken } from "@/service/axios";
-
-const GOOGLE_CLIENT_ID = process.env.VUE_APP_GOOGLE_CLIENT_ID || "";
-const GSI_SRC = "https://accounts.google.com/gsi/client";
-
-// Loads Google Identity Services once per page; later calls reuse it.
-let gsiPromise = null;
-function loadGoogleIdentity() {
-  if (window.google?.accounts?.id) return Promise.resolve();
-  if (!gsiPromise) {
-    gsiPromise = new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = GSI_SRC;
-      script.async = true;
-      script.defer = true;
-      script.onload = () => resolve();
-      script.onerror = () => {
-        gsiPromise = null;
-        script.remove();
-        reject(new Error("Google sign-in could not be loaded"));
-      };
-      document.head.appendChild(script);
-    });
-  }
-  return gsiPromise;
-}
+import apiClient from "@/service/axios";
+import { prepareGoogle, renderGoogleButton } from "@/utils/googleSignIn";
+import { isChooseResponse, roleLabel, storeLogin } from "@/utils/accounts";
+import { initialsOf } from "@/utils/team";
 
 export default {
 
@@ -154,6 +168,10 @@ export default {
       loading: false,
       googleReady: false,
       googleLoading: false,
+
+      // { selectionToken, accounts } when the email is on several teams
+      choice: null,
+      selecting: null,
 
       snackbar: false,
       snackbarText: "",
@@ -172,30 +190,17 @@ export default {
   },
 
   methods: {
+    roleLabel,
+    initialsOf,
+
     // Shows the Google button only when a client ID is set and Google's
     // script loads; otherwise the page is just the email/password form.
     async setUpGoogle() {
-      if (!GOOGLE_CLIENT_ID) return;
-      try {
-        await loadGoogleIdentity();
-      } catch (e) {
-        return;
-      }
-      if (this._isDestroyed) return;
-
-      window.google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: ({ credential }) => this.signInWithGoogle(credential),
-      });
+      const ready = await prepareGoogle((credential) => this.signInWithGoogle(credential));
+      if (!ready || this._isDestroyed) return;
       this.googleReady = true;
       await this.$nextTick();
-      if (!this.$refs.googleButton) return;
-      window.google.accounts.id.renderButton(this.$refs.googleButton, {
-        theme: "outline",
-        size: "large",
-        text: "signin_with",
-        width: 320,
-      });
+      renderGoogleButton(this.$refs.googleButton);
     },
 
     async submit() {
@@ -207,7 +212,7 @@ export default {
           email: this.email,
           password: this.password,
         });
-        this.finishLogin(response.data.token);
+        this.handleLogin(response.data);
       } catch (error) {
         this.showError(
           error.response?.data?.message ||
@@ -228,7 +233,7 @@ export default {
         const response = await apiClient.post("/clients/login/google", {
           credential,
         });
-        this.finishLogin(response.data.token);
+        this.handleLogin(response.data);
       } catch (error) {
         this.showError(
           error.response?.data?.message ||
@@ -239,10 +244,52 @@ export default {
       }
     },
 
-    // Same storage for both ways of signing in.
+    // A login answer either signs in or, when the email is on several teams,
+    // lists the accounts to choose from (no token yet).
+    handleLogin(body) {
+      if (isChooseResponse(body)) {
+        this.snackbar = false;
+        this.choice = { selectionToken: body.selectionToken, accounts: body.accounts };
+        return;
+      }
+      this.finishLogin(body.token);
+    },
+
+    async selectAccount(account) {
+      if (this.selecting || !this.choice) return;
+      this.selecting = account.userId;
+      this.snackbar = false;
+      try {
+        const response = await apiClient.post("/clients/login/select", {
+          selectionToken: this.choice.selectionToken,
+          userId: account.userId,
+        });
+        this.finishLogin(response.data.token);
+      } catch (error) {
+        const message =
+          error.response?.data?.message || "Could not open that account. Please try again.";
+        // 401: the choice expired or was used; sign in again
+        if (error.response?.status === 401) this.backToForm(message);
+        else this.showError(message);
+      } finally {
+        this.selecting = null;
+      }
+    },
+
+    async backToForm(message) {
+      this.choice = null;
+      if (message) this.showError(message);
+      else this.snackbar = false;
+      // The Google button's element was removed with the chooser shown
+      if (this.googleReady) {
+        await this.$nextTick();
+        renderGoogleButton(this.$refs.googleButton);
+      }
+    },
+
+    // Same storage for every way of signing in.
     finishLogin(token) {
-      setAuthToken(token);
-      localStorage.setItem("user-token", token);
+      storeLogin(token);
 
       this.snackbarText = "Login successfully!";
       this.snackbarColor = "success";

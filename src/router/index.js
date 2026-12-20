@@ -11,6 +11,8 @@ const routes = [
   { path: "/", component: LandingPage },
   { path: "/login", component: LoginPage },
   { path: "/signup", component: SignupPage },
+  // Invite link from email (public)
+  { path: "/join", component: () => import("../pages/auth/JoinPage.vue") },
   {
     path: "/dashboard",
     component: () => import("../layouts/DashboardLayout.vue"),
