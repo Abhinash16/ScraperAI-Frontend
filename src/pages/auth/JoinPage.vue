@@ -82,7 +82,12 @@
               persistent-hint
             />
 
-            <template v-if="!hasAccount">
+            <p v-if="choosingForExisting" class="join-note">
+              You already have a scraperAI login with this email. Choose one password
+              for all your companies, or continue with Google.
+            </p>
+
+            <template v-if="!hasAccount && !choosingForExisting">
               <label class="field-label mt-2" for="join-name">Your name</label>
               <v-text-field
                 id="join-name"
@@ -166,9 +171,15 @@ export default {
   }),
 
   computed: {
-    // The email already has a login (one per person): sign in to join
+    // The email already has a login with one password: sign in to join.
+    // A login without one yet (older accounts, Google-only) chooses one here:
+    // the invite proves the email, so it becomes the password for every company.
     hasAccount() {
-      return this.invite.hasAccount === true;
+      return this.invite.hasAccount === true && this.invite.hasPassword === true;
+    },
+
+    choosingForExisting() {
+      return this.invite.hasAccount === true && this.invite.hasPassword !== true;
     },
 
     passwordRules() {
@@ -245,7 +256,7 @@ export default {
       try {
         const { data } = await apiClient.post(`/invites/${encodeURIComponent(this.token)}/accept`, {
           ...body,
-          ...(this.name && !this.hasAccount ? { name: this.name } : {}),
+          ...(this.name && !this.invite.hasAccount ? { name: this.name } : {}),
         });
         storeLogin(data.token);
         // A full load, so the dashboard starts fresh with the new account
@@ -267,6 +278,13 @@ export default {
 
 <style scoped src="./auth.css"></style>
 <style scoped>
+.join-note {
+  margin: 12px 0 4px;
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 21px;
+}
+
 .glass--center {
   display: flex;
   justify-content: center;

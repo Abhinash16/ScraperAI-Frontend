@@ -376,10 +376,14 @@ export default {
       }
     },
 
-    // 410: the verification expired; carry on with what the login gave
+    // 401: the verification itself expired (30 min) or was used: carry on
+    // with what the login gave. 410 (code expired), 429 (too many) and 400
+    // (wrong code) keep the step open so a new code can be sent.
     verifyFailed(error, fallback) {
+      const status = error.response?.status;
       const message = error.response?.data?.message || fallback;
-      if (error.response?.status === 410) this.skipVerify();
+      if (status === 401) this.skipVerify();
+      else if (status === 410 || status === 429) this.verify.code = "";
       this.showError(message);
     },
 
