@@ -228,7 +228,7 @@ export const FEATURE_GUIDES = [
     summary:
       "API keys let your own website or app use ScraperAI chat through our SDKs. Publishable keys go in your site or app, and you choose which domains and app IDs may use them. Secret keys stay on your servers. Test keys let you try everything without sending webhooks or affecting your reports. Revoking a key stops it immediately.",
     steps: [
-      "Open Team & security → API keys and create a key.",
+      "Open your avatar menu → Team & security → API keys and create a key.",
       "For a website or app, create a publishable key and add your domains and app IDs.",
       "For your servers, create a secret key and store it right away: you'll only see it once.",
       "Try things with a test key first, then switch to a live key.",
@@ -763,6 +763,7 @@ export const FEATURE_GUIDES = [
       "Invite members and give each one a role.",
     ],
     thingsToKnow: [
+      "Team & security opens from your avatar menu (your initials), next to Account.",
       "Give people only the permissions they need. Settings, domains, and API keys need settings:manage.",
       "When someone leaves, remove them from Team right away.",
     ],

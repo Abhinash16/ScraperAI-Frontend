@@ -308,42 +308,12 @@ export const NAV_GROUPS = [
           },
         ],
       },
-      {
-        id: "team",
-        name: "Team & security",
-        icon: "$shield-user",
-        description: "Members, roles, sign-in security and API keys",
-        tabs: [
-          {
-            name: "Members",
-            to: link("/dashboard/team", { tab: "members" }),
-            permission: "user:manage",
-            match: queryIs("/dashboard/team", "tab", "members"),
-          },
-          {
-            name: "Roles",
-            to: link("/dashboard/team", { tab: "roles" }),
-            permission: "role:manage",
-            match: queryIs("/dashboard/team", "tab", "roles"),
-          },
-          {
-            name: "Security",
-            to: link("/dashboard/profile", { section: "security" }),
-            match: queryIs("/dashboard/profile", "section", "security"),
-          },
-          {
-            name: "API keys",
-            to: link("/dashboard/team", { tab: "api-keys" }),
-            permission: "settings:manage",
-            match: queryIs("/dashboard/team", "tab", "api-keys"),
-          },
-        ],
-      },
     ],
   },
 ];
 
-// Pinned to the bottom of the sidebar
+// Pinned to the bottom of the sidebar. Account and Team & security are not
+// drawn there: they open from the avatar menu (and the search).
 export const NAV_FOOTER = [
   {
     id: "guide",
@@ -363,6 +333,37 @@ export const NAV_FOOTER = [
       },
     ],
   },
+  {
+    id: "team",
+    name: "Team & security",
+    icon: "$shield-user",
+    description: "Members, roles, sign-in security and API keys",
+    tabs: [
+      {
+        name: "Members",
+        to: link("/dashboard/team", { tab: "members" }),
+        permission: "user:manage",
+        match: queryIs("/dashboard/team", "tab", "members"),
+      },
+      {
+        name: "Roles",
+        to: link("/dashboard/team", { tab: "roles" }),
+        permission: "role:manage",
+        match: queryIs("/dashboard/team", "tab", "roles"),
+      },
+      {
+        name: "Security",
+        to: link("/dashboard/profile", { section: "security" }),
+        match: queryIs("/dashboard/profile", "section", "security"),
+      },
+      {
+        name: "API keys",
+        to: link("/dashboard/team", { tab: "api-keys" }),
+        permission: "settings:manage",
+        match: queryIs("/dashboard/team", "tab", "api-keys"),
+      },
+    ],
+  },
 ];
 
 const allows = (perms, permission) =>
@@ -373,6 +374,14 @@ const allows = (perms, permission) =>
 export function visibleItem(item, perms) {
   const tabs = item.tabs.filter((t) => allows(perms || [], t.permission));
   return tabs.length ? { ...item, tabs, to: tabs[0].to } : null;
+}
+
+// Team & security for the avatar menu: only for people who can open one of
+// its admin tabs. Everyone else reaches Security through Account.
+export function teamMenuItem(perms) {
+  const item = NAV_FOOTER.find((i) => i.id === "team");
+  const tabs = item.tabs.filter((t) => t.permission && allows(perms || [], t.permission));
+  return tabs.length ? { ...item, to: tabs[0].to } : null;
 }
 
 export function visibleGroups(perms) {
