@@ -50,7 +50,6 @@
               :user="user"
               :initials="initials"
               :team="teamLink"
-              :accounts="accounts"
               @logout="logoutDialog = true"
             />
           </div>
@@ -115,7 +114,6 @@
                 :user="user"
                 :initials="initials"
                 :team="teamLink"
-                :accounts="accounts"
                 @logout="logoutDialog = true"
               />
             </template>
@@ -166,6 +164,12 @@
                 @navigate="go"
               />
 
+              <!-- Company: only when this sign-in has more than one -->
+              <CompanySwitcher
+                :accounts="accounts"
+                :compact="!$vuetify.breakpoint.smAndUp"
+              />
+
               <!-- Ask: grey pill with a gradient orb -->
               <button
                 v-if="canAsk"
@@ -199,7 +203,6 @@
                   :user="user"
                   :initials="initials"
                   :team="teamLink"
-                  :accounts="accounts"
                   @logout="logoutDialog = true"
                 />
               </template>
@@ -287,6 +290,7 @@ import HelpPanel from "@/components/layout/HelpPanel.vue";
 import SideNav from "@/components/layout/SideNav.vue";
 import SkeletonView from "@/components/ui/SkeletonView.vue";
 import AccountMenu from "@/components/layout/AccountMenu.vue";
+import CompanySwitcher from "@/components/layout/CompanySwitcher.vue";
 import { loadMyAccounts } from "@/utils/accounts";
 import NotificationsMenu from "@/components/layout/NotificationsMenu.vue";
 import AssistantPanel from "@/components/assistant/AssistantPanel.vue";
@@ -328,6 +332,7 @@ export default {
 
   components: {
     AccountMenu,
+    CompanySwitcher,
     AppLogo,
     AssistantPanel,
     GlobalSearch,
