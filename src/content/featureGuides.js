@@ -171,7 +171,7 @@ export const FEATURE_GUIDES = [
       "Search by phone number to find a customer's chats on every channel: their WhatsApp or calling number, a website chat's verified number, or the number matched to an email chat. Type at least 3 digits; part of a number works, and spaces, dashes and +91 don't matter. The search works together with the status and channel filters.",
       "For WhatsApp photos, voice notes and location pins, the chat shows what the bot read: the photo's description, the voice note's transcript or the pin's place. It appears shortly after the message arrives, so reopen the chat if it isn't there yet.",
       "With the Customer API set up, the Customer button on WhatsApp chats, phone calls and verified website chats shows what your API says about that customer: their service requests, payments and refunds, what's coming up, bookings, dues and referrals (their code, points balance and the friends they invited, with whether each was rewarded). It's what the bot sees. Notes marked Internal are for your team; the bot never quotes them. Use Refresh to ask your API again.",
-      "Email chats show the customer's name and address, and the subject. Attachments are listed by name. Your reply is emailed in the customer's thread (marked Sent by email), and the bot pauses in that chat for 24 hours. The Customer button shows their account once they've proved it (mobile + an account detail, or their registered email); before that it says Not matched to an account yet.",
+      "Email chats show the customer's name and address, and the subject. Attachments are listed by name. Write your reply with formatting (bold, lists, links, quotes) and press Send email or Ctrl+Enter. It's emailed in the customer's thread (marked Sent by email), and the bot pauses in that chat for 24 hours. The Customer button shows their account once they've proved it (mobile + an account detail, or their registered email); before that it says Not matched to an account yet.",
       "Replying needs the chat:reply permission. Reading needs chat:read. Set these in Team.",
       "Your replies are sent as your business, not as the AI.",
       "Turn AI off before you reply, so the bot doesn't answer at the same time as you.",
@@ -528,7 +528,7 @@ export const FEATURE_GUIDES = [
       "Each chat is split into conversations. A conversation ends after a while without messages, and the next message starts a new one.",
     steps: [
       "Set how long a conversation lasts without messages under Bot Profile → Conversation (website in minutes, WhatsApp in hours).",
-      "In a chat, click Conversations to see each one with its outcome and summary, and jump to it.",
+      "In a chat, click the clock button (Earlier conversations) next to the name to see each conversation with its outcome and summary, and jump to it.",
       "Open Bot Health → Conversations to see how many the bot resolved, and which ones need a look.",
     ],
     thingsToKnow: [

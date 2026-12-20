@@ -3,220 +3,172 @@
     <v-row justify="center">
       <v-col cols="12">
         <v-card class="chat-view__card rounded-lg" outlined elevation="0">
-          <!-- HEADER -->
-          <div class="px-4 pt-3 pb-2">
-            <div class="d-flex align-center">
-              <v-avatar
-                :color="headerIcon.bg"
-                size="40"
-                rounded="lg"
-                class="flex-shrink-0"
-                :title="headerIcon.title"
-              >
-                <v-icon :color="headerIcon.color" size="22">
-                  {{ headerIcon.icon }}
-                </v-icon>
-              </v-avatar>
-
-              <div class="flex-grow-1 overflow-hidden mx-3">
-                <div class="d-flex align-center">
-                  <span class="text-body-1 font-weight-bold grey--text text--darken-4 text-truncate">
-                    {{ isEmail ? emailInfo.name || emailInfo.address || chatId : chatId }}
-                  </span>
-                  <v-chip
-                    v-if="!loading"
-                    x-small
-                    label
-                    :color="ticketStatus === 'open' ? 'orange' : 'green'"
-                    text-color="white"
-                    class="font-weight-bold text-capitalize ml-2 flex-shrink-0"
-                    @click="testSound"
-                  >
-                    {{ ticketStatus }}
-                  </v-chip>
-                </div>
-                <div v-if="identity" class="d-flex flex-wrap align-center text-caption">
-                  <span class="d-inline-flex align-center green--text text--darken-2 font-weight-bold mr-2">
-                    <v-icon size="14" color="green darken-1" class="mr-1">$circle-check</v-icon>
-                    Verified · {{ formatPhone(identity.phone) }}
-                  </span>
-                  <a
-                    v-if="identity.whatsappChatId"
-                    href="#"
-                    class="d-inline-flex align-center mr-2"
-                    :title="`Open ${formatPhone(identity.phone)}'s WhatsApp chat`"
-                    @click.prevent="openWhatsappChat"
-                  >
-                    <v-icon size="12" color="green" class="mr-1">$whatsapp</v-icon>
-                    WhatsApp chat
-                  </a>
-                  <span v-if="identity.whatsappConsent" class="grey--text text--darken-1">
-                    · OK to contact on WhatsApp
-                  </span>
-                </div>
-                <!-- Email: the customer's address and the thread's subject -->
-                <div v-else-if="isEmail" class="text-caption grey--text text--darken-1 text-truncate">
-                  <span v-if="emailInfo.name && emailInfo.address">{{ emailInfo.address }}</span>
-                  <span v-if="emailInfo.name && emailInfo.address && emailInfo.subject"> · </span>
-                  <span v-if="emailInfo.subject" class="font-weight-bold" :title="emailInfo.subject">
-                    {{ emailInfo.subject }}
-                  </span>
-                  <span v-if="!emailInfo.subject && !(emailInfo.name && emailInfo.address)">Email</span>
-                </div>
-                <div v-else class="text-caption grey--text text--darken-1">Chat room</div>
-              </div>
-
-              <v-btn
-                small
-                text
-                color="grey darken-2"
-                class="flex-shrink-0"
-                :icon="$vuetify.breakpoint.xsOnly"
-                :aria-label="`Conversations (${conversations.length})`"
-                @click="showConversations = !showConversations"
-              >
-                <v-icon size="16" :left="!$vuetify.breakpoint.xsOnly">$history</v-icon>
-                <template v-if="!$vuetify.breakpoint.xsOnly">
-                  Conversations<span v-if="conversations.length">&nbsp;({{ conversations.length }})</span>
-                </template>
-              </v-btn>
-
-              <v-btn
-                v-if="canLookUpCustomer"
-                small
-                text
-                :color="showCustomer ? 'primary' : 'grey darken-2'"
-                class="flex-shrink-0"
-                :icon="$vuetify.breakpoint.xsOnly"
-                aria-label="Customer"
-                title="What your customer API says about this customer"
-                @click="showCustomer = !showCustomer"
-              >
-                <v-icon size="16" :left="!$vuetify.breakpoint.xsOnly">$user-search</v-icon>
-                <template v-if="!$vuetify.breakpoint.xsOnly">Customer</template>
-              </v-btn>
-
-              <!-- The main action, visible: resolve an open chat or reopen it -->
-              <v-btn
-                v-if="!loading && ticketStatus"
-                small
-                outlined
-                class="flex-shrink-0 ml-1"
-                :icon="$vuetify.breakpoint.xsOnly"
-                :aria-label="ticketStatus === 'resolved' ? 'Reopen chat' : 'Mark resolved'"
-                :loading="statusUpdating"
-                @click="updateTicketStatus(ticketStatus === 'resolved' ? 'open' : 'resolved')"
-              >
-                <v-icon size="16" :left="!$vuetify.breakpoint.xsOnly">
-                  {{ ticketStatus === "resolved" ? "$rotate-ccw" : "$circle-check" }}
-                </v-icon>
-                <template v-if="!$vuetify.breakpoint.xsOnly">
-                  {{ ticketStatus === "resolved" ? "Reopen" : "Mark resolved" }}
-                </template>
-              </v-btn>
-
-              <!-- Status Update Menu -->
-              <v-menu offset-y left :disabled="statusUpdating">
-                <template v-slot:activator="{ on, attrs }">
-                  <v-btn icon small class="flex-shrink-0" aria-label="Chat actions" v-bind="attrs" v-on="on">
-                    <v-icon size="18">$ellipsis-vertical</v-icon>
-                  </v-btn>
-                </template>
-
-                <v-list dense>
-                  <v-list-item @click="updateTicketStatus('open')" :disabled="statusUpdating">
-                    <v-list-item-title>Reopen chat</v-list-item-title>
-                  </v-list-item>
-
-                  <v-list-item @click="updateTicketStatus('resolved')" :disabled="statusUpdating">
-                    <v-list-item-title class="d-flex align-center">
-                      <v-progress-circular
-                        v-if="statusUpdating"
-                        indeterminate
-                        size="16"
-                        width="2"
-                        class="mr-2"
-                      />
-                      Mark resolved
-                    </v-list-item-title>
-                  </v-list-item>
-                </v-list>
-              </v-menu>
-            </div>
-
-            <!-- Status line: wraps on small screens -->
-            <div class="d-flex flex-wrap align-center text-caption mt-2">
-              <span class="d-inline-flex align-center green--text mr-3 my-1">
-                <v-icon size="8" color="green" class="mr-1">$circle</v-icon>
-                Online
+          <!-- HEADER: who it is and the main actions on one line, the
+               chat's state on a slim second line -->
+          <header class="cv-head">
+            <div class="cv-head__row">
+              <span class="cv-head__avatar" :class="headerIcon.bg" :title="headerIcon.title">
+                <v-icon :color="headerIcon.color" size="18">{{ headerIcon.icon }}</v-icon>
               </span>
 
-              <span class="d-inline-flex align-center mr-3 my-1">
-                <v-icon size="14" color="primary" class="mr-1">$bot</v-icon>
-                <span class="grey--text text--darken-2 mr-2 text-no-wrap">
-                  {{ aiEnabledLocal ? "AI replies on" : "AI replies off" }}
-                </span>
+              <div class="cv-head__who">
+                <div class="cv-head__name-row">
+                  <span class="cv-head__name" :title="chatId">{{ headerTitle }}</span>
+                  <span
+                    v-if="!loading && ticketStatus"
+                    class="cv-tag"
+                    :class="ticketStatus === 'resolved' ? 'cv-tag--good' : 'cv-tag--warn'"
+                    @click="testSound"
+                  >
+                    {{ ticketStatus === "resolved" ? "Resolved" : "Open" }}
+                  </span>
+                </div>
+                <div class="cv-head__sub">
+                  <template v-if="identity">
+                    <span class="cv-head__verified">
+                      <v-icon size="13">$circle-check</v-icon>
+                      Verified {{ formatPhone(identity.phone) }}
+                    </span>
+                    <a
+                      v-if="identity.whatsappChatId"
+                      href="#"
+                      class="cv-head__link"
+                      :title="`Open ${formatPhone(identity.phone)}'s WhatsApp chat`"
+                      @click.prevent="openWhatsappChat"
+                    >
+                      WhatsApp chat
+                    </a>
+                    <span v-if="identity.whatsappConsent">OK to contact on WhatsApp</span>
+                  </template>
+                  <template v-else-if="isEmail">
+                    <span v-if="emailInfo.name && emailInfo.address">{{ emailInfo.address }}</span>
+                    <span v-if="emailInfo.subject" class="cv-head__subject" :title="emailInfo.subject">
+                      {{ emailInfo.subject }}
+                    </span>
+                    <span v-if="!emailInfo.subject && !(emailInfo.name && emailInfo.address)">Email</span>
+                  </template>
+                  <span v-else>{{ channelLabel }}</span>
+                </div>
+              </div>
+
+              <div class="cv-head__actions">
+                <v-tooltip bottom>
+                  <template #activator="{ on, attrs }">
+                    <button
+                      type="button"
+                      class="cv-icon-btn"
+                      :class="{ 'cv-icon-btn--on': showConversations }"
+                      :aria-label="`Earlier conversations (${conversations.length})`"
+                      :aria-pressed="String(showConversations)"
+                      v-bind="attrs"
+                      v-on="on"
+                      @click="showConversations = !showConversations"
+                    >
+                      <v-icon size="18">$history</v-icon>
+                      <span v-if="conversations.length" class="cv-icon-btn__count">{{ conversations.length }}</span>
+                    </button>
+                  </template>
+                  Earlier conversations
+                </v-tooltip>
+
+                <v-tooltip v-if="canLookUpCustomer" bottom>
+                  <template #activator="{ on, attrs }">
+                    <button
+                      type="button"
+                      class="cv-icon-btn"
+                      :class="{ 'cv-icon-btn--on': showCustomer }"
+                      aria-label="Customer details"
+                      :aria-pressed="String(showCustomer)"
+                      v-bind="attrs"
+                      v-on="on"
+                      @click="showCustomer = !showCustomer"
+                    >
+                      <v-icon size="18">$user-search</v-icon>
+                    </button>
+                  </template>
+                  Customer details from your customer API
+                </v-tooltip>
+
+                <!-- The main action: resolve an open chat or reopen it -->
+                <v-btn
+                  v-if="!loading && ticketStatus"
+                  small
+                  depressed
+                  :outlined="ticketStatus === 'resolved'"
+                  :color="ticketStatus === 'resolved' ? undefined : 'primary'"
+                  class="cv-head__resolve"
+                  :icon="$vuetify.breakpoint.xsOnly"
+                  :aria-label="ticketStatus === 'resolved' ? 'Reopen chat' : 'Resolve chat'"
+                  :loading="statusUpdating"
+                  @click="updateTicketStatus(ticketStatus === 'resolved' ? 'open' : 'resolved')"
+                >
+                  <v-icon size="16" :left="!$vuetify.breakpoint.xsOnly">
+                    {{ ticketStatus === "resolved" ? "$rotate-ccw" : "$circle-check" }}
+                  </v-icon>
+                  <template v-if="!$vuetify.breakpoint.xsOnly">
+                    {{ ticketStatus === "resolved" ? "Reopen" : "Resolve" }}
+                  </template>
+                </v-btn>
+              </div>
+            </div>
+
+            <!-- State: AI on/off, WhatsApp window, hand-over, lead -->
+            <div class="cv-head__bar">
+              <label class="cv-ai" :class="{ 'cv-ai--off': !aiEnabledLocal }">
+                <v-icon size="15">$bot</v-icon>
+                <span>{{ aiEnabledLocal ? "AI replying" : "AI off" }}</span>
                 <v-switch
                   v-model="aiEnabledLocal"
                   dense
                   inset
                   hide-details
                   color="success"
-                  class="mt-0 pt-0"
+                  class="cv-ai__switch mt-0 pt-0"
                   aria-label="AI replies on or off"
                   :loading="aiUpdating"
                   :disabled="aiUpdating"
                   @change="toggleAI"
-                ></v-switch>
-              </span>
+                />
+              </label>
 
-              <span v-if="showTypingIndicator" class="green--text font-italic mr-3 my-1">
-                {{ typingMessage }}
-              </span>
+              <span v-if="showTypingIndicator" class="cv-state cv-state--typing">{{ typingMessage }}</span>
 
               <v-tooltip v-if="replyWindow" bottom max-width="280">
                 <template #activator="{ on, attrs }">
-                  <v-chip
-                    x-small
-                    label
-                    outlined
-                    :color="replyWindow.color"
-                    class="font-weight-bold mr-2 my-1"
+                  <span
+                    class="cv-state"
+                    :class="{ 'cv-state--warn': replyWindow.color === 'amber darken-3' }"
                     v-bind="attrs"
                     v-on="on"
                   >
-                    <v-icon left size="10">$clock</v-icon>
-                    <span class="text-truncate">{{ replyWindow.label }}</span>
-                  </v-chip>
+                    <v-icon size="14">$clock</v-icon>
+                    {{ replyWindow.label }}
+                  </span>
                 </template>
                 WhatsApp lets businesses send free-form replies for 24 hours after the customer's
                 last message.
               </v-tooltip>
-              <v-chip
-                v-if="openConversation"
-                x-small
-                label
-                outlined
-                :color="openStatus.color"
-                class="font-weight-bold mr-2 my-1"
+
+              <!-- "Open" is already the tag next to the name -->
+              <span
+                v-if="openConversation && openConversation.status && openConversation.status !== 'open'"
+                class="cv-state cv-state--strong"
               >
                 {{ openStatus.label }}
-              </v-chip>
-              <LeadBadge v-if="currentLead" :lead="currentLead.lead" class="my-1 lead-in-header" />
-              <v-chip
+              </span>
+
+              <span
                 v-if="botPausedUntil"
-                x-small
-                label
-                outlined
-                color="amber darken-3"
-                class="font-weight-bold mr-2 my-1"
+                class="cv-state cv-state--warn"
                 title="After your team replies by email, the bot stays out of this conversation for 24 hours"
               >
-                <v-icon left size="10">$pause</v-icon>
+                <v-icon size="14">$pause</v-icon>
                 Bot paused until {{ formatPauseEnd(botPausedUntil) }}
-              </v-chip>
+              </span>
+
+              <LeadBadge v-if="currentLead" :lead="currentLead.lead" class="lead-in-header" />
             </div>
-          </div>
+          </header>
 
           <v-divider></v-divider>
 
@@ -550,8 +502,19 @@
 
           <v-divider></v-divider>
 
-          <!-- INPUT AREA -->
-          <v-card-actions class="pa-4">
+          <!-- INPUT AREA: email gets a formatting editor -->
+          <div v-if="isEmail" class="cv-compose">
+            <EmailComposer
+              :disabled="ticketStatus === 'resolved'"
+              placeholder="Write your reply…"
+              :hint="ticketStatus === 'resolved'
+                ? 'Reopen the chat to reply.'
+                : 'Sent in the customer\'s email thread. The bot pauses for 24 h. Ctrl+Enter to send.'"
+              @typing="handleTyping"
+              @send="sendEmail"
+            />
+          </div>
+          <v-card-actions v-else class="pa-3">
             <v-text-field
               v-model="newMessage"
               :disabled="ticketStatus === 'resolved' || platform === 'whatsapp' || isCall"
@@ -660,6 +623,7 @@ import LeadBadge from "@/components/leads/LeadBadge.vue";
 import ReminderBanner from "@/components/chats/ReminderBanner.vue";
 import { latestLead } from "@/utils/leads";
 import ChatText from "@/components/chats/ChatText.vue";
+import EmailComposer from "@/components/chats/EmailComposer.vue";
 import WhatsappMedia from "@/components/chats/WhatsappMedia.vue";
 import {
   OPEN_STATUS,
@@ -676,7 +640,17 @@ import { formatPhone, verifiedIdentity } from "@/utils/identity";
 import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 export default {
-  components: { SkeletonView, LiveTrace, ChatConversations, ChatText, CustomerPanel, LeadBadge, ReminderBanner, WhatsappMedia },
+  components: {
+    SkeletonView,
+    LiveTrace,
+    ChatConversations,
+    ChatText,
+    CustomerPanel,
+    EmailComposer,
+    LeadBadge,
+    ReminderBanner,
+    WhatsappMedia,
+  },
 
   props: {
     chatId: {
@@ -812,12 +786,28 @@ export default {
     isEmail() {
       return this.platform === "email";
     },
+    // A readable name: the email sender, or the phone number for WhatsApp
+    // and calls (chat ids like wa_9199… / call_9199…)
+    headerTitle() {
+      if (this.isEmail) return this.emailInfo.name || this.emailInfo.address || this.chatId;
+      const m = /^(wa|call)_(\d{8,15})$/.exec(this.chatId || "");
+      if (m) return formatPhone(m[2]);
+      return this.chatId;
+    },
+    channelLabel() {
+      return (
+        { whatsapp: "WhatsApp", webchat: "Website chat", voice: "Phone call", email: "Email" }[this.platform] ||
+        "Chat"
+      );
+    },
     headerIcon() {
       if (this.isCall)
         return { icon: "$phone", color: "deep-purple", bg: "deep-purple lighten-5", title: "Phone call" };
       if (this.isEmail)
         return { icon: "$mail", color: "orange darken-2", bg: "orange lighten-5", title: "Email" };
-      return { icon: "$circle-user", color: "blue darken-2", bg: "blue lighten-4", title: "" };
+      if (this.platform === "whatsapp")
+        return { icon: "$whatsapp", color: "green darken-1", bg: "green lighten-5", title: "WhatsApp" };
+      return { icon: "$globe", color: "blue darken-2", bg: "blue lighten-5", title: "Website chat" };
     },
     composerPlaceholder() {
       if (this.isCall) return "This is a phone call. You can read it but not reply here.";
@@ -1128,6 +1118,15 @@ export default {
       this.newMessage = "";
     },
 
+    // Email reply with formatting: `html` for the email, `text` for the chat
+    // log and plain-text mail clients
+    sendEmail({ text, html }) {
+      if (!text.trim() || !this.socket) return;
+      this.socket.emit("stopTyping");
+      this.isTyping = false;
+      this.socket.emit("sendMessage", { text, html });
+    },
+
     async loadConversations({ quiet = false } = {}) {
       const chatId = this.chatId;
       if (!quiet) this.conversationsLoading = true;
@@ -1320,6 +1319,246 @@ export default {
   flex: 1 1 auto;
   height: auto !important;
   min-height: 160px;
+}
+
+/* Header */
+.cv-head {
+  padding: 10px 14px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.cv-head__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cv-head__avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.cv-head__who {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cv-head__name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cv-head__name {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cv-head__sub {
+  display: flex;
+  align-items: center;
+  gap: 0 6px;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.cv-head__sub > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cv-head__sub > * + *::before {
+  content: "·";
+  margin-right: 6px;
+  color: var(--text-3);
+}
+
+.cv-head__verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--success-text);
+  font-weight: 500;
+}
+
+.cv-head__verified .v-icon {
+  color: inherit !important;
+}
+
+.cv-head__link {
+  text-decoration: none;
+}
+
+.cv-head__subject {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.cv-head__actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.cv-head__resolve {
+  margin-left: 4px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 600;
+}
+
+.cv-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  color: var(--text-2);
+  transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.cv-icon-btn:hover {
+  background-color: var(--hover);
+  color: var(--text);
+}
+
+.cv-icon-btn--on {
+  background-color: var(--surface-2);
+  color: var(--accent);
+}
+
+.cv-icon-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.cv-icon-btn .v-icon {
+  color: inherit !important;
+}
+
+.cv-icon-btn__count {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background-color: var(--text-2);
+  color: var(--surface);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+.cv-tag {
+  flex-shrink: 0;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.cv-tag--warn {
+  background-color: var(--warning-soft);
+  color: var(--warning-text);
+}
+
+.cv-tag--good {
+  background-color: var(--success-soft);
+  color: var(--success-text);
+}
+
+/* Slim state line under the name */
+.cv-head__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-top: 6px;
+  padding-left: 44px;
+  font-size: 13px;
+}
+
+@media (max-width: 599px) {
+  .cv-head__bar {
+    padding-left: 0;
+  }
+}
+
+.cv-ai {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--success-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cv-ai--off {
+  color: var(--error-text);
+}
+
+.cv-ai .v-icon {
+  color: inherit !important;
+}
+
+.cv-ai__switch {
+  margin-left: 2px;
+}
+
+.cv-ai__switch ::v-deep .v-input--selection-controls__input {
+  margin-right: 0;
+}
+
+.cv-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-2);
+}
+
+.cv-state .v-icon {
+  color: inherit !important;
+}
+
+.cv-state--warn {
+  color: var(--warning-text);
+  font-weight: 500;
+}
+
+.cv-state--strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.cv-state--typing {
+  color: var(--success-text);
+  font-style: italic;
+}
+
+.cv-compose {
+  padding: 10px 12px 12px;
 }
 
 .callback-strip {
