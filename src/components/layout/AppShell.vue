@@ -49,6 +49,7 @@
               rail
               :user="user"
               :initials="initials"
+              :team="teamLink"
               @logout="logoutDialog = true"
             />
           </div>
@@ -108,7 +109,13 @@
                 </template>
                 <span>{{ isDark ? "Light theme" : "Dark theme" }}</span>
               </v-tooltip>
-              <AccountMenu rail :user="user" :initials="initials" @logout="logoutDialog = true" />
+              <AccountMenu
+                rail
+                :user="user"
+                :initials="initials"
+                :team="teamLink"
+                @logout="logoutDialog = true"
+              />
             </template>
           </SideNav>
         </aside>
@@ -186,7 +193,12 @@
 
               <template v-if="!isDesktop">
                 <NotificationsMenu :items="notifications" @navigate="go" />
-                <AccountMenu :user="user" :initials="initials" @logout="logoutDialog = true" />
+                <AccountMenu
+                  :user="user"
+                  :initials="initials"
+                  :team="teamLink"
+                  @logout="logoutDialog = true"
+                />
               </template>
             </div>
           </header>
@@ -283,6 +295,7 @@ import { setThemePref } from "@/utils/theme";
 import {
   NAV_FOOTER,
   activeItem,
+  teamMenuItem,
   loadAttentionCounts,
   visibleGroups,
   visibleItem,
@@ -397,9 +410,14 @@ export default {
       return visibleGroups(this.perms);
     },
 
-    // Sidebar footer: Guide only; Account is in the avatar menu (and search)
+    // Sidebar footer: Guide only; Account and Team & security are in the
+    // avatar menu (and search)
     sideFooter() {
-      return this.footer.filter((i) => i.id !== "account");
+      return this.footer.filter((i) => i.id !== "account" && i.id !== "team");
+    },
+
+    teamLink() {
+      return teamMenuItem(this.perms);
     },
 
     footer() {

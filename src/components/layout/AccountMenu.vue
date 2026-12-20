@@ -46,7 +46,7 @@
       </div>
       <v-divider v-if="user" />
       <v-list dense nav class="py-2">
-        <v-list-item v-for="l in links" :key="l.to" :to="l.to" exact>
+        <v-list-item v-for="l in menuLinks" :key="l.label" :to="l.to" exact>
           <v-icon size="16" class="mr-3 flex-grow-0">{{ l.icon }}</v-icon>
           <v-list-item-title>{{ l.label }}</v-list-item-title>
         </v-list-item>
@@ -96,6 +96,8 @@ export default {
   props: {
     user: { type: Object, default: null },
     initials: { type: String, default: "" },
+    // Team & security nav item, or null when this user can't manage it
+    team: { type: Object, default: null },
     rail: Boolean,
     wide: Boolean,
   },
@@ -114,6 +116,12 @@ export default {
   }),
 
   computed: {
+    menuLinks() {
+      if (!this.team) return this.links;
+      const [account, ...rest] = this.links;
+      return [account, { to: this.team.to, label: this.team.name, icon: this.team.icon }, ...rest];
+    },
+
     themePref() {
       return themeState.pref;
     },
