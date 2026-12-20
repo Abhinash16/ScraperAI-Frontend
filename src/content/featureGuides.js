@@ -767,7 +767,7 @@ export const FEATURE_GUIDES = [
       "Team & security opens from your avatar menu (your initials), next to Account.",
       "Give people only the permissions they need. Settings, domains, and API keys need settings:manage.",
       "When someone leaves, remove them from Team right away.",
-      "Someone on more than one team signs in with the same email and picks the company, and can switch from the avatar menu.",
+      "Someone on more than one team signs in with the same email and picks the company, and can switch with the company name at the top of the page, next to Ask AI.",
     ],
   },
 ];
