@@ -13,6 +13,9 @@ const routes = [
   { path: "/signup", component: SignupPage },
   // Invite link from email (public)
   { path: "/join", component: () => import("../pages/auth/JoinPage.vue") },
+  // "Forgot password" and the link it emails (public)
+  { path: "/forgot-password", component: () => import("../pages/auth/ForgotPasswordPage.vue") },
+  { path: "/reset-password", component: () => import("../pages/auth/ResetPasswordPage.vue") },
   {
     path: "/dashboard",
     component: () => import("../layouts/DashboardLayout.vue"),

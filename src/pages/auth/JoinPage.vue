@@ -64,7 +64,9 @@
                 class="google-wrap__spinner"
               />
             </div>
-            <div class="or-divider" role="separator"><span>or set a password</span></div>
+            <div class="or-divider" role="separator">
+              <span>{{ hasAccount ? "or use your password" : "or set a password" }}</span>
+            </div>
           </template>
 
           <v-form ref="form" @submit.prevent="acceptWithPassword">
@@ -76,38 +78,51 @@
               outlined
               readonly
               class="field"
-              hint="The invite is for this email."
+              :hint="hasAccount ? 'You already have a scraperAI login with this email.' : 'The invite is for this email.'"
               persistent-hint
             />
 
-            <label class="field-label mt-2" for="join-name">Your name</label>
-            <v-text-field
-              id="join-name"
-              v-model.trim="name"
-              autocomplete="name"
-              placeholder="Your name"
-              outlined
-              class="field"
-            />
+            <template v-if="!hasAccount">
+              <label class="field-label mt-2" for="join-name">Your name</label>
+              <v-text-field
+                id="join-name"
+                v-model.trim="name"
+                autocomplete="name"
+                placeholder="Your name"
+                outlined
+                class="field"
+              />
+            </template>
 
-            <label class="field-label" for="join-password">Password</label>
+            <div class="field-label-row" :class="{ 'mt-2': hasAccount }">
+              <label class="field-label" for="join-password">
+                {{ hasAccount ? "Your password" : "Choose a password" }}
+              </label>
+              <router-link
+                v-if="hasAccount"
+                :to="{ path: '/forgot-password', query: { email: invite.email } }"
+                class="field-link"
+              >
+                Forgot password?
+              </router-link>
+            </div>
             <v-text-field
               id="join-password"
               v-model="password"
               :type="showPassword ? 'text' : 'password'"
-              autocomplete="new-password"
-              placeholder="At least 8 characters"
+              :autocomplete="hasAccount ? 'current-password' : 'new-password'"
+              :placeholder="hasAccount ? 'Your password' : 'At least 8 characters'"
               outlined
               class="field"
               :append-icon="showPassword ? '$eye-off' : '$eye'"
-              :rules="[(v) => (v || '').length >= 8 || 'Use at least 8 characters']"
+              :rules="passwordRules"
               @click:append="showPassword = !showPassword"
             />
 
             <button type="submit" class="send" :disabled="saving || googleLoading">
               <v-progress-circular v-if="saving" indeterminate size="18" width="2" />
               <template v-else>
-                Join {{ invite.companyName || "the team" }}
+                {{ hasAccount ? "Sign in and join" : `Join ${invite.companyName || "the team"}` }}
                 <v-icon size="16">$arrow-right</v-icon>
               </template>
             </button>
@@ -151,6 +166,17 @@ export default {
   }),
 
   computed: {
+    // The email already has a login (one per person): sign in to join
+    hasAccount() {
+      return this.invite.hasAccount === true;
+    },
+
+    passwordRules() {
+      return this.hasAccount
+        ? [(v) => !!v || "Enter your password"]
+        : [(v) => (v || "").length >= 8 || "Use at least 8 characters"];
+    },
+
     token() {
       return String(this.$route.query.token || "");
     },
@@ -219,7 +245,7 @@ export default {
       try {
         const { data } = await apiClient.post(`/invites/${encodeURIComponent(this.token)}/accept`, {
           ...body,
-          ...(this.name ? { name: this.name } : {}),
+          ...(this.name && !this.hasAccount ? { name: this.name } : {}),
         });
         storeLogin(data.token);
         // A full load, so the dashboard starts fresh with the new account

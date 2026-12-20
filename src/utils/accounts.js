@@ -14,6 +14,21 @@ export function isChooseResponse(body) {
   return !!body && body.choose === true && Array.isArray(body.accounts);
 }
 
+// A "choose an account" answer handed to the login page by another page
+// (e.g. after setting a new password). Read once.
+export const LOGIN_CHOICE_KEY = "login-choice";
+
+export function takeHandedChoice() {
+  const raw = sessionStorage.getItem(LOGIN_CHOICE_KEY);
+  sessionStorage.removeItem(LOGIN_CHOICE_KEY);
+  try {
+    const body = raw ? JSON.parse(raw) : null;
+    return isChooseResponse(body) ? body : null;
+  } catch {
+    return null;
+  }
+}
+
 // The accounts this sign-in can switch between (includes the current one).
 export async function loadMyAccounts() {
   const { data } = await apiClient.get("/clients/accounts");
