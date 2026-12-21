@@ -1,41 +1,9 @@
 <template>
   <div>
-    <PageHeader
-      title="Integrations"
-      subtitle="Connect scraperAI to your website, OpenAI account and business systems."
-    />
+    <!-- The sidebar lists the sections; each is a page of its own -->
+    <PageHeader :title="activeSection.title" :subtitle="activeSection.description" />
 
-    <div class="settings-layout">
-      <!-- ================= SECTION NAV ================= -->
-      <SectionList
-        :groups="navGroups"
-        :value="section"
-        label="Integration sections"
-        @select="setSection"
-      />
-
-      <!-- ================= CONTENT ================= -->
-      <div class="settings-layout__main integration-content">
-          <!-- Section header -->
-          <div class="settings-heading d-flex align-start">
-            <v-img
-              v-if="activeItem.image"
-              :src="activeItem.image"
-              max-width="24"
-              height="24"
-              contain
-              class="mr-3 mt-1 flex-grow-0"
-            />
-            <div>
-              <h2 class="settings-heading__title">
-                {{ activeItem.title || activeItem.name }}
-              </h2>
-              <p class="settings-heading__text mb-0">
-                {{ activeItem.description }}
-              </p>
-            </div>
-          </div>
-
+    <div class="integration-content">
           <ThingsToKnow v-if="sectionGuide" :feature="sectionGuide" />
 
           <!-- ================= WEBSITE WIDGET ================= -->
@@ -98,7 +66,7 @@
             <v-card outlined rounded="lg" class="mb-4">
               <div class="d-flex align-center flex-wrap px-5 py-4">
                 <v-avatar size="40" tile color="grey lighten-4" class="rounded-lg mr-3 flex-shrink-0">
-                  <v-img :src="activeItem.image" max-width="22" contain />
+                  <v-img src="../../assets/images/chatgpt-icon.png" max-width="22" contain />
                 </v-avatar>
                 <div class="flex-grow-1 mr-4 my-1">
                   <div class="d-flex align-center">
@@ -199,27 +167,6 @@
             </v-alert>
 
             <template v-else>
-              <v-tabs
-                class="mb-4"
-                :value="apiConfigTab"
-                color="primary"
-                background-color="transparent"
-                height="44"
-                slider-size="3"
-                show-arrows
-                @change="setSubTab"
-              >
-                <v-tab
-                  v-for="tab in apiConfigTabs"
-                  :key="tab.id"
-                  :tab-value="tab.id"
-                  class="text-body-2 font-weight-bold"
-                >
-                  <v-icon size="16" class="mr-2">{{ tab.icon }}</v-icon>
-                  {{ tab.name }}
-                </v-tab>
-              </v-tabs>
-
               <CustomerApiSettings v-if="apiConfigTab === 'customer-api'" />
               <ProductsSetup v-if="apiConfigTab === 'product-api'" />
             </template>
@@ -391,9 +338,7 @@
             <EscalationAlertEmails v-if="webhookTab === 'escalate' && canManageSettings" />
           </div>
       </div>
-    </div>
 
-    <!-- ================= OPENAI DIALOG ================= -->
     <v-dialog v-model="connectChatGptDialog" max-width="520" persistent>
       <v-card rounded="lg">
         <div class="d-flex align-center pa-5">
@@ -474,10 +419,8 @@ import WidgetSettings from "@/components/integrations/WidgetSettings.vue";
 import EscalationAlertEmails from "@/components/integrations/EscalationAlertEmails.vue";
 import ThingsToKnow from "@/components/ThingsToKnow.vue";
 import PageHeader from "@/components/ui/PageHeader.vue";
-import SectionList from "@/components/ui/SectionList.vue";
 import SecretNotice from "@/components/SecretNotice.vue";
 import { rowsFromHeaders, headersFromRows } from "@/utils/apiHeaders";
-import chatgptIcon from "@/assets/images/chatgpt-icon.png";
 import SkeletonView from "@/components/ui/SkeletonView.vue";
 
 // The backend always answers with this model; per-client model and system
@@ -519,17 +462,42 @@ const WEBHOOK_TYPES = [
   },
 ];
 
-// Sub-tabs under API Config. Add future API integrations here.
-const API_CONFIG_TABS = [
-  { id: "customer-api", name: "Customer API", icon: "$user-search" },
-  { id: "product-api", name: "Products", icon: "$tag" },
-];
+// The pages this screen shows, by ?section= (and ?tab= under api-config).
+// The sidebar links to them (utils/navigation.js).
+const SECTIONS = {
+  widget: {
+    title: "Website widget",
+    description: "Add the chat widget to your website and choose which domains can use it.",
+  },
+  tellephant: {
+    title: "WhatsApp",
+    description:
+      "Connect your WhatsApp Business number, through Tellephant or straight through Meta, and let the bot reply automatically.",
+  },
+  "ai-provider": {
+    title: "OpenAI & replies",
+    description: "Your OpenAI key, and the switch that lets the AI answer customers.",
+  },
+  webhooks: {
+    title: "Escalation & webhooks",
+    description: "Notify your systems when something happens in a conversation.",
+  },
+};
+const API_SECTIONS = {
+  "customer-api": {
+    title: "Customers",
+    description: "Connect your customer system so the assistant can answer about bookings and dues.",
+  },
+  "product-api": {
+    title: "Products",
+    description: "What you sell, with prices and stock, so the assistant can answer from it.",
+  },
+};
 
 export default {
   components: {
     SkeletonView,
     PageHeader,
-    SectionList,
     CustomerApiSettings,
     ProductsSetup,
     HeadersEditor,
@@ -552,7 +520,6 @@ export default {
       REPLY_MODEL_LINK,
 
       webhookTypes: WEBHOOK_TYPES,
-      apiConfigTabs: API_CONFIG_TABS,
 
       webhook: {
         enabled: true,
@@ -580,105 +547,15 @@ export default {
       );
     },
 
-    navGroups() {
-      const hasKey = this.openaiConfigured;
-      const activeHooks = WEBHOOK_TYPES.filter(
-        (h) => this.webhookStatus(h.id) === "on",
-      ).length;
-
-      const groups = [
-        {
-          title: "Channels",
-          items: [
-            {
-              id: "widget",
-              name: "Website Widget",
-              icon: "$code",
-              description:
-                "Add the chat widget to your website and choose which domains can use it.",
-            },
-            this.canManageSettings && {
-              id: "tellephant",
-              name: "WhatsApp",
-              icon: "$whatsapp",
-              title: "WhatsApp",
-              description:
-                "Connect your WhatsApp Business number, through Tellephant or straight through Meta, and let the bot reply automatically.",
-              badge: this.currentLoggedInUser.autoWhatsappEnabled
-                ? { text: "On", color: "success" }
-                : null,
-            },
-          ].filter(Boolean),
-        },
-        {
-          title: "AI",
-          items: [
-            {
-              id: "ai-provider",
-              name: "OpenAI & replies",
-              icon: "$bot",
-              image: chatgptIcon,
-              title: "OpenAI account & automatic replies",
-              description: "Your OpenAI key, and the switch that lets the AI answer customers.",
-              badge: hasKey ? { text: "On", color: "success" } : null,
-            },
-          ],
-        },
-        {
-          title: "Automation",
-          items: [
-            this.canManageSettings && {
-              id: "api-config",
-              name: "API Config",
-              icon: "$plug",
-              description:
-                "Connect your own systems so the assistant can answer with live data.",
-            },
-            {
-              id: "webhooks",
-              name: "Webhooks",
-              icon: "$webhook",
-              description:
-                "Notify your systems when something happens in a conversation.",
-              badge: activeHooks
-                ? { text: `${activeHooks} on`, color: "success" }
-                : null,
-            },
-          ].filter(Boolean),
-        },
-      ];
-
-      return groups;
-    },
-
-    navItems() {
-      return this.navGroups.flatMap((g) => g.items);
-    },
-
     section() {
       const requested = this.$route.query.section;
       if (requested === "api-config") return requested; // gated inside the section
-      const item = this.navItems.find((i) => i.id === requested);
-      return item && !item.disabled ? item.id : "widget";
+      if (requested === "tellephant" && this.userLoaded && !this.canManageSettings) return "widget";
+      return SECTIONS[requested] ? requested : "widget";
     },
 
-    activeItem() {
-      if (this.section === "api-config" && this.apiConfigTab === "product-api") {
-        return {
-          icon: "$tag",
-          name: "Products",
-          description: "What you sell, with prices and stock, so the assistant can answer from it.",
-        };
-      }
-      if (this.section === "api-config") {
-        return {
-          icon: "$plug",
-          name: "API Config",
-          description:
-            "Connect your own systems so the assistant can answer with live data.",
-        };
-      }
-      return this.navItems.find((i) => i.id === this.section) || {};
+    activeSection() {
+      return this.section === "api-config" ? API_SECTIONS[this.apiConfigTab] : SECTIONS[this.section];
     },
 
     // Widget has its own "Things to know" panel inside WidgetSettings.
@@ -693,9 +570,7 @@ export default {
 
     apiConfigTab() {
       const tab = this.$route.query.tab;
-      return API_CONFIG_TABS.some((t) => t.id === tab)
-        ? tab
-        : API_CONFIG_TABS[0].id;
+      return API_SECTIONS[tab] ? tab : "customer-api";
     },
 
     webhookTab() {
@@ -736,11 +611,6 @@ export default {
   },
 
   methods: {
-    setSection(id) {
-      if (id === this.section) return;
-      this.$router.replace({ query: { section: id } }).catch(() => {});
-    },
-
     setSubTab(tab) {
       this.$router
         .replace({ query: { ...this.$route.query, tab } })
