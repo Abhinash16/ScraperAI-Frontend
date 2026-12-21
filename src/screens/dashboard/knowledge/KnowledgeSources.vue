@@ -50,6 +50,11 @@
       </span>
     </div>
 
+    <p v-if="can(perms, 'settings:manage')" class="muted mb-4">
+      Adding products and prices?
+      <router-link to="/dashboard/integration?section=api-config&tab=product-api">Go to Products</router-link>
+    </p>
+
     <!-- LOADING -->
     <SkeletonView v-if="loading && !sources.length" variant="cards" :rows="6" />
 
