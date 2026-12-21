@@ -23,7 +23,7 @@ export const CHECKLIST_LINKS = {
   eval: { to: "/dashboard/quality", label: "Open Quality" },
   channel: { to: "/dashboard/integration?section=widget", label: "Open Website Widget" },
   handoff: { to: "/dashboard/integration?section=widget", label: "Set support number" },
-  integrations: { to: "/dashboard/integration?section=api-config&tab=product-api", label: "Open API config" },
+  integrations: { to: "/dashboard/integration?section=api-config&tab=product-api", label: "Add products" },
 };
 
 export const checklistProgress = (checklist) => {

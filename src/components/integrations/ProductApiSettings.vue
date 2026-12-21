@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-alert text dense color="primary" rounded="lg" class="text-body-2 py-3 mb-4">
+    <v-alert v-if="!sheetInUse" text dense color="primary" rounded="lg" class="text-body-2 py-3 mb-4">
       <template #prepend>
         <v-icon color="primary" size="18" class="mr-3">$info</v-icon>
       </template>
@@ -530,6 +530,11 @@ const MAX_KEYWORD_LENGTH = 50;
 export default {
   name: "ProductApiSettings",
 
+  props: {
+    // Customers get prices from an uploaded sheet (ProductsSetup)
+    sheetInUse: { type: Boolean, default: false },
+  },
+
   components: {
     SkeletonView,
     HeadersEditor,
@@ -811,6 +816,7 @@ export default {
         this.applyConfig(data.data);
         this.$toast.success(data.message || "Product API settings saved");
         // Saving with the API enabled re-syncs the catalog in the background.
+        this.$emit("saved");
         if (this.form.enabled) this.$refs.catalog?.pollAfterSave();
         else this.$refs.catalog?.load();
       } catch (err) {

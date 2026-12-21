@@ -221,7 +221,7 @@
               </v-tabs>
 
               <CustomerApiSettings v-if="apiConfigTab === 'customer-api'" />
-              <ProductApiSettings v-if="apiConfigTab === 'product-api'" />
+              <ProductsSetup v-if="apiConfigTab === 'product-api'" />
             </template>
           </div>
 
@@ -467,7 +467,7 @@
 <script>
 import apiClient from "@/service/axios";
 import CustomerApiSettings from "@/components/integrations/CustomerApiSettings.vue";
-import ProductApiSettings from "@/components/integrations/ProductApiSettings.vue";
+import ProductsSetup from "@/components/integrations/ProductsSetup.vue";
 import HeadersEditor from "@/components/integrations/HeadersEditor.vue";
 import TellephantSettings from "@/components/integrations/TellephantSettings.vue";
 import WidgetSettings from "@/components/integrations/WidgetSettings.vue";
@@ -522,7 +522,7 @@ const WEBHOOK_TYPES = [
 // Sub-tabs under API Config. Add future API integrations here.
 const API_CONFIG_TABS = [
   { id: "customer-api", name: "Customer API", icon: "$user-search" },
-  { id: "product-api", name: "Product API", icon: "$tag" },
+  { id: "product-api", name: "Products", icon: "$tag" },
 ];
 
 export default {
@@ -531,7 +531,7 @@ export default {
     PageHeader,
     SectionList,
     CustomerApiSettings,
-    ProductApiSettings,
+    ProductsSetup,
     HeadersEditor,
     TellephantSettings,
     WidgetSettings,
@@ -663,6 +663,13 @@ export default {
     },
 
     activeItem() {
+      if (this.section === "api-config" && this.apiConfigTab === "product-api") {
+        return {
+          icon: "$tag",
+          name: "Products",
+          description: "What you sell, with prices and stock, so the assistant can answer from it.",
+        };
+      }
       if (this.section === "api-config") {
         return {
           icon: "$plug",

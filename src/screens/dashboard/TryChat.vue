@@ -169,11 +169,35 @@
               </v-item-group>
             </template>
 
-            <!-- 3. Customer -->
+            <!-- 3. Products (only while a new sheet is being checked) -->
+            <template v-if="draftProducts">
+              <div class="d-flex align-center mb-3">
+                <v-avatar size="22" color="green" class="mr-2">
+                  <span class="white--text text-caption font-weight-bold">{{ setupRunning ? 3 : 2 }}</span>
+                </v-avatar>
+                <span class="text-body-2 font-weight-bold grey--text text--darken-4">Which products?</span>
+              </div>
+              <v-radio-group v-model="productData" class="mt-0 pt-0 mb-2">
+                <v-radio value="draft" color="success">
+                  <template #label>
+                    <span class="text-body-2">
+                      <strong>Your new sheet</strong> ({{ draftProducts.fileName }}, not live yet)
+                    </span>
+                  </template>
+                </v-radio>
+                <v-radio value="live" color="success">
+                  <template #label>
+                    <span class="text-body-2"><strong>Live products</strong> (what customers get today)</span>
+                  </template>
+                </v-radio>
+              </v-radio-group>
+            </template>
+
+            <!-- 4. Customer -->
             <div class="d-flex align-center mb-3">
               <v-avatar size="22" color="green" class="mr-2">
                 <span class="white--text text-caption font-weight-bold">{{
-                  setupRunning ? 3 : 2
+                  2 + (setupRunning ? 1 : 0) + (draftProducts ? 1 : 0)
                 }}</span>
               </v-avatar>
               <span
@@ -308,7 +332,7 @@
                     session.knowledgeMode === "staging"
                       ? "new setup (staging)"
                       : "live knowledge"
-                  }}
+                  }}<template v-if="testingSheet"> · your new product sheet</template>
                 </template>
               </div>
             </div>
@@ -700,6 +724,7 @@ import {
   deleteSandboxSession,
   getStoredSessionId,
   storeSessionId,
+  loadProducts,
 } from "@/service/sandboxChat";
 import SkeletonView from "@/components/ui/SkeletonView.vue";
 
@@ -737,7 +762,7 @@ const TIPS = [
   {
     icon: "$tag",
     title: "Prices and stock",
-    text: "Product questions use your product API, the same as live chats.",
+    text: "Product questions use your product sheet or API, the same as live chats.",
   },
   {
     icon: "$user-search",
@@ -791,6 +816,10 @@ export default {
       // The Setup page links here with ?knowledge=staging
       knowledgeMode:
         this.$route.query.knowledge === "staging" ? "staging" : "live",
+      // Products: { live, draft } from /products. The Products page links
+      // here with ?products=draft to test a sheet before it goes live
+      products: null,
+      productData: this.$route.query.products === "draft" ? "draft" : "live",
       starting: false,
       startError: "",
       restoring: false,
@@ -894,7 +923,18 @@ export default {
       return this.session?.platform === "email";
     },
 
+    // A new sheet with products ready to test
+    draftProducts() {
+      const draft = this.products?.draft;
+      return draft?.counts?.ready ? draft : null;
+    },
+    testingSheet() {
+      return this.session?.productData === "draft";
+    },
+
     suggestions() {
+      const questions = (this.testingSheet ? this.products?.draft : this.products?.live)?.sampleQuestions;
+      if (questions?.length) return questions;
       const base = [
         "Hi",
         "What products do you offer?",
@@ -907,7 +947,13 @@ export default {
   },
 
   mounted() {
-    this.restore();
+    if (this.productData === "draft") {
+      // Came to test a new sheet: a new chat, not the one from before
+      storeSessionId(null);
+    } else {
+      this.restore();
+    }
+    loadProducts().then((products) => (this.products = products));
     loadSetup().then((state) => (this.setupRunning = isSetupRunning(state)));
   },
 
@@ -972,6 +1018,7 @@ export default {
           platform: this.platform,
           phone: this.normalizePhone(this.phone),
           knowledgeMode: this.setupRunning ? this.knowledgeMode : undefined,
+          productData: this.draftProducts ? this.productData : undefined,
         });
         storeSessionId(session.sessionId);
         this.session = session;
@@ -1000,11 +1047,13 @@ export default {
       this.scrollToBottom();
 
       try {
-        const { reply, source, latencyMs, trace } = await sendSandboxMessage(
+        const { reply, source, latencyMs, trace, productData } = await sendSandboxMessage(
           this.session.sessionId,
           message,
           this.bypassCache
         );
+        // The sheet went live or was discarded meanwhile
+        if (this.testingSheet && productData === "live") this.session = { ...this.session, productData };
         this.messages.push({
           sender: "bot",
           text: reply,
