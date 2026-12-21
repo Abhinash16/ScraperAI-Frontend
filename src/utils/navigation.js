@@ -210,6 +210,20 @@ export const NAV_GROUPS = [
     title: "Connect",
     items: [
       {
+        id: "ai",
+        name: "OpenAI & replies",
+        icon: "$bot",
+        description: "Your OpenAI key and automatic replies",
+        tabs: [
+          {
+            name: "OpenAI & replies",
+            to: link("/dashboard/integration", { section: "ai-provider" }),
+            permission: "settings:manage",
+            match: queryIs("/dashboard/integration", "section", "ai-provider"),
+          },
+        ],
+      },
+      {
         id: "channels",
         name: "Channels",
         icon: "$messages-square",
@@ -245,7 +259,7 @@ export const NAV_GROUPS = [
         id: "data",
         name: "Data & integrations",
         icon: "$plug",
-        description: "Product and customer APIs, scraperDesk, webhooks, alerts, OpenAI account",
+        description: "Products, customers, scraperDesk, webhooks and alerts",
         tabs: [
           {
             name: "Products",
@@ -278,12 +292,6 @@ export const NAV_GROUPS = [
             to: link("/dashboard/alerts"),
             permission: "settings:manage",
             match: startsWith("/dashboard/alerts"),
-          },
-          {
-            name: "OpenAI & replies",
-            to: link("/dashboard/integration", { section: "ai-provider" }),
-            permission: "settings:manage",
-            match: queryIs("/dashboard/integration", "section", "ai-provider"),
           },
         ],
       },

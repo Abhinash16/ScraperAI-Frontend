@@ -28,7 +28,7 @@
       </h3>
       <v-item-group v-model="view" mandatory role="group" aria-labelledby="products-how" class="mb-4">
         <v-row dense>
-          <v-col v-for="o in OPTIONS" :key="o.id" cols="12" sm="6">
+          <v-col v-for="o in OPTIONS" :key="o.id" cols="12" sm="6" md="4">
             <v-item v-slot="{ active, toggle }" :value="o.id">
               <v-card
                 outlined
@@ -42,7 +42,7 @@
                 <div class="flex-grow-1">
                   <div class="d-flex align-center flex-wrap">
                     <span class="text-body-2 font-weight-bold grey--text text--darken-4 mr-2">{{ o.title }}</span>
-                    <v-chip v-if="state.source === o.id" x-small label color="green lighten-5" text-color="success" class="font-weight-bold">
+                    <v-chip v-if="inUse === o.id" x-small label color="green lighten-5" text-color="success" class="font-weight-bold">
                       In use
                     </v-chip>
                   </div>
@@ -57,27 +57,86 @@
       <v-alert v-if="error" type="error" text dense rounded="lg" class="text-body-2" role="alert">{{ error }}</v-alert>
 
       <!-- ================= SHEET ================= -->
-      <template v-if="view === 'sheet'">
+      <template v-if="view !== 'api'">
         <!-- Live sheet -->
         <v-card v-if="state.live" outlined rounded="lg" class="d-flex align-center flex-wrap px-5 py-4 mb-4">
           <v-icon size="20" color="grey darken-1" class="mr-3">$file-spreadsheet</v-icon>
           <div class="flex-grow-1 mr-4 my-1">
-            <div class="text-body-2 font-weight-bold grey--text text--darken-4">{{ state.live.fileName }}</div>
+            <div class="text-body-2 font-weight-bold grey--text text--darken-4">
+              <a v-if="state.live.google" :href="state.live.google.link" target="_blank" rel="noopener">{{ state.live.fileName }}</a>
+              <template v-else>{{ state.live.fileName }}</template>
+            </div>
             <div class="text-caption grey--text text--darken-1">
               {{ products(state.live.counts.ready) }} ·
-              {{ state.source === "sheet" ? "went live" : "not in use, went live" }}
-              {{ state.live.updatedAt | moment("from") }}
+              <template v-if="state.source !== 'sheet'">not in use · </template>
+              <template v-if="state.live.google">
+                last change {{ state.live.updatedAt | moment("from") }}, checked
+                {{ state.live.sync.checkedAt | moment("from") }}
+              </template>
+              <template v-else>went live {{ state.live.updatedAt | moment("from") }}</template>
             </div>
           </div>
+          <v-btn v-if="state.live.google" small text class="my-1 mr-2" :loading="busy === 'check'" @click="checkNow">Check now</v-btn>
           <v-btn v-if="state.source === 'api'" small outlined color="primary" class="my-1 mr-2" :loading="busy === 'source'" @click="useSource('sheet')">
             Use this sheet
           </v-btn>
           <v-btn small text color="error" class="my-1" @click="removing = true">Remove</v-btn>
         </v-card>
 
+        <!-- A change in the Google Sheet that wasn't applied -->
+        <v-alert v-if="syncError && !draft" type="warning" text rounded="lg" class="text-body-2 mb-4">
+          <strong>Your latest changes aren't live.</strong> {{ syncError.message }}
+          Customers get the last good version until then.
+          <div v-if="CHECKABLE.includes(syncError.code)" class="mt-2">
+            <v-btn small depressed color="primary" :loading="busy === 'link'" @click="connect(state.live.google.link)">
+              Check the new version
+            </v-btn>
+          </div>
+        </v-alert>
+
+        <!-- Rows of the live Google Sheet the bot can't use -->
+        <ProductProblems
+          v-if="!draft && state.live && state.live.google && state.live.problems.length"
+          :problems="state.live.problems"
+          :errors="state.live.counts.errors"
+          hint="Fix them in your Google Sheet; we read it every 15 minutes."
+          class="mb-4"
+        />
+
+        <!-- Google Sheet link -->
+        <v-card v-if="!draft && view === 'google'" outlined rounded="lg" class="pa-5">
+          <div class="text-subtitle-2 font-weight-bold grey--text text--darken-4 mb-2">
+            {{ state.live && state.live.google ? "Connect a different Google Sheet" : "Connect your Google Sheet" }}
+          </div>
+          <ol class="text-body-2 grey--text text--darken-1 mb-4">
+            <li>In Google Sheets, press <strong>Share</strong> and set General access to <strong>Anyone with the link</strong> (Viewer).</li>
+            <li>Open the tab with your products and copy the link from the address bar.</li>
+            <li>Paste it here.</li>
+          </ol>
+          <v-form class="d-flex align-start flex-wrap" @submit.prevent="connect(link)">
+            <v-text-field
+              v-model.trim="link"
+              label="Google Sheet link"
+              placeholder="https://docs.google.com/spreadsheets/d/…"
+              outlined
+              dense
+              hide-details
+              autocomplete="off"
+              class="link mr-2 mb-2"
+            />
+            <v-btn type="submit" color="primary" depressed rounded class="text-none" :disabled="!link" :loading="busy === 'link'">
+              Connect
+            </v-btn>
+          </v-form>
+          <div class="text-caption grey--text text--darken-1 mt-1">
+            Anyone who has the link can see the whole sheet, so keep cost prices and suppliers in another
+            sheet. After you go live, your changes reach customers within 15 minutes.
+          </div>
+        </v-card>
+
         <!-- Upload -->
         <v-card
-          v-if="!draft"
+          v-if="!draft && view === 'file'"
           outlined
           rounded="lg"
           class="drop pa-6 text-center"
@@ -110,10 +169,11 @@
               <div class="flex-grow-1 mr-4">
                 <div class="text-subtitle-2 font-weight-bold grey--text text--darken-4">{{ readyText }}</div>
                 <div class="text-caption grey--text text--darken-1">
-                  {{ draft.fileName }} · not live yet
+                  {{ draft.fileName }}{{ draft.google ? " (Google Sheet)" : "" }} · not live yet
                 </div>
               </div>
-              <v-btn small text class="my-1" :loading="busy === 'upload'" @click="$refs.file.click()">Upload again</v-btn>
+              <v-btn v-if="draft.google" small text class="my-1" :loading="busy === 'link'" @click="connect(draft.google.link)">Read it again</v-btn>
+              <v-btn v-else small text class="my-1" :loading="busy === 'upload'" @click="$refs.file.click()">Upload again</v-btn>
               <v-btn small text color="error" class="my-1" :loading="busy === 'discard'" @click="discard">Discard</v-btn>
             </div>
             <v-divider />
@@ -164,34 +224,14 @@
           </v-card>
 
           <!-- Rows to fix -->
-          <v-card v-if="draft.problems.length" outlined rounded="lg" class="mb-4">
-            <div class="px-5 py-4">
-              <div class="text-body-2 font-weight-bold grey--text text--darken-4">
-                {{ draft.counts.errors ? `${rows(draft.counts.errors)} left out` : "Worth checking" }}
-              </div>
-              <div class="text-caption grey--text text--darken-1">
-                Fix them in your file and upload it again, or go live without them.
-              </div>
-            </div>
-            <v-divider />
-            <v-simple-table dense>
-              <thead>
-                <tr><th>Row</th><th>Product</th><th>What's wrong</th></tr>
-              </thead>
-              <tbody>
-                <tr v-for="(p, i) in shownProblems" :key="i">
-                  <td>{{ p.row }}</td>
-                  <td>{{ p.name || "—" }}</td>
-                  <td>
-                    <span v-if="p.level === 'warning'" class="grey--text text--darken-1">Kept: </span>{{ p.message }}
-                  </td>
-                </tr>
-              </tbody>
-            </v-simple-table>
-            <v-btn v-if="draft.problems.length > shownProblems.length" text small color="primary" class="ma-2" @click="allProblems = true">
-              Show all {{ draft.problems.length }}
-            </v-btn>
-          </v-card>
+          <ProductProblems
+            v-if="draft.problems.length"
+            :key="draft.id"
+            :problems="draft.problems"
+            :errors="draft.counts.errors"
+            :hint="draft.google ? 'Fix them in your Google Sheet and read it again, or go live without them.' : 'Fix them in your file and upload it again, or go live without them.'"
+            class="mb-4"
+          />
 
           <!-- What the bot will know -->
           <v-card v-if="draft.products.length" outlined rounded="lg" class="mb-4">
@@ -277,14 +317,16 @@
 <script>
 import apiClient from "@/service/axios";
 import ProductApiSettings from "@/components/integrations/ProductApiSettings.vue";
+import ProductProblems from "@/components/integrations/ProductProblems.vue";
 import SkeletonView from "@/components/ui/SkeletonView.vue";
 import { apiError } from "@/utils/knowledge";
 
-// Products and prices (/api/products): from an uploaded sheet or the client's
-// product API, one at a time. Backend: documentation/api/products.md
+// Products and prices (/api/products): from an uploaded file, a Google Sheet
+// or the client's product API, one at a time. Backend: documentation/api/products.md
 
 const OPTIONS = [
-  { id: "sheet", icon: "$file-spreadsheet", title: "Upload a file", text: "Your price list in Excel or CSV. Upload it again when prices change." },
+  { id: "file", icon: "$upload", title: "Upload a file", text: "Your price list in Excel or CSV. Upload it again when prices change." },
+  { id: "google", icon: "$file-spreadsheet", title: "Connect a Google Sheet", text: "Change a price in your sheet and the bot knows it within 15 minutes." },
   { id: "api", icon: "$plug", title: "Connect your API", text: "Live prices and stock from your own system. Needs a developer." },
 ];
 
@@ -300,26 +342,28 @@ const FIELDS = [
 ];
 
 const STOCK = { in_stock: "In stock", limited: "Few left", out_of_stock: "Out of stock", on_request: "On request" };
-const FEW_PROBLEMS = 10;
+// Held changes the client may be happy with: checked again as a draft
+const CHECKABLE = ["column_gone", "too_few"];
 const MAX_MB = 5;
 
 export default {
   name: "ProductsSetup",
 
-  components: { ProductApiSettings, SkeletonView },
+  components: { ProductApiSettings, ProductProblems, SkeletonView },
 
   data: () => ({
     OPTIONS,
     FIELDS,
+    CHECKABLE,
+    link: "",
     state: null,
     loading: false,
     loadError: "",
     error: "",
     busy: "",
-    view: "sheet",
+    view: "file",
     dragging: false,
     mapping: {},
-    allProblems: false,
     removing: false,
   }),
 
@@ -379,14 +423,20 @@ export default {
     canUseDraft() {
       return this.draft.counts.ready > 0 && !this.mappingChanged;
     },
-    shownProblems() {
-      return this.allProblems ? this.draft.problems : this.draft.problems.slice(0, FEW_PROBLEMS);
+    // The option customers' prices come from now
+    inUse() {
+      const { source, live } = this.state;
+      return source === "sheet" ? (live?.google ? "google" : "file") : source;
+    },
+    syncError() {
+      return this.state.live?.sync?.error || null;
     },
   },
 
   async mounted() {
     await this.load();
-    if (this.state?.source === "api" && !this.draft) this.view = "api";
+    if (this.draft) this.view = this.draft.google ? "google" : "file";
+    else if (this.state && this.inUse !== "none") this.view = this.inUse;
   },
 
   methods: {
@@ -405,7 +455,6 @@ export default {
 
     setState(state) {
       this.state = state;
-      this.allProblems = false;
       this.resetMapping();
     },
 
@@ -455,6 +504,21 @@ export default {
       if (draft) this.setState({ ...this.state, draft });
     },
 
+    async connect(link) {
+      const draft = await this.run("link", () => apiClient.post("/products/google-sheet", { link }), "Couldn't read the Google Sheet");
+      if (!draft) return;
+      this.setState({ ...this.state, draft });
+      this.link = "";
+    },
+
+    async checkNow() {
+      const state = await this.run("check", () => apiClient.post("/products/google-sheet/check"), "Couldn't read the Google Sheet");
+      if (!state) return;
+      this.setState(state);
+      if (state.result === "updated") this.$toast.success("Your changes are live");
+      else if (state.result === "unchanged") this.$toast.info("No changes since the last check");
+    },
+
     async saveMapping() {
       const draft = await this.run("mapping", () => apiClient.put("/products/draft/mapping", this.cleanMapping), "Couldn't apply the columns");
       if (draft) this.setState({ ...this.state, draft });
@@ -486,7 +550,6 @@ export default {
     },
 
     products: (n) => `${n.toLocaleString("en-IN")} product${n === 1 ? "" : "s"}`,
-    rows: (n) => `${n.toLocaleString("en-IN")} row${n === 1 ? "" : "s"}`,
 
     // The first filled cell of a column, to recognise it by
     example(column) {
@@ -517,6 +580,10 @@ export default {
 <style scoped>
 .v-card.v-sheet.option--on {
   background: var(--accent-soft) !important;
+}
+
+.link {
+  flex: 1 1 280px;
 }
 
 .drop {

@@ -206,7 +206,7 @@ export const FEATURE_GUIDES = [
     summary:
       "The chat bubble on your website. Paste one script tag and choose which domains can use it.",
     steps: [
-      "Copy the embed script from Integrations → Website Widget.",
+      "Copy the embed script from Channels → Website widget.",
       "Paste it before </body> on every page where you want the chat.",
       "Add your domains under Allowed domains, then save.",
       "Optionally set a support WhatsApp number, so escalated website chats also get a WhatsApp link to your team.",
@@ -249,7 +249,7 @@ export const FEATURE_GUIDES = [
     summary:
       "Let the bot reply on your WhatsApp Business number, through Tellephant or straight through Meta with your own Meta app.",
     steps: [
-      "Open Integrations → WhatsApp and choose how you connect: Tellephant / KwikEngage, or Meta (WhatsApp Cloud API).",
+      "Open Channels → WhatsApp and choose how you connect: Tellephant / KwikEngage, or Meta (WhatsApp Cloud API).",
       "Tellephant: save your Tellephant API key (we check it with Tellephant when you save), paste the webhook URL into your Tellephant account and turn on automatic replies.",
       "Meta: copy the webhook URL and verify token into your Meta app, then enter your Phone number ID, WhatsApp Business Account ID, permanent token and App secret. The steps to find them are on the page.",
       "Send a message to your business number from your phone to check that it arrives.",
@@ -415,7 +415,7 @@ export const FEATURE_GUIDES = [
       "Tell your systems when a chat needs a person or becomes a hot lead. Connect product and customer APIs for live answers.",
     steps: [
       "Add a URL for Escalate or Hot lead events.",
-      "Connect your product or customer API under API Config so the bot can answer with live data.",
+      "Connect your product or customer API under Data & integrations so the bot can answer with live data.",
     ],
     thingsToKnow: [
       "Set up Escalate before going live, so \"I want to talk to a person\" reaches your team.",
@@ -459,20 +459,22 @@ export const FEATURE_GUIDES = [
     icon: "$tag",
     route: "/dashboard/integration?section=api-config&tab=product-api",
     summary:
-      "Let the bot answer price and stock questions from your price list: upload a file, or connect your own product system.",
+      "Let the bot answer price and stock questions from your price list: upload a file, connect a Google Sheet, or connect your own product system.",
     steps: [
       "No developer? Choose \"Upload a file\" and add your price list in Excel (.xlsx) or CSV. Any layout works as long as it has a product name and a price.",
       "Check the columns we matched and the rows that need fixing, press \"Try it\" to test the bot with your file, then \"Go live\". Customers see nothing until then.",
       "When prices change, upload the file again and go live. The current one keeps working until you do.",
+      "Keep your prices in Google Sheets? Choose \"Connect a Google Sheet\", share the sheet as \"Anyone with the link\" (Viewer) and paste its link. After you go live, your changes reach customers within 15 minutes.",
       "Have your own product system? Choose \"Connect your API\" and follow the next steps.",
       "Build one URL that answers both a search and a full listing. Use our format, or map your own field names under Field mapping.",
-      "Open Integrations → API Config → Products → Connect your API, enter the URL and how we sign in, and use \"Try it\" before saving. It shows what we send, what comes back, and what the AI sees.",
+      "Open Data & integrations → Products → Connect your API, enter the URL and how we sign in, and use \"Try it\" before saving. It shows what we send, what comes back, and what the AI sees.",
       "Save (saving test-calls your API), then ask \"what's available?\" in the sandbox.",
       "Check Recent calls on the same page if answers stop showing live data.",
     ],
     thingsToKnow: [
       "The bot only states prices and stock from this data, never from your website text.",
-      "Prices come from one place at a time: your file or your API. You can keep both set up and switch between them.",
+      "Prices come from one place at a time: your file, your Google Sheet or your API. You can keep your API set up next to a sheet and switch between them.",
+      "Google Sheets: anyone with the link can see the whole sheet, so keep cost prices and suppliers in another one. If a change looks broken (a column renamed, most prices gone, sharing switched off), customers keep the last good version and we alert your team.",
       "In a file: if there's no stock column, the bot won't tell customers whether something is in stock. Write \"On request\" as the price for products you quote individually.",
       "A file can have up to 2,000 products and 5 MB. We don't use columns such as cost price or supplier unless you choose them.",
       "The full listing must include prices and availability. Without availability, the bot can't say which products are in stock.",
@@ -492,7 +494,7 @@ export const FEATURE_GUIDES = [
     summary:
       "Let the WhatsApp bot look up a customer's bookings and bills by their phone number.",
     steps: [
-      "Open Integrations → API Config → Customer API and enter your URL and the phone parameter name.",
+      "Open Data & integrations → Customers and enter your URL and the phone parameter name.",
       "Choose how we sign in, and add any extra parameters your API needs.",
       "Save with a test phone number (saving test-calls your API), then run a test with a phone number.",
     ],
