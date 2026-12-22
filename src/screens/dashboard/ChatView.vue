@@ -115,7 +115,7 @@
             <!-- State: AI on/off, WhatsApp window, hand-over, lead -->
             <div class="cv-head__bar">
               <label class="cv-ai" :class="{ 'cv-ai--off': !aiEnabledLocal }">
-                <v-icon size="15">$bot</v-icon>
+                <v-icon size="13">$bot</v-icon>
                 <span>{{ aiEnabledLocal ? "AI replying" : "AI off" }}</span>
                 <v-switch
                   v-model="aiEnabledLocal"
@@ -137,16 +137,21 @@
                 <template #activator="{ on, attrs }">
                   <span
                     class="cv-state"
-                    :class="{ 'cv-state--warn': replyWindow.color === 'amber darken-3' }"
+                    :class="{ 'cv-state--warn': replyWindow.color === 'amber darken-3', 'cv-state--muted': replyWindow.closed }"
                     v-bind="attrs"
                     v-on="on"
                   >
-                    <v-icon size="14">$clock</v-icon>
+                    <v-icon size="13">$clock</v-icon>
                     {{ replyWindow.label }}
                   </span>
                 </template>
-                WhatsApp lets businesses send free-form replies for 24 hours after the customer's
-                last message.
+                <template v-if="replyWindow.closed">
+                  WhatsApp only allows approved template messages until the customer writes again.
+                </template>
+                <template v-else>
+                  WhatsApp lets businesses send free-form replies for 24 hours after the customer's
+                  last message.
+                </template>
               </v-tooltip>
 
               <!-- "Open" is already the tag next to the name -->
@@ -162,11 +167,13 @@
                 class="cv-state cv-state--warn"
                 title="After your team replies by email, the bot stays out of this conversation for 24 hours"
               >
-                <v-icon size="14">$pause</v-icon>
+                <v-icon size="13">$pause</v-icon>
                 Bot paused until {{ formatPauseEnd(botPausedUntil) }}
               </span>
 
-              <LeadBadge v-if="currentLead" :lead="currentLead.lead" class="lead-in-header" />
+              <span v-if="currentLead" class="cv-state cv-state--lead">
+                <LeadBadge :lead="currentLead.lead" class="lead-in-header" />
+              </span>
             </div>
           </header>
 
@@ -883,15 +890,12 @@ export default {
       if (!expires) return null;
       const ms = new Date(expires) - this.now;
       if (ms <= 0) {
-        return {
-          label: "Reply window closed: WhatsApp only allows approved template messages now",
-          color: "grey",
-        };
+        return { label: "Window closed", color: "grey", closed: true };
       }
       const min = Math.ceil(ms / 60000);
       const left = min < 60 ? `${min} min` : `${Math.floor(min / 60)} h`;
       return {
-        label: `Reply window closes in ${left}`,
+        label: `${left} left to reply`,
         color: min < 120 ? "amber darken-3" : "grey darken-1",
       };
     },
@@ -1571,15 +1575,15 @@ export default {
   color: var(--success-text);
 }
 
-/* Slim state line under the name */
+/* State under the name: one row of small matching pills */
 .cv-head__bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 14px;
-  margin-top: 6px;
+  gap: 6px;
+  margin-top: 8px;
   padding-left: 44px;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 @media (max-width: 599px) {
@@ -1588,16 +1592,33 @@ export default {
   }
 }
 
-.cv-ai {
+.cv-ai,
+.cv-state {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background-color: var(--surface-2);
+  color: var(--text-2);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.cv-ai {
+  padding-right: 2px;
+  border-color: transparent;
+  background-color: var(--success-soft);
   color: var(--success-text);
   font-weight: 600;
   cursor: pointer;
 }
 
 .cv-ai--off {
+  background-color: var(--error-soft);
   color: var(--error-text);
 }
 
@@ -1606,18 +1627,13 @@ export default {
 }
 
 .cv-ai__switch {
-  margin-left: 2px;
+  margin-left: -2px;
+  transform: scale(0.72);
+  transform-origin: center;
 }
 
 .cv-ai__switch ::v-deep .v-input--selection-controls__input {
   margin-right: 0;
-}
-
-.cv-state {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--text-2);
 }
 
 .cv-state .v-icon {
@@ -1625,8 +1641,19 @@ export default {
 }
 
 .cv-state--warn {
+  border-color: transparent;
+  background-color: var(--warning-soft);
   color: var(--warning-text);
-  font-weight: 500;
+}
+
+.cv-state--muted {
+  color: var(--text-3);
+}
+
+.cv-state--lead {
+  padding: 0 4px;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .cv-state--strong {
@@ -1635,6 +1662,8 @@ export default {
 }
 
 .cv-state--typing {
+  border-color: transparent;
+  background-color: transparent;
   color: var(--success-text);
   font-style: italic;
 }
@@ -1713,7 +1742,8 @@ export default {
 }
 
 .lead-in-header {
-  max-width: 420px;
+  max-width: 360px;
+  overflow: hidden;
 }
 .media-read {
   max-width: 260px;
