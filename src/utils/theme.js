@@ -5,6 +5,7 @@
 // every read and write is guarded and the default is Light. Public pages
 // (landing, sign-in, sign-up) always stay light.
 import Vue from "vue";
+import { accentColor } from "@/utils/branding";
 
 const KEY = "theme";
 export const THEME_PREFS = ["light", "dark", "system"];
@@ -68,12 +69,12 @@ export function applyTheme(theme, path) {
       ...prev,
       theme: { mode: dark ? "dark" : "light" },
       colors: dark
-        ? ["#8FB0F5", "#858585", "#5C6370", "#B5B8BF", "#3A4250"]
-        : ["#3B6FDF", "#9AA3B2", "#6B7079", "#C3CCD9", "#152443"],
+        ? [accentColor(true), "#858585", "#5C6370", "#B5B8BF", "#3A4250"]
+        : [accentColor(false), "#9AA3B2", "#6B7079", "#C3CCD9", "#152443"],
       chart: {
         ...(prev.chart || {}),
         background: "transparent",
-        fontFamily: "DM Sans Variable, DM Sans, system-ui, sans-serif",
+        fontFamily: "inherit",
         foreColor: dark ? "#8A8A8A" : "#6B7079",
         toolbar: { show: false },
       },

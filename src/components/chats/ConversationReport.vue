@@ -124,6 +124,7 @@
 </template>
 
 <script>
+import { accentColor } from "@/utils/branding";
 import VueApexCharts from "vue-apexcharts";
 import apiClient from "@/service/axios";
 import { apiError } from "@/utils/knowledge";
@@ -132,7 +133,8 @@ import { OUTCOMES, formatDuration, formatStart } from "@/utils/conversations";
 
 const PAGE_SIZE = 20;
 const OUTCOME_ORDER = ["ai", "agent", "handed_off", "no_reply"];
-const OUTCOME_COLORS = { ai: "#3B6FDF", agent: "#16A34A", handed_off: "#EA580C", no_reply: "#D97706" };
+// The bot's own bar uses the accent
+const OUTCOME_COLORS = { agent: "#16A34A", handed_off: "#EA580C", no_reply: "#D97706" };
 
 const FILTERS = [
   {
@@ -200,7 +202,7 @@ export default {
     perDayOptions() {
       return {
         chart: { stacked: true, toolbar: { show: false }, fontFamily: "inherit" },
-        colors: OUTCOME_ORDER.map((o) => OUTCOME_COLORS[o]),
+        colors: OUTCOME_ORDER.map((o) => OUTCOME_COLORS[o] || accentColor(this.$vuetify.theme.dark)),
         dataLabels: { enabled: false },
         legend: { position: "top" },
         plotOptions: { bar: { columnWidth: "60%", borderRadius: 2 } },

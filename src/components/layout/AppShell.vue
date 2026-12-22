@@ -7,7 +7,7 @@
       <aside class="rail" aria-label="App">
         <!-- Fixed column: icon tiles with their names underneath -->
         <div class="rail__panel">
-          <router-link to="/dashboard" class="rail__head" aria-label="scraperAI home">
+          <router-link to="/dashboard" class="rail__head" :aria-label="`${productName} home`">
             <span class="rail__logo"><AppLogo size="26" /></span>
           </router-link>
 
@@ -300,6 +300,7 @@ import { currentHelp, markSeen, readSeen } from "@/utils/pageHelp";
 import apiClient, { setAuthToken } from "@/service/axios";
 import { initialsOf } from "@/utils/team";
 import { setThemePref } from "@/utils/theme";
+import { PRODUCT_NAME, activeBrand, clearCompanyBrand, setCompanyBrand } from "@/utils/branding";
 import {
   NAV_FOOTER,
   activeItem,
@@ -366,6 +367,10 @@ export default {
   }),
 
   computed: {
+    productName() {
+      return activeBrand()?.name || PRODUCT_NAME;
+    },
+
     assistantOpen() {
       return assistantPanel.open;
     },
@@ -574,6 +579,10 @@ export default {
         const { data } = await apiClient.get("/clients/currentUser");
         const account = data.data || {};
         this.user = account.user || null;
+        setCompanyBrand({
+          ...account.branding,
+          companyName: account.company_name || account.name || "",
+        });
         this.companyName = account.user?.name || "";
         this.perms = account.user?.roleId?.permissions || [];
       } catch {
@@ -647,6 +656,7 @@ export default {
       this.logoutDialog = false;
       localStorage.removeItem("user-token");
       setAuthToken(null);
+      clearCompanyBrand();
       this.$router.push("/login");
     },
   },
@@ -1059,7 +1069,7 @@ export default {
   height: 26px;
   border: 2px solid var(--surface);
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--ds-primary) 0%, #7ea2ec 55%, var(--ds-sky-haze) 100%);
+  background: linear-gradient(135deg, var(--ds-primary) 0%, var(--accent-mid) 55%, var(--ds-sky-haze) 100%);
   box-shadow: 0 0 0 1px var(--border);
 }
 

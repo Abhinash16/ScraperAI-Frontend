@@ -316,6 +316,20 @@ export const NAV_GROUPS = [
           },
         ],
       },
+      {
+        id: "branding",
+        name: "Branding",
+        icon: "$palette",
+        description: "Your logo, colours, fonts, favicon and sign-in page",
+        tabs: [
+          {
+            name: "Branding",
+            to: link("/dashboard/branding"),
+            permission: "settings:manage",
+            match: startsWith("/dashboard/branding"),
+          },
+        ],
+      },
     ],
   },
 ];

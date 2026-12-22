@@ -327,7 +327,7 @@
             v-if="serviceDays.length"
             type="bar"
             height="260"
-            :options="dayOptions(serviceDays, ['#3B6FDF', '#0D9488'])"
+            :options="dayOptions(serviceDays, [accentColor($vuetify.theme.dark), '#0D9488'])"
             :series="serviceSeries"
           />
           <div v-else class="text-body-2 grey--text py-4">No activity in this period.</div>
@@ -365,6 +365,7 @@
 </template>
 
 <script>
+import { accentColor } from "@/utils/branding";
 import VueApexCharts from "vue-apexcharts";
 import { VAlert, VChip } from "vuetify/lib";
 import ThingsToKnow from "@/components/ThingsToKnow.vue";
@@ -625,6 +626,8 @@ export default {
     kindLabel: (k) => DEAL_KINDS[k] || k,
     money: (v) => formatMoney(v),
     pct: (v) => (typeof v === "number" ? `${v}%` : "—"),
+
+    accentColor,
 
     dayOptions(days, colors) {
       return {

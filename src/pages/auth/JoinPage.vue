@@ -8,7 +8,7 @@
     </div>
 
     <header class="login__bar">
-      <router-link to="/" class="login__brand" aria-label="scraperAI home">
+      <router-link to="/" class="login__brand" aria-label="Home">
         <AppLogo variant="wordmark" size="26" />
       </router-link>
       <router-link to="/login" class="ghost">Sign in</router-link>
@@ -147,6 +147,7 @@ import AppLogo from "@/components/AppLogo.vue";
 import apiClient from "@/service/axios";
 import { prepareGoogle, renderGoogleButton } from "@/utils/googleSignIn";
 import { roleLabel, storeLogin } from "@/utils/accounts";
+import { setVisitorBrand } from "@/utils/branding";
 
 // /join?token=…: the link in an invite email. Public; the token is the key.
 export default {
@@ -197,6 +198,11 @@ export default {
     },
   },
 
+  created() {
+    // Not the look of a sign-in page opened before; the invite's comes with it
+    setVisitorBrand(null);
+  },
+
   mounted() {
     this.load();
   },
@@ -214,6 +220,7 @@ export default {
       try {
         const { data } = await apiClient.get(`/invites/${encodeURIComponent(this.token)}`);
         const invite = data.data || {};
+        setVisitorBrand(invite.branding ? { ...invite.branding, companyName: invite.companyName } : null);
         if (invite.status !== "pending") {
           return this.close(invite.message || "This invite can no longer be used. Ask for a new invite.");
         }

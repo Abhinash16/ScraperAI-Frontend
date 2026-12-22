@@ -10,15 +10,15 @@
 
     <!-- Top bar -->
     <header class="login__bar">
-      <router-link to="/" class="login__brand" aria-label="scraperAI home">
+      <router-link to="/" class="login__brand" aria-label="Home">
         <AppLogo variant="wordmark" size="26" />
       </router-link>
-      <router-link to="/signup" class="ghost">Create account</router-link>
+      <router-link v-if="!company" to="/signup" class="ghost">Create account</router-link>
     </header>
 
     <!-- Hero -->
     <main class="login__main">
-      <p class="announce">
+      <p v-if="!company" class="announce">
         <v-icon size="14" class="announce__spark">$sparkles</v-icon>
         AI support for WhatsApp and your website, answering from your own knowledge
       </p>
@@ -168,14 +168,17 @@
 
       <!-- Glass pill under the card -->
       <div class="pills">
-        <router-link to="/signup" class="glass-pill">
+        <button v-if="company" type="button" class="glass-pill" @click="useDefaultLogin">
+          Not {{ company }}?
+        </button>
+        <router-link v-else to="/signup" class="glass-pill">
           <v-icon size="16">$user-plus</v-icon>
           New to scraperAI? Create an account
         </router-link>
       </div>
     </main>
 
-    <footer class="login__foot">© {{ year }} scraperAI</footer>
+    <footer class="login__foot">© {{ year }} {{ company ? `${company} · Powered by scraperAI` : "scraperAI" }}</footer>
 
     <v-snackbar
       :value="snackbar && snackbarColor === 'success'"
@@ -198,6 +201,7 @@ import apiClient from "@/service/axios";
 import { prepareGoogle, renderGoogleButton } from "@/utils/googleSignIn";
 import { isChooseResponse, roleLabel, storeLogin, takeHandedChoice } from "@/utils/accounts";
 import { initialsOf } from "@/utils/team";
+import { activeBrand, forgetLoginBrand, loadLoginBrand } from "@/utils/branding";
 
 export default {
 
@@ -227,6 +231,12 @@ export default {
   },
 
   computed: {
+    // On a company's own sign-in page (/login?org=…): its name
+    company() {
+      const brand = activeBrand();
+      return brand ? brand.name || brand.companyName : "";
+    },
+
     otherCompanies() {
       const n = this.verify?.count || 0;
       if (n === 1) return "One more company";
@@ -246,7 +256,10 @@ export default {
           text: "Your email is on more than one team. Pick the one to open.",
         };
       }
-      return { title: "Welcome back", text: "Sign in to manage your chatbot." };
+      return {
+        title: "Welcome back",
+        text: this.company ? `Sign in to ${this.company}.` : "Sign in to manage your chatbot.",
+      };
     },
 
     year() {
@@ -255,6 +268,7 @@ export default {
   },
 
   created() {
+    loadLoginBrand(this.$route.query.org);
     // Arriving from "set a new password" with several companies to pick from
     const handed = takeHandedChoice();
     if (handed) this.handleLogin(handed, { offerVerify: false });
@@ -267,6 +281,11 @@ export default {
   methods: {
     roleLabel,
     initialsOf,
+
+    useDefaultLogin() {
+      forgetLoginBrand();
+      if (this.$route.query.org) this.$router.replace("/login").catch(() => {});
+    },
 
     // Shows the Google button only when a client ID is set and Google's
     // script loads; otherwise the page is just the email/password form.
