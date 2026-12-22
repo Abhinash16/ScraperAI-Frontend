@@ -264,7 +264,7 @@ export default {
     },
     pictures() {
       return [
-        { kind: "logo", name: "Logo", hint: "Sidebar, sign-in page and invite emails", empty: "No logo" },
+        { kind: "logo", name: "Logo", hint: "Sign-in page and invite emails", empty: "No logo" },
         { kind: "logoDark", name: "Logo for dark mode", hint: "Empty: your logo on a white plate", empty: "None", dark: true },
         { kind: "icon", name: "Icon", hint: "Square. Menu and browser tab", empty: "No icon", square: true },
         { kind: "favicon", name: "Favicon", hint: "Empty: your icon", empty: "Same as icon", square: true },

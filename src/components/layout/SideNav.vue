@@ -71,10 +71,6 @@
   </div>
 
   <div v-else class="side">
-    <!-- The company's own logo, when it has one (the rail shows its icon) -->
-    <div v-if="hasLogo" class="side__brand">
-      <AppLogo variant="wordmark" size="28" />
-    </div>
     <div class="side__head">
       <div class="min-w-0">
         <div class="side__title text-truncate">{{ title }}</div>
@@ -195,10 +191,8 @@
 <script>
 // The sidebar for one area (Operate, Improve, Connect): its sections as
 // headings and their pages as rows. The icon rail picks the area.
-import AppLogo from "@/components/AppLogo.vue";
 import GlobalSearch from "@/components/layout/GlobalSearch.vue";
 import NavLink from "@/components/layout/NavLink.vue";
-import { activeBrand } from "@/utils/branding";
 
 // Row icons for pages inside a section, keyed "section:Page"
 const PAGE_ICONS = {
@@ -238,7 +232,7 @@ const PAGE_ICONS = {
 export default {
   name: "SideNav",
 
-  components: { AppLogo, GlobalSearch, NavLink },
+  components: { GlobalSearch, NavLink },
 
   props: {
     title: { type: String, default: "scraperAI" },
@@ -261,12 +255,6 @@ export default {
   },
 
   data: () => ({ more: false }),
-
-  computed: {
-    hasLogo() {
-      return !!activeBrand()?.images.logo;
-    },
-  },
 
   watch: {
     // A new area or permissions loaded: the list length changed
@@ -340,10 +328,6 @@ export default {
   align-items: flex-start;
   gap: 8px;
   padding: 22px 6px 14px 14px;
-}
-
-.side__brand {
-  padding: 18px 14px 0;
 }
 
 /* Area name: a display line (Montserrat 400, navy) */
