@@ -125,6 +125,11 @@ const routes = [
         meta: { permission: "settings:manage" },
       },
       {
+        path: "branding",
+        component: () => import("../screens/dashboard/BrandingPage.vue"),
+        meta: { permission: "settings:manage" },
+      },
+      {
         path: "phone-line",
         component: () => import("../screens/dashboard/PhoneLine.vue"),
         meta: { permission: "settings:manage" },

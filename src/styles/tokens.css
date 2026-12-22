@@ -6,7 +6,9 @@
  * Cobalt fills only the main action of a screen; it also marks selected
  * states (current nav item, active tab, focus). Everything else is neutral.
  * Light is the default; the dark set (DESIGN.md's "Harness" palette) applies
- * under Vuetify's .theme--dark (utils/theme.js toggles it).
+ * under Vuetify's .theme--dark (utils/theme.js toggles it). A company's own
+ * colours and fonts replace the accent, heading and font tokens at run time
+ * (utils/branding.js), so use the tokens, never a fixed blue or font name.
  *
  * Component styles read the short names (--text, --surface, --accent…);
  * the DESIGN.md names (--ds-*) are kept alongside for reference.
@@ -38,7 +40,9 @@
   --accent-contrast: #ffffff;
   --accent-soft: #eaf0fc; /* selected backgrounds (nav item, tab) */
   --accent-tint: #c0d0ee; /* active toggle chip (DESIGN button-toggle-active) */
-  --accent-ring: rgba(65, 118, 230, 0.28);
+  --accent-rgb: 65, 118, 230; /* for washes: rgba(var(--accent-rgb), 0.1) */
+  --accent-ring: rgba(var(--accent-rgb), 0.28);
+  --accent-mid: #7ea2ec; /* middle of the "Ask AI" gradient */
 
   /* ---- Surfaces ---- */
   --bg: #f9f8f8; /* canvas: behind the cards */

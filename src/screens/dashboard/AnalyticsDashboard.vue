@@ -237,6 +237,7 @@
 </template>
 
 <script>
+import { accentColor } from "@/utils/branding";
 import ThingsToKnow from "@/components/ThingsToKnow.vue";
 import apiClient from "@/service/axios";
 import VueApexCharts from "vue-apexcharts";
@@ -279,7 +280,7 @@ export default {
           curve: "smooth",
           width: 3,
         },
-        colors: ["#3B6FDF"],
+        colors: [accentColor(this.$vuetify.theme.dark)],
         xaxis: {
           categories: [],
           type: "datetime",
@@ -304,7 +305,7 @@ export default {
       pieOptions: {
         chart: { type: "pie" },
         labels: [],
-        colors: ["#3B6FDF", "#16A34A", "#EA580C"],
+        colors: [accentColor(this.$vuetify.theme.dark), "#16A34A", "#EA580C"],
         legend: {
           position: "bottom",
           offsetY: 10,
@@ -325,7 +326,7 @@ export default {
             borderRadius: 4,
           },
         },
-        colors: ["#3B6FDF"],
+        colors: [accentColor(this.$vuetify.theme.dark)],
         xaxis: {
           categories: [],
           axisBorder: { show: false },

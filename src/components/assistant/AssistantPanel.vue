@@ -501,8 +501,8 @@ export default {
   height: 56px;
   margin-bottom: 20px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--ds-primary) 0%, #7ea2ec 55%, var(--ds-sky-haze) 100%);
-  box-shadow: 0 8px 24px rgba(65, 118, 230, 0.25);
+  background: linear-gradient(135deg, var(--ds-primary) 0%, var(--accent-mid) 55%, var(--ds-sky-haze) 100%);
+  box-shadow: 0 8px 24px rgba(var(--accent-rgb), 0.25);
 }
 
 .assistant__hello {

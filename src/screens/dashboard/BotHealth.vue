@@ -427,6 +427,7 @@
 </template>
 
 <script>
+import { accentColor } from "@/utils/branding";
 import VueApexCharts from "vue-apexcharts";
 import apiClient from "@/service/axios";
 import ThingsToKnow from "@/components/ThingsToKnow.vue";
@@ -546,7 +547,7 @@ export default {
     perDayOptions() {
       return {
         chart: { toolbar: { show: false }, fontFamily: "inherit" },
-        colors: ["#3B6FDF", "#DC2626"],
+        colors: [accentColor(this.$vuetify.theme.dark), "#DC2626"],
         dataLabels: { enabled: false },
         legend: { position: "top" },
         plotOptions: { bar: { columnWidth: "60%", borderRadius: 3 } },
@@ -565,7 +566,7 @@ export default {
     channelOptions() {
       return {
         labels: [PLATFORMS.web, PLATFORMS.whatsapp, PLATFORMS.email],
-        colors: ["#3B6FDF", "#25D366", "#EA580C"],
+        colors: [accentColor(this.$vuetify.theme.dark), "#25D366", "#EA580C"],
         legend: { position: "bottom" },
         chart: { fontFamily: "inherit" },
       };
@@ -584,7 +585,7 @@ export default {
     lookupOptions() {
       return {
         chart: { toolbar: { show: false }, fontFamily: "inherit" },
-        colors: ["#3B6FDF"],
+        colors: [accentColor(this.$vuetify.theme.dark)],
         dataLabels: { enabled: false },
         plotOptions: { bar: { horizontal: true, borderRadius: 3 } },
         xaxis: {

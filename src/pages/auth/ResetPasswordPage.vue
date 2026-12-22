@@ -8,7 +8,7 @@
     </div>
 
     <header class="login__bar">
-      <router-link to="/" class="login__brand" aria-label="scraperAI home">
+      <router-link to="/" class="login__brand" aria-label="Home">
         <AppLogo variant="wordmark" size="26" />
       </router-link>
       <router-link to="/login" class="ghost">Sign in</router-link>
@@ -80,6 +80,7 @@
 import "@fontsource/montserrat/400.css";
 import "@fontsource-variable/dm-sans";
 import AppLogo from "@/components/AppLogo.vue";
+import { loadLoginBrand } from "@/utils/branding";
 import apiClient from "@/service/axios";
 import { LOGIN_CHOICE_KEY, isChooseResponse, storeLogin } from "@/utils/accounts";
 
@@ -90,6 +91,10 @@ export default {
   name: "ResetPasswordPage",
 
   components: { AppLogo },
+
+  created() {
+    loadLoginBrand(this.$route.query.org);
+  },
 
   data: () => ({
     state: "loading", // loading | open | closed

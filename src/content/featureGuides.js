@@ -761,6 +761,28 @@ export const FEATURE_GUIDES = [
     ],
   },
   {
+    id: "branding",
+    name: "Branding",
+    icon: "$palette",
+    route: "/dashboard/branding",
+    summary:
+      "Make the dashboard yours: your logo, icon, favicon, colours and fonts, and a sign-in page with your look.",
+    steps: [
+      "Upload your logo. We pick your colours from it and make the icon, the favicon and a version for dark mode.",
+      "Change anything you like. The whole dashboard shows your changes as you go, only to you.",
+      "Click Save. Your team sees the new look the next time they open or refresh a page.",
+    ],
+    thingsToKnow: [
+      "An SVG or a PNG with a see-through background works best. A picture with a white background shows a white box in dark mode.",
+      "Pick any colour. If text in it would be hard to read, we use a slightly darker shade (or a lighter one in dark mode).",
+      "The icon shows in the menu and in the browser tab. Upload a separate favicon only if you want a different one in the tab.",
+      "Your sign-in page has its own address you can share with your team. A browser that has opened your dashboard keeps showing your look at sign-in.",
+      "Invite emails and the page where new members join also use your logo and colour.",
+      "This changes the dashboard, not the chat widget on your website. The widget's colour, name and avatar are set in its script tag (Channels → Website widget).",
+      "Reset puts scraperAI's look back. Your sign-in address stays the same.",
+    ],
+  },
+  {
     id: "team",
     name: "Team & roles",
     icon: "$users",

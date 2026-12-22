@@ -85,6 +85,9 @@ html {
   letter-spacing: normal !important;
 }
 /* Display: Montserrat 400 in headline navy */
+.v-application .headline {
+  font-family: var(--font-display) !important;
+}
 .v-application .text-h1,
 .v-application .text-h2,
 .v-application .text-h3,
@@ -538,7 +541,7 @@ html {
 /* Selected filter chip: cobalt tint (DESIGN button-toggle-active) */
 .v-application .v-chip.v-chip--active.v-chip--outlined,
 .v-application .v-chip-group .v-chip--active {
-  border-color: rgba(65, 118, 230, 0.3) !important;
+  border-color: rgba(var(--accent-rgb), 0.3) !important;
   background-color: var(--accent-tint) !important;
   color: var(--accent) !important;
 }
@@ -1207,4 +1210,8 @@ html {
   .page-subtitle {
     font-size: 14px;
   }
+}
+/* Toasts are drawn outside .v-application, so they need the font themselves */
+.Vue-Toastification__container {
+  font-family: var(--font-sans);
 }

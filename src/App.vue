@@ -8,12 +8,14 @@
 
 <script>
 import { applyTheme, themeState } from "@/utils/theme";
+import { accentColor, setBrandPath } from "@/utils/branding";
 
 export default {
   computed: {
-    // Re-apply whenever the page, the chosen mode or the OS setting changes
+    // Re-apply whenever the page, the chosen mode, the OS setting or the
+    // company's colour changes
     themeKey() {
-      return `${this.$route.path}|${themeState.pref}|${themeState.systemDark}`;
+      return `${this.$route.path}|${themeState.pref}|${themeState.systemDark}|${accentColor(false)}`;
     },
   },
 
@@ -21,6 +23,7 @@ export default {
     themeKey: {
       immediate: true,
       handler() {
+        setBrandPath(this.$route.path);
         applyTheme(this.$vuetify.theme, this.$route.path);
       },
     },
